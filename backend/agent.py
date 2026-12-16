@@ -532,6 +532,18 @@ async def _wire_data_channel(agent: VoiceAgent, room: rtc.Room) -> None:
 
 # ── Entrypoint ────────────────────────────────────────────────────────────────
 
+async def _wait_for_caller(room: rtc.Room, timeout: float = 10.0) -> str | None:
+    """Return the identity of the caller (see /api/token), or None on timeout."""
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        for identity in room.remote_participants:
+            if identity.startswith("caller-"):
+                return identity
+        await asyncio.sleep(0.1)
+    logger.warning("No caller found in room %s — using default linking", room.name)
+    return None
+
+
 async def entrypoint(ctx: JobContext) -> None:
     """
     Called by the LiveKit worker for each new room job.
@@ -542,6 +554,10 @@ async def entrypoint(ctx: JobContext) -> None:
     logger.info("Agent job started for room: %s", ctx.room.name)
 
     await ctx.connect(auto_subscribe=agents.AutoSubscribe.AUDIO_ONLY)
+
+    # Listen to the caller specifically. By default the session links to whichever
+    # participant it sees first, which can be a silent watcher from /monitor.
+    caller_identity = await _wait_for_caller(ctx.room)
 
     agent = VoiceAgent()
     agent.set_room(ctx.room)
@@ -566,7 +582,10 @@ async def entrypoint(ctx: JobContext) -> None:
         vad=silero.VAD.load(),
         stt=deepgram.STT(model=settings.deepgram_stt_model),
         llm=llm,
-        tts=deepgram.TTS(model=settings.deepgram_tts_voice),
+        tts=deepgram.TTS(
+            model=settings.deepgram_tts_voice,
+            base_url=settings.deepgram_tts_base_url,
+        ),
         # Semantic end-of-turn detection (ONNX transformer) on top of Silero VAD:
         # VAD detects silence; this model reads the transcript to decide if the
         # caller actually finished their thought — stops the agent cutting in on
@@ -581,15 +600,35 @@ async def entrypoint(ctx: JobContext) -> None:
     # Generate a post-call summary when the job shuts down (room disconnects).
     # v1.x keeps the job alive after start() returns; shutdown callbacks fire
     # when the room closes — there is no session.wait_for_disconnect().
+    summary_task: asyncio.Task | None = None
+
+    def _start_summary() -> asyncio.Task:
+        """Start the summary once, whichever trigger fires first."""
+        nonlocal summary_task
+        if summary_task is None:
+            summary_task = asyncio.create_task(_generate_summary(session, ctx.room))
+        return summary_task
+
     async def _on_shutdown() -> None:
-        await _generate_summary(session, ctx.room)
+        await _start_summary()
 
     ctx.add_shutdown_callback(_on_shutdown)
+
+    # The session closes when the caller leaves, but the room stays open while a
+    # watcher is on /monitor. Summarise now instead of waiting for them to leave;
+    # the watcher then sees the summary live. End the job once it is done.
+    @session.on("close")
+    def _on_session_close(_event: agents.CloseEvent) -> None:
+        _start_summary().add_done_callback(lambda _t: ctx.shutdown(reason="call ended"))
 
     await session.start(
         agent,
         room=ctx.room,
-        room_input_options=RoomInputOptions(),
+        room_input_options=(
+            RoomInputOptions(participant_identity=caller_identity)
+            if caller_identity
+            else RoomInputOptions()
+        ),
     )
     # Note: the agent greets the caller via VoiceAgent.on_enter() — do not add
     # another greeting here or the caller hears two hellos.
@@ -648,10 +687,12 @@ async def _generate_summary(session: AgentSession, room: rtc.Room) -> None:
 
     except Exception as exc:
         logger.error("Failed to generate post-call summary: %s", exc)
+        # Still close the record, or the call shows as "active" forever.
+        await _persist_call_summary(room.name, None)
         await publish_call_status(room, "ended")
 
 
-async def _persist_call_summary(room_name: str, summary: str) -> None:
+async def _persist_call_summary(room_name: str, summary: str | None) -> None:
     """Write the post-call summary (and ended state) to the CallSession row.
 
     Upserts by room_name: the row is normally created by the LiveKit
@@ -668,9 +709,10 @@ async def _persist_call_summary(room_name: str, summary: str) -> None:
             if call is None:
                 call = CallSession(room_name=room_name, status="ended")
                 db.add(call)
-            call.summary = summary
+            if summary:
+                call.summary = summary
             call.status = "ended"
-            call.ended_at = datetime.now(timezone.utc)
+            call.ended_at = call.ended_at or datetime.now(timezone.utc)
             await db.commit()
         logger.info("Call summary persisted for room %s", room_name)
     except Exception as exc:
@@ -689,5 +731,8 @@ if __name__ == "__main__":
         WorkerOptions(
             entrypoint_fnc=entrypoint,
             agent_name="voice-agent",
+            # Keep reconnecting after an internet outage (the default gives up
+            # after 16 tries and leaves a worker that never takes calls again).
+            max_retry=100_000,
         )
     )
