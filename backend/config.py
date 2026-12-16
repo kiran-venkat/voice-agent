@@ -42,6 +42,8 @@ class Settings(BaseSettings):
     deepgram_api_key: str
     deepgram_stt_model: str = "nova-2"
     deepgram_tts_voice: str = "aura-asteria-en"
+    # Set to https://api.eu.deepgram.com/v1/speak when the US endpoint is slow.
+    deepgram_tts_base_url: str = "https://api.deepgram.com/v1/speak"
 
     # Database
     database_url: str = "postgresql+asyncpg://voice_agent:voice_agent_dev@localhost:5432/voice_agent"
