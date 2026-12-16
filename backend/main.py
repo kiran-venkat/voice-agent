@@ -143,6 +143,18 @@ async def generate_token(body: TokenRequest) -> TokenResponse:
 
     token = builder.to_jwt()
 
+    # Record the call here as well as in the room_started webhook: LiveKit Cloud
+    # can't reach a localhost webhook, and /monitor needs an active row to find
+    # the call. The webhook skips rooms that already have a row.
+    if is_caller:
+        async with AsyncSessionLocal() as db:
+            existing = await db.execute(
+                select(CallSession).where(CallSession.room_name == body.room_name)
+            )
+            if not existing.scalars().first():
+                db.add(CallSession(room_name=body.room_name, status="active"))
+                await db.commit()
+
     logger.info("Token issued: room=%s identity=%s role=%s", body.room_name, identity, body.role)
 
     return TokenResponse(
@@ -270,6 +282,22 @@ async def list_calls(db: AsyncSession = Depends(get_db)) -> list[dict]:
         }
         for s in sessions
     ]
+
+
+@app.post("/api/calls/{room_name}/end")
+async def end_call(room_name: str, db: AsyncSession = Depends(get_db)) -> dict:
+    """Mark a call as ended as soon as the caller leaves (the summary follows later)."""
+    result = await db.execute(
+        select(CallSession).where(CallSession.room_name == room_name)
+    )
+    call = result.scalars().first()
+    if call is None:
+        raise HTTPException(status_code=404, detail="Call not found")
+    if call.status != "ended":
+        call.status = "ended"
+        call.ended_at = datetime.now(timezone.utc)
+        await db.commit()
+    return {"status": call.status}
 
 
 # ── Twilio TwiML webhooks ─────────────────────────────────────────────────────
