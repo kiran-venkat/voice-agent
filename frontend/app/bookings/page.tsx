@@ -1,114 +1,51 @@
 "use client";
+import { useState } from "react";
+import { Dot, Tile, niceDate, usePoll } from "../../lib/ui";
 
-import { useCallback, useEffect, useState } from "react";
-import { BACKEND_URL } from "../../lib/livekit";
+interface Appointment { id: string; confirmation_number: string; name: string; reason: string; date: string; time_slot: string; phone: string; status: string }
 
-interface Appointment {
-  id: string;
-  confirmation_number: string;
-  name: string;
-  reason: string;
-  date: string;
-  time_slot: string;
-  phone: string;
-  status: string;
-  created_at: string;
+/** Local start time of an appointment, e.g. 2026-12-16 + "3:00 PM". */
+function when(a: Appointment): Date {
+  const d = new Date(`${a.date}T00:00`);
+  const m = a.time_slot.match(/(\d+):(\d+)\s*([AP])/i);
+  if (m) d.setHours((+m[1] % 12) + (m[3].toUpperCase() === "P" ? 12 : 0), +m[2]);
+  return d;
 }
-
-const STATUS_STYLES: Record<string, string> = {
-  confirmed: "bg-green-100 text-green-700",
-  cancelled: "bg-red-100 text-red-600",
-  completed: "bg-blue-100 text-blue-700",
-};
+const COLOR: Record<string, string> = { confirmed: "ok", cancelled: "red", completed: "blue" };
+const day = (d: Date) => d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
 
 export default function BookingsPage() {
-  const [appts, setAppts] = useState<Appointment[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-
-  const load = useCallback(async () => {
-    try {
-      const res = await fetch(`${BACKEND_URL}/api/appointments`);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      setAppts((await res.json()) as Appointment[]);
-      setError("");
-    } catch {
-      setError("Could not load bookings. Is the backend running on port 8000?");
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    load();
-    const id = setInterval(load, 30000);
-    return () => clearInterval(id);
-  }, [load]);
-
+  const { data, error } = usePoll<Appointment>("/api/appointments", 30000);
+  const [q, setQ] = useState("");
+  const all = data ?? [];
+  const now = new Date();
+  const next = all.filter((a) => a.status === "confirmed" && when(a) > now).sort((a, b) => +when(a) - +when(b))[0];
+  // Show this week, or next week when today is a weekend.
+  const mon = new Date(); mon.setHours(0, 0, 0, 0);
+  const wd = mon.getDay(); mon.setDate(mon.getDate() + (wd === 0 ? 1 : wd === 6 ? 2 : 1 - wd));
+  const week = Array.from({ length: 5 }, (_, i) => { const d = new Date(mon); d.setDate(d.getDate() + i); return d; });
+  const rows = all.filter((a) => Object.values(a).join(" ").toLowerCase().includes(q.toLowerCase()));
   return (
-    <main className="min-h-screen bg-gray-100 p-6">
-      <div className="max-w-6xl mx-auto">
-        <header className="mb-6">
-          <h1 className="text-xl font-bold text-gray-900">Bookings</h1>
-          <p className="text-sm text-gray-500">
-            All appointments · auto-refreshes every 30s
-          </p>
-        </header>
-
-        {error && (
-          <p className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2 mb-4">
-            {error}
-          </p>
-        )}
-
-        {loading && appts.length === 0 ? (
-          <p className="text-sm text-gray-400">Loading bookings…</p>
-        ) : appts.length === 0 ? (
-          <div className="bg-white rounded-xl border p-10 text-center">
-            <p className="text-sm text-gray-400">No bookings yet</p>
-          </div>
-        ) : (
-          <div className="bg-white rounded-xl border overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead className="bg-gray-50 text-gray-400 text-[11px] uppercase tracking-wide">
-                <tr>
-                  <th className="text-left font-semibold px-4 py-3">Confirmation</th>
-                  <th className="text-left font-semibold px-4 py-3">Name</th>
-                  <th className="text-left font-semibold px-4 py-3">Reason</th>
-                  <th className="text-left font-semibold px-4 py-3">Date</th>
-                  <th className="text-left font-semibold px-4 py-3">Time</th>
-                  <th className="text-left font-semibold px-4 py-3">Phone</th>
-                  <th className="text-left font-semibold px-4 py-3">Status</th>
-                </tr>
-              </thead>
-              <tbody>
-                {appts.map((a) => {
-                  const badge = STATUS_STYLES[a.status] ?? "bg-gray-100 text-gray-600";
-                  return (
-                    <tr key={a.id} className="border-t hover:bg-gray-50">
-                      <td className="px-4 py-3 font-mono text-xs text-gray-700">
-                        {a.confirmation_number}
-                      </td>
-                      <td className="px-4 py-3 font-medium text-gray-800">{a.name}</td>
-                      <td className="px-4 py-3 text-gray-600">{a.reason}</td>
-                      <td className="px-4 py-3 text-gray-600">{a.date}</td>
-                      <td className="px-4 py-3 text-gray-600">{a.time_slot}</td>
-                      <td className="px-4 py-3 text-gray-500">{a.phone}</td>
-                      <td className="px-4 py-3">
-                        <span
-                          className={`inline-flex px-2 py-0.5 rounded-full text-xs font-medium ${badge}`}
-                        >
-                          {a.status}
-                        </span>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </div>
+    <main className="wrap">
+      <div className="head"><div><h1>Bookings</h1><p className="m">Appointments booked by Alex. Updates every 30 seconds.</p></div>
+        <input type="search" placeholder="Search bookings" aria-label="Search bookings" value={q} onChange={(e) => setQ(e.target.value)} /></div>
+      {error && <p className="err">Could not load bookings. Is the backend running on port 8000?</p>}
+      {data && <>
+        <div className="kpi">
+          <Tile label="Bookings" value={all.length} sub="most recent" />
+          <Tile label="Confirmed" value={all.filter((a) => a.status === "confirmed").length} sub="appointments" />
+          <Tile label="Cancelled" value={all.filter((a) => a.status === "cancelled").length} sub="appointments" />
+          <Tile label="Next appointment" value={next ? day(when(next)) : "None"} sub={next ? `${next.time_slot}, ${next.name}` : "nothing coming up"} />
+        </div>
+        <div className="card" style={{ marginBottom: 16 }}><div className="bar"><h2>{day(week[0])} to {day(week[4])}</h2><span className="s m">Open Monday to Friday, 9 AM to 5 PM</span></div>
+          <div className="week">{week.map((d) => {
+            const list = all.filter((a) => when(a).toDateString() === d.toDateString()).sort((a, b) => +when(a) - +when(b));
+            return <div key={+d}><span className="m">{d.toLocaleDateString("en-US", { weekday: "short" })} {d.getDate()}</span>{list.map((a) => <div key={a.id} className={`ev ${a.status === "cancelled" ? "x" : ""}`}><b>{a.time_slot}</b>{a.name}</div>)}{!list.length && <span className="s m">No bookings</span>}</div>;
+          })}</div></div>
+        <div className="card"><table className="stack"><thead><tr><th>Name</th><th>Date and time</th><th>Phone</th><th>Confirmation</th><th>Status</th></tr></thead><tbody>
+          {rows.map((a) => <tr key={a.id}><td><div className="who"><span className="av">{a.name[0]?.toUpperCase()}</span><span>{a.name}<br /><span className="s m">{a.reason}</span></span></div></td><td>{niceDate(a.date)}<br /><span className="s m">{a.time_slot}</span></td><td className="n">{a.phone}</td><td><code>{a.confirmation_number}</code></td><td><Dot c={COLOR[a.status] ?? "mute"}>{a.status[0].toUpperCase() + a.status.slice(1)}</Dot></td></tr>)}
+          {!rows.length && <tr><td colSpan={5} className="m">{all.length ? "No bookings match your search." : "No bookings yet."}</td></tr>}
+        </tbody></table></div></>}
     </main>
   );
 }

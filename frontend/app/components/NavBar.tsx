@@ -1,44 +1,21 @@
 "use client";
-
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Dot, usePoll, type CallSession } from "../../lib/ui";
 
-const LINKS: { href: string; label: string }[] = [
-  { href: "/", label: "Make a Call" },
-  { href: "/monitor", label: "Monitor" },
-  { href: "/calls", label: "Call History" },
-  { href: "/bookings", label: "Bookings" },
-];
+const LINKS = [["/", "Make a call"], ["/monitor", "Monitor"], ["/calls", "Call history"], ["/bookings", "Bookings"], ["/soon", "Coming soon"]];
 
 export default function NavBar() {
-  const pathname = usePathname();
-
+  const path = usePathname();
+  const { data } = usePoll<CallSession>("/api/calls", 5000);
+  const active = data?.some((c) => c.status === "active");
   return (
-    <nav className="border-b bg-white">
-      <div className="max-w-6xl mx-auto px-6 h-14 flex items-center justify-between">
-        <Link href="/" className="font-bold text-gray-900">
-          Voice Agent
-        </Link>
-        <div className="flex items-center gap-1">
-          {LINKS.map(({ href, label }) => {
-            // Exact match for home, prefix match for the rest.
-            const active = href === "/" ? pathname === "/" : pathname.startsWith(href);
-            return (
-              <Link
-                key={href}
-                href={href}
-                className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
-                  active
-                    ? "bg-gray-900 text-white"
-                    : "text-gray-600 hover:bg-gray-100"
-                }`}
-              >
-                {label}
-              </Link>
-            );
-          })}
-        </div>
+    <div className="top"><div className="wrap">
+      <div className="brand">
+        <Link href="/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6M8 5v14M13 8v8M18 3v18" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" /></svg>Voice Agent</Link>
+        {data && <span className="s">{active ? <Dot c="ok">Call in progress</Dot> : <Dot c="mute">No active call</Dot>}</span>}
       </div>
-    </nav>
+      <nav>{LINKS.map(([href, label]) => <Link key={href} href={href} aria-current={path === href ? "page" : undefined}>{label}</Link>)}</nav>
+    </div></div>
   );
 }

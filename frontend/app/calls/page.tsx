@@ -1,151 +1,45 @@
 "use client";
+import { Fragment, useState } from "react";
+import { Dot, Summary, Tile, firstLine, length, usePoll, type CallSession } from "../../lib/ui";
 
-import { Fragment, useCallback, useEffect, useState } from "react";
-import { BACKEND_URL } from "../../lib/livekit";
-
-interface CallSession {
-  id: string;
-  room_name: string;
-  status: string;
-  summary: string | null;
-  started_at: string;
-  ended_at: string | null;
-}
-
-const STATUS_STYLES: Record<string, string> = {
-  active: "bg-green-100 text-green-700",
-  ended: "bg-gray-200 text-gray-600",
-};
-
-function formatDuration(start: string, end: string | null): string {
-  if (!end) return "ongoing";
-  const ms = new Date(end).getTime() - new Date(start).getTime();
-  if (Number.isNaN(ms) || ms < 0) return "—";
-  const secs = Math.round(ms / 1000);
-  const m = Math.floor(secs / 60);
-  const s = secs % 60;
-  return m > 0 ? `${m}m ${s}s` : `${s}s`;
-}
-
-function formatTime(iso: string): string {
-  const d = new Date(iso);
-  return Number.isNaN(d.getTime()) ? iso : d.toLocaleString();
-}
+const secs = (c: CallSession) => (c.ended_at ? (new Date(c.ended_at).getTime() - new Date(c.started_at).getTime()) / 1000 : 0);
 
 export default function CallsPage() {
-  const [calls, setCalls] = useState<CallSession[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-  const [expandedId, setExpandedId] = useState<string | null>(null);
-
-  const load = useCallback(async () => {
-    try {
-      const res = await fetch(`${BACKEND_URL}/api/calls`);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      setCalls((await res.json()) as CallSession[]);
-      setError("");
-    } catch {
-      setError("Could not load calls. Is the backend running on port 8000?");
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  // Initial load + auto-refresh every 30s.
-  useEffect(() => {
-    load();
-    const id = setInterval(load, 30000);
-    return () => clearInterval(id);
-  }, [load]);
-
+  const { data, error } = usePoll<CallSession>("/api/calls", 30000);
+  const [q, setQ] = useState("");
+  const [open, setOpen] = useState<string | null>(null);
+  const calls = data ?? [];
+  const ended = calls.filter((c) => c.ended_at);
+  const rows = calls.filter((c) => `${c.room_name} ${c.status} ${c.summary ?? ""}`.toLowerCase().includes(q.toLowerCase()));
+  const days = Array.from({ length: 7 }, (_, i) => {
+    const d = new Date(); d.setDate(d.getDate() - 6 + i);
+    return { label: i === 6 ? "Today" : d.toLocaleDateString("en-US", { weekday: "short" }), n: calls.filter((c) => new Date(c.started_at).toDateString() === d.toDateString()).length };
+  });
+  const max = Math.max(1, ...days.map((d) => d.n));
   return (
-    <main className="min-h-screen bg-gray-100 p-6">
-      <div className="max-w-6xl mx-auto">
-        <header className="mb-6">
-          <h1 className="text-xl font-bold text-gray-900">Call History</h1>
-          <p className="text-sm text-gray-500">
-            Past calls and their post-call summaries · auto-refreshes every 30s
-          </p>
-        </header>
-
-        {error && (
-          <p className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2 mb-4">
-            {error}
-          </p>
-        )}
-
-        {loading && calls.length === 0 ? (
-          <p className="text-sm text-gray-400">Loading calls…</p>
-        ) : calls.length === 0 ? (
-          <div className="bg-white rounded-xl border p-10 text-center">
-            <p className="text-sm text-gray-400">No calls yet</p>
-          </div>
-        ) : (
-          <div className="bg-white rounded-xl border overflow-hidden">
-            <table className="w-full text-sm">
-              <thead className="bg-gray-50 text-gray-400 text-[11px] uppercase tracking-wide">
-                <tr>
-                  <th className="text-left font-semibold px-4 py-3">Room Name</th>
-                  <th className="text-left font-semibold px-4 py-3">Started At</th>
-                  <th className="text-left font-semibold px-4 py-3">Duration</th>
-                  <th className="text-left font-semibold px-4 py-3">Status</th>
-                  <th className="text-left font-semibold px-4 py-3">Summary</th>
-                </tr>
-              </thead>
-              <tbody>
-                {calls.map((call) => {
-                  const expanded = expandedId === call.id;
-                  const badge = STATUS_STYLES[call.status] ?? "bg-gray-100 text-gray-600";
-                  return (
-                    <Fragment key={call.id}>
-                      <tr
-                        onClick={() =>
-                          setExpandedId(expanded ? null : call.id)
-                        }
-                        className="border-t hover:bg-gray-50 cursor-pointer"
-                      >
-                        <td className="px-4 py-3 font-medium text-gray-800">
-                          {call.room_name}
-                        </td>
-                        <td className="px-4 py-3 text-gray-600">
-                          {formatTime(call.started_at)}
-                        </td>
-                        <td className="px-4 py-3 text-gray-600">
-                          {formatDuration(call.started_at, call.ended_at)}
-                        </td>
-                        <td className="px-4 py-3">
-                          <span
-                            className={`inline-flex px-2 py-0.5 rounded-full text-xs font-medium ${badge}`}
-                          >
-                            {call.status}
-                          </span>
-                        </td>
-                        <td className="px-4 py-3 text-gray-500 max-w-xs truncate">
-                          {call.summary
-                            ? call.summary.split("\n")[0]
-                            : "No summary"}
-                        </td>
-                      </tr>
-                      {expanded && (
-                        <tr className="border-t bg-gray-50">
-                          <td colSpan={5} className="px-4 py-4">
-                            <p className="text-[11px] uppercase tracking-wide text-gray-400 font-semibold mb-2">
-                              Post-Call Summary
-                            </p>
-                            <div className="text-sm text-gray-700 whitespace-pre-wrap leading-relaxed">
-                              {call.summary || "No summary available for this call."}
-                            </div>
-                          </td>
-                        </tr>
-                      )}
-                    </Fragment>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </div>
+    <main className="wrap">
+      <div className="head"><div><h1>Call history</h1><p className="m">Every call and its summary. Updates every 30 seconds.</p></div>
+        <input type="search" placeholder="Search calls" aria-label="Search calls" value={q} onChange={(e) => setQ(e.target.value)} /></div>
+      {error && <p className="err">Could not load calls. Is the backend running on port 8000?</p>}
+      {data && <>
+        <div className="kpi">
+          <Tile label="Calls" value={calls.length} sub="most recent" />
+          <Tile label="Average length" value={ended.length ? length(ended.reduce((a, c) => a + secs(c), 0) / ended.length) : "None"} sub="per call" />
+          <Tile label="Longest call" value={ended.length ? length(Math.max(...ended.map(secs))) : "None"} sub="start to finish" />
+          <Tile label="Summaries ready" value={`${calls.filter((c) => c.summary).length} of ${calls.length}`} sub="written by AI" />
+        </div>
+        <div className="card" style={{ marginBottom: 16 }}><div className="bar"><h2>Calls in the last 7 days</h2></div>
+          <div className="chart" style={{ height: 150, paddingBottom: 14 }}>{days.map((d) => <div key={d.label}><span className="s">{d.n}</span><i style={{ height: `${(d.n / max) * 70}%`, minHeight: 3, background: d.label === "Today" ? "var(--blue)" : "var(--ink)" }} /><span className="s m">{d.label}</span></div>)}</div></div>
+        <div className="card">
+          {rows.map((c) => <Fragment key={c.id}>
+            <button className="row" aria-expanded={open === c.id} onClick={() => setOpen(open === c.id ? null : c.id)}>
+              <code>{c.room_name}</code><span>{c.status === "active" ? <Dot c="ok">Active</Dot> : <Dot c="mute">Ended</Dot>}</span>
+              <span className="n">{c.ended_at ? length(secs(c)) : "Ongoing"}</span><span className="m">{firstLine(c.summary)}</span>
+            </button>
+            {open === c.id && <div className="open sum"><p className="s m" style={{ marginBottom: 8 }}>Started {new Date(c.started_at).toLocaleString()}</p>{c.summary ? <Summary text={c.summary} /> : <p>No summary for this call.</p>}</div>}
+          </Fragment>)}
+          {!rows.length && <p className="pad m">{calls.length ? "No calls match your search." : "No calls yet."}</p>}
+        </div></>}
     </main>
   );
 }
