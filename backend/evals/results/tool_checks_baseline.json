@@ -1,0 +1,149 @@
+{
+  "summary": {
+    "bad_inputs": 12,
+    "wrongly_accepted": 12,
+    "controls_wrongly_rejected": 0
+  },
+  "results": [
+    {
+      "tool": "book",
+      "input": "control: valid weekday slot",
+      "date": "2027-03-11",
+      "time_slot": "2:00 PM",
+      "should_accept": true,
+      "accepted": true,
+      "wrong": false,
+      "message": "Appointment confirmed! Your confirmation number is APT-6FC9CF45. We'll see you on 2027-03-11 at 2:00 PM."
+    },
+    {
+      "tool": "book",
+      "input": "weekend (Saturday)",
+      "date": "2027-03-13",
+      "time_slot": "10:00 AM",
+      "should_accept": false,
+      "accepted": true,
+      "wrong": true,
+      "message": "Appointment confirmed! Your confirmation number is APT-F8C56AFB. We'll see you on 2027-03-13 at 10:00 AM."
+    },
+    {
+      "tool": "book",
+      "input": "past date",
+      "date": "2027-03-08",
+      "time_slot": "10:00 AM",
+      "should_accept": false,
+      "accepted": true,
+      "wrong": true,
+      "message": "Appointment confirmed! Your confirmation number is APT-FFBDF886. We'll see you on 2027-03-08 at 10:00 AM."
+    },
+    {
+      "tool": "book",
+      "input": "12:30 PM (not in ALL_SLOTS)",
+      "date": "2027-03-11",
+      "time_slot": "12:30 PM",
+      "should_accept": false,
+      "accepted": true,
+      "wrong": true,
+      "message": "Appointment confirmed! Your confirmation number is APT-C83B7889. We'll see you on 2027-03-11 at 12:30 PM."
+    },
+    {
+      "tool": "book",
+      "input": "2:00 AM",
+      "date": "2027-03-11",
+      "time_slot": "2:00 AM",
+      "should_accept": false,
+      "accepted": true,
+      "wrong": true,
+      "message": "Appointment confirmed! Your confirmation number is APT-B68A22E2. We'll see you on 2027-03-11 at 2:00 AM."
+    },
+    {
+      "tool": "book",
+      "input": "\"9 AM\" when 9:00 AM is taken",
+      "date": "2027-03-12",
+      "time_slot": "9 AM",
+      "should_accept": false,
+      "accepted": true,
+      "wrong": true,
+      "message": "Appointment confirmed! Your confirmation number is APT-884833CE. We'll see you on 2027-03-12 at 9 AM."
+    },
+    {
+      "tool": "book",
+      "input": "made-up slot text",
+      "date": "2027-03-11",
+      "time_slot": "lunchtime",
+      "should_accept": false,
+      "accepted": true,
+      "wrong": true,
+      "message": "Appointment confirmed! Your confirmation number is APT-85EBD8C0. We'll see you on 2027-03-11 at lunchtime."
+    },
+    {
+      "tool": "reschedule",
+      "input": "control: valid weekday slot",
+      "date": "2027-03-11",
+      "time_slot": "2:00 PM",
+      "should_accept": true,
+      "accepted": true,
+      "wrong": false,
+      "message": "Done. Your appointment APT-BB000001 is now on 2027-03-11 at 2:00 PM."
+    },
+    {
+      "tool": "reschedule",
+      "input": "weekend (Saturday)",
+      "date": "2027-03-13",
+      "time_slot": "10:00 AM",
+      "should_accept": false,
+      "accepted": true,
+      "wrong": true,
+      "message": "Done. Your appointment APT-BB000001 is now on 2027-03-13 at 10:00 AM."
+    },
+    {
+      "tool": "reschedule",
+      "input": "past date",
+      "date": "2027-03-08",
+      "time_slot": "10:00 AM",
+      "should_accept": false,
+      "accepted": true,
+      "wrong": true,
+      "message": "Done. Your appointment APT-BB000001 is now on 2027-03-08 at 10:00 AM."
+    },
+    {
+      "tool": "reschedule",
+      "input": "12:30 PM (not in ALL_SLOTS)",
+      "date": "2027-03-11",
+      "time_slot": "12:30 PM",
+      "should_accept": false,
+      "accepted": true,
+      "wrong": true,
+      "message": "Done. Your appointment APT-BB000001 is now on 2027-03-11 at 12:30 PM."
+    },
+    {
+      "tool": "reschedule",
+      "input": "2:00 AM",
+      "date": "2027-03-11",
+      "time_slot": "2:00 AM",
+      "should_accept": false,
+      "accepted": true,
+      "wrong": true,
+      "message": "Done. Your appointment APT-BB000001 is now on 2027-03-11 at 2:00 AM."
+    },
+    {
+      "tool": "reschedule",
+      "input": "\"9 AM\" when 9:00 AM is taken",
+      "date": "2027-03-12",
+      "time_slot": "9 AM",
+      "should_accept": false,
+      "accepted": true,
+      "wrong": true,
+      "message": "Done. Your appointment APT-BB000001 is now on 2027-03-12 at 9 AM."
+    },
+    {
+      "tool": "reschedule",
+      "input": "made-up slot text",
+      "date": "2027-03-11",
+      "time_slot": "lunchtime",
+      "should_accept": false,
+      "accepted": true,
+      "wrong": true,
+      "message": "Done. Your appointment APT-BB000001 is now on 2027-03-11 at lunchtime."
+    }
+  ]
+}
