@@ -1,0 +1,3 @@
+# Test / eval tools only. The app itself needs only requirements.txt.
+-r requirements.txt
+pyyaml>=6.0
