@@ -3,3 +3,5 @@
 !.gitignore
 !baseline.json
 !final.json
+!tool_checks_baseline.json
+!tool_checks_final.json
