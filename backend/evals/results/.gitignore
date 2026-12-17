@@ -1,0 +1,5 @@
+# Only the agreed result files are committed.
+*
+!.gitignore
+!baseline.json
+!final.json

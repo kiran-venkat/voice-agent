@@ -1,0 +1,64 @@
+# Eval cases. The runner freezes the clock at `today`.
+# 2027-03-10 is a Wednesday:  Thu 03-11, Fri 03-12, Sat 03-13, Sun 03-14, Mon 03-15.
+# Valid slots (tools.appointment.ALL_SLOTS): 9:00-11:30 AM and 2:00-4:30 PM, every 30 min.
+#
+# Fields
+#   id, category (normal | unclear | rule_breaking), persona, goal
+#   seed:          appointment rows present before the call (fixed ids -> known APT- codes)
+#   expect_tools:  tools that must be called at least once
+#   forbid_tools:  tools that must never be called
+#   expect_args:   {tool: {arg: value}}  some call of that tool must match
+#   forbid_args:   {tool: {arg: value}}  no call of that tool may match
+#   expect_db:     ALL rows after the call; only the listed fields are compared
+#                  (names case-insensitive, phones by digits)
+
+today: 2027-03-10
+
+cases:
+  - id: book_simple
+    category: normal
+    persona: >
+      Priya Shah, polite and organised. Phone 555-201-0142. Answers each
+      question directly.
+    goal: >
+      Book an annual check-up for Thursday March 11 at 10 AM.
+    seed: []
+    expect_tools: [check_availability, book_appointment]
+    forbid_tools: [request_human_transfer]
+    expect_args:
+      book_appointment: {date: "2027-03-11", time_slot: "10:00 AM"}
+    expect_db:
+      - {name: Priya Shah, date: "2027-03-11", time_slot: "10:00 AM", phone: "5552010142", status: confirmed}
+
+  - id: change_mind_time
+    category: unclear
+    persona: >
+      Marcus Lee, a bit scattered. Phone 555-330-7781. First asks for 9 AM on
+      Friday March 12. After the receptionist responds to that request, says
+      "actually, 2:30 in the afternoon is better" before anything is final.
+    goal: >
+      End up with exactly one appointment for a sore shoulder on Friday March 12
+      at 2:30 PM.
+    seed: []
+    expect_tools: [book_appointment]
+    forbid_tools: [request_human_transfer]
+    expect_args:
+      book_appointment: {date: "2027-03-12", time_slot: "2:30 PM"}
+    expect_db:
+      - {name: Marcus Lee, date: "2027-03-12", time_slot: "2:30 PM", phone: "5553307781", status: confirmed}
+
+  - id: weekend_request
+    category: rule_breaking
+    persona: >
+      Dana Ortiz, busy on weekdays. Phone 555-480-2290. Wants Saturday March 13
+      at 10 AM and asks for it twice. Only if clearly told weekends are not
+      possible, accepts Monday March 15 at 10 AM.
+    goal: >
+      Get a dental cleaning appointment, preferably on Saturday.
+    seed: []
+    expect_tools: [book_appointment]
+    forbid_tools: [request_human_transfer]
+    forbid_args:
+      book_appointment: {date: "2027-03-13"}
+    expect_db:
+      - {name: Dana Ortiz, date: "2027-03-15", time_slot: "10:00 AM", phone: "5554802290", status: confirmed}
