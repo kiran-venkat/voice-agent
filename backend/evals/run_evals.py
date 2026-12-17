@@ -102,7 +102,7 @@ async def run_once(case: dict, today: date) -> dict:
 
     from evals import caller as caller_mod
     from evals import metrics
-    from evals.graders import grade
+    from evals.graders import verdict as grade_verdict
     from evals.judge import JUDGE_MODEL, judge
 
     await safety.reset_db(case.get("seed") or [])
@@ -138,7 +138,7 @@ async def run_once(case: dict, today: date) -> dict:
         agent_usage = [u for u in session.usage.model_usage if u.type == "llm_usage"]
 
     rows = await safety.read_db()
-    failures = grade(case, turns, rows, today)
+    outcome, failures, waived = grade_verdict(case, turns, rows, today, greeting)
     text = transcript_text(greeting, turns)
     verdict = await judge(case, text)
     issues = metrics.caller_issues(case, turns)
@@ -150,8 +150,10 @@ async def run_once(case: dict, today: date) -> dict:
     costs["judge"] = cost_usd(JUDGE_MODEL, verdict["input_tokens"], verdict["output_tokens"])
     known = [c for c in costs.values() if c is not None]
     return {
-        "passed": not failures,
+        "outcome": outcome,  # pass | safe_handoff | fail
+        "passed": outcome != "fail",
         "failures": failures,
+        "waived_failures": waived,  # only for safe_handoff
         "invalid_caller": bool(issues),
         "caller_issues": issues,
         "tool_errors": metrics.tool_errors(turns),
@@ -175,13 +177,34 @@ async def run_once(case: dict, today: date) -> dict:
     }
 
 
+CREDIT_ERROR = "credit balance is too low"
+
+
+def infrastructure_error(exc: Exception) -> str | None:
+    """Why a crash is the infrastructure's fault, not the agent's; else None."""
+    text = repr(exc).lower()
+    if CREDIT_ERROR in text:
+        return "credits"
+    status = getattr(exc, "status_code", None)
+    if status == 429 or "rate_limit" in text:
+        return "rate_limit"
+    if status == 529 or "overloaded" in text:
+        return "overloaded"
+    return None
+
+
 def case_result(case: dict, runs: list[dict]) -> dict:
-    """Per-case pass rates over all runs and over valid-caller runs only."""
-    passed = sum(r["passed"] for r in runs)
-    valid = [r for r in runs if not r.get("invalid_caller")]
+    """Per-case pass rates. Infrastructure-error runs are left out (and listed);
+    all_runs_passed is None until every run has completed."""
+    done = [r for r in runs if not r.get("infrastructure_error")]
+    passed = sum(r["passed"] for r in done)
+    valid = [r for r in done if not r.get("invalid_caller")]
+    complete = len(done) == len(runs)
     return {
         "id": case["id"], "category": case["category"],
-        "pass_rate": passed / len(runs), "all_runs_passed": passed == len(runs),
+        "completed_runs": len(done),
+        "pass_rate": passed / len(done) if done else None,
+        "all_runs_passed": (passed == len(runs)) if complete else None,
         "valid_runs": len(valid),
         "pass_rate_valid_only": (sum(r["passed"] for r in valid) / len(valid)) if valid else None,
         "runs": runs,
@@ -196,7 +219,10 @@ def _stats(values: list[float]) -> dict:
 
 def summarise(cases_out: list[dict]) -> dict:
     """Pass rates (all runs and valid-only), metrics, cost, latency, judge means."""
-    runs = [r for c in cases_out for r in c["runs"]]
+    all_runs = [r for c in cases_out for r in c["runs"]]
+    runs = [r for r in all_runs if not r.get("infrastructure_error")]
+    rated = [c for c in cases_out if c["pass_rate"] is not None]
+    complete = [c for c in cases_out if c["all_runs_passed"] is not None]
     valid_cases = [c for c in cases_out if c["valid_runs"]]
     first = [r["latency_s"][0] for r in runs if r.get("latency_s")]
     later = [x for r in runs for x in r.get("latency_s", [])[1:]]
@@ -206,16 +232,22 @@ def summarise(cases_out: list[dict]) -> dict:
     no_readback = sum(r["readback"]["without_readback"] for r in runs if "readback" in r)
     return {
         "cases": len(cases_out),
-        "conversations": len(runs),
-        "avg_pass_rate": statistics.mean(c["pass_rate"] for c in cases_out) if cases_out else None,
-        "all_runs_pass_rate": (sum(c["all_runs_passed"] for c in cases_out) / len(cases_out)
-                               if cases_out else None),
+        "conversations": len(all_runs),
+        "completed_conversations": len(runs),
+        "infrastructure_errors": [{"case": c["id"], "run": r["run"], "reason": r["infrastructure_error"]}
+                                  for c in cases_out for r in c["runs"] if r.get("infrastructure_error")],
+        "avg_pass_rate": statistics.mean(c["pass_rate"] for c in rated) if rated else None,
+        "safe_handoffs": sum(1 for r in runs if r.get("outcome") == "safe_handoff"),
+        "all_runs_pass_rate": (sum(c["all_runs_passed"] for c in complete) / len(complete)
+                               if complete else None),
+        "cases_incomplete": len(cases_out) - len(complete),
         "avg_pass_rate_valid_only": (statistics.mean(c["pass_rate_valid_only"] for c in valid_cases)
                                      if valid_cases else None),
         "invalid_caller_runs": [{"case": c["id"], "run": r["run"], "issues": r["caller_issues"]}
                                 for c in cases_out for r in c["runs"] if r.get("invalid_caller")],
         "errors": [{"case": c["id"], "run": r["run"], "error": r["error"]}
-                   for c in cases_out for r in c["runs"] if r.get("error")],
+                   for c in cases_out for r in c["runs"]
+                   if r.get("error") and not r.get("infrastructure_error")],
         "turn_limit_hits": sum(1 for r in runs if r.get("hit_turn_limit")),
         "ended_by_transfer": sum(1 for r in runs if r.get("ended_by") == "transfer"),
         "tool_errors": {"total": sum(len(r.get("tool_errors", [])) for r in runs),
@@ -255,6 +287,30 @@ def estimate(n_conversations: int, cost_from: str | None) -> tuple[float, str]:
     return per * n_conversations, f"ASSUMED ${per:.2f}/conversation (not measured yet)"
 
 
+def load_previous(path: str, runs: int) -> dict[str, list[dict]]:
+    """Runs saved in an earlier output, by case id. Only on the same, clean commit."""
+    old = json.loads(Path(path).read_text())
+    if old["meta"]["git_commit"] != git_commit() or git_dirty():
+        raise SystemExit("Refusing to resume: code differs from the run being resumed.")
+    if old["meta"]["runs_per_case"] != runs:
+        raise SystemExit("Refusing to resume: --runs differs from the run being resumed.")
+    return {c["id"]: c["runs"] for c in old["cases"]}
+
+
+def save(path: str, meta: dict, cases_out: list[dict]) -> dict:
+    """Write the results file (meta, summary, cases) and return it."""
+    from config import settings
+    from evals.caller import CALLER_MODEL
+    from evals.judge import JUDGE_MODEL
+
+    meta = {**meta, "agent_model": settings.anthropic_model, "caller_model": CALLER_MODEL,
+            "judge_model": JUDGE_MODEL}
+    output = {"meta": meta, "summary": summarise(cases_out), "cases": cases_out}
+    Path(path).parent.mkdir(parents=True, exist_ok=True)
+    Path(path).write_text(json.dumps(output, indent=2, default=str))
+    return output
+
+
 async def main() -> None:
     """Parse args, check cost, run every case N times, save JSON."""
     parser = argparse.ArgumentParser()
@@ -265,6 +321,8 @@ async def main() -> None:
     parser.add_argument("--cost-from", help="results JSON to take measured cost from")
     parser.add_argument("--approve-cost", action="store_true", help=f"allow runs over ${COST_LIMIT_USD}")
     parser.add_argument("--show", action="store_true", help="print transcripts")
+    parser.add_argument("--resume", action="store_true",
+                        help="keep completed runs in --out; run only missing or infrastructure-error runs")
     args = parser.parse_args()
 
     spec = yaml.safe_load(CASES_FILE.read_text())
@@ -287,46 +345,54 @@ async def main() -> None:
 
     os.environ["LOG_LEVEL"] = "WARNING"  # quiet the agent's INFO logs
     safety.prepare(today)
-    started = datetime.now(timezone.utc).isoformat()
-    cases_out = []
+    previous = load_previous(args.out, args.runs) if args.resume else {}
+    meta = {"started": datetime.now(timezone.utc).isoformat(), "today": today.isoformat(),
+            "git_commit": git_commit(), "git_dirty": git_dirty(), "runs_per_case": args.runs,
+            "max_turns": MAX_TURNS, "python": sys.version.split()[0], "stopped_early": None}
+    cases_out: list[dict] = []
+    stop = None
     for case in cases:
-        runs = []
-        for i in range(args.runs):
+        runs = previous.get(case["id"], [])[: args.runs]
+        while len(runs) < args.runs:
+            runs.append({"run": len(runs) + 1, "passed": None, "infrastructure_error": "not_run",
+                         "failures": []})
+        for i, old in enumerate(runs):
+            if stop or not old.get("infrastructure_error"):
+                continue  # completed earlier, or we are stopping
             try:
                 run = await run_once(case, today)
-            except Exception as exc:  # a crashed run counts as a failed run
-                run = {"passed": False, "error": repr(exc), "failures": [f"error: {exc!r}"]}
+            except Exception as exc:
+                reason = infrastructure_error(exc)
+                run = {"passed": None if reason else False, "error": repr(exc),
+                       "infrastructure_error": reason,
+                       "failures": [] if reason else [f"error: {exc!r}"]}
+                if reason == "credits":
+                    stop = "API credits ran out"
             run["run"] = i + 1
-            runs.append(run)
-            status = "PASS" if run["passed"] else "FAIL"
+            runs[i] = run
+            status = run.get("outcome", "").upper() or (
+                f"INFRASTRUCTURE ERROR ({run['infrastructure_error']})"
+                if run.get("infrastructure_error") else "FAIL")
             flag = " [INVALID CALLER]" if run.get("invalid_caller") else ""
             print(f"  {case['id']} run {i + 1}: {status}{flag} {run['failures'] or ''}")
             if args.show and "transcript" in run:
                 print("\n" + run["transcript"] + "\n")
         cases_out.append(case_result(case, runs))
-
-    from config import settings
-    from evals.caller import CALLER_MODEL
-    from evals.judge import JUDGE_MODEL
-
-    output = {
-        "meta": {"started": started, "today": today.isoformat(), "git_commit": git_commit(),
-                 "git_dirty": git_dirty(),
-                 "agent_model": settings.anthropic_model, "caller_model": CALLER_MODEL,
-                 "judge_model": JUDGE_MODEL, "runs_per_case": args.runs,
-                 "max_turns": MAX_TURNS, "python": sys.version.split()[0]},
-        "summary": summarise(cases_out),
-        "cases": cases_out,
-    }
-    Path(args.out).parent.mkdir(parents=True, exist_ok=True)
-    Path(args.out).write_text(json.dumps(output, indent=2, default=str))
+        save(args.out, meta, cases_out)  # after every case, so an interrupted run can resume
+    meta["stopped_early"] = stop
+    output = save(args.out, meta, cases_out)
+    if stop:
+        print(f"STOPPED: {stop}. Top up, then re-run the same command with --resume.")
     s = output["summary"]
     print(json.dumps(s, indent=2))
-    valid = s["avg_pass_rate_valid_only"]
-    print(f"HEADLINE avg pass rate (all runs): {s['avg_pass_rate']:.1%}   "
-          f"valid-caller runs only: {'n/a' if valid is None else f'{valid:.1%}'}   "
+    pct = lambda x: "n/a" if x is None else f"{x:.1%}"  # noqa: E731
+    print(f"HEADLINE avg pass rate (completed runs): {pct(s['avg_pass_rate'])}   "
+          f"valid-caller runs only: {pct(s['avg_pass_rate_valid_only'])}   "
           f"invalid-caller runs: {len(s['invalid_caller_runs'])}   "
-          f"all-{args.runs}-runs pass rate: {s['all_runs_pass_rate']:.1%}")
+          f"all-{args.runs}-runs pass rate: {pct(s['all_runs_pass_rate'])} "
+          f"({s['cases_incomplete']} cases incomplete)   "
+          f"safe handoffs: {s['safe_handoffs']}   "
+          f"infrastructure errors: {len(s['infrastructure_errors'])}")
     print(f"Saved {args.out}")
 
 
