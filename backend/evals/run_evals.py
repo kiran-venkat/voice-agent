@@ -65,6 +65,19 @@ def turn_from_result(result: object, caller_text: str, latency: float) -> dict:
     return turn
 
 
+def transfer_requested(turn: dict) -> dict | None:
+    """The args of a successful request_human_transfer in this turn, else None.
+
+    In production the AI goes quiet once a human joins. Text mode has no human,
+    so the runner ends the conversation here instead of letting it run on.
+    """
+    failed = {o["name"] for o in turn["tool_outputs"] if o["is_error"]}
+    for call in turn["tool_calls"]:
+        if call["name"] == "request_human_transfer" and call["name"] not in failed:
+            return call["args"]
+    return None
+
+
 def transcript_text(greeting: str, turns: list[dict]) -> str:
     """Readable transcript, used for the judge and --show."""
     lines = [f"Agent: {greeting}"]
@@ -93,7 +106,6 @@ async def run_once(case: dict, today: date) -> dict:
     from evals.judge import JUDGE_MODEL, judge
 
     await safety.reset_db(case.get("seed") or [])
-    safety.transfer_calls.clear()
     # Same model and key as agent.entrypoint(); the client only adds IPv4-only
     # networking (see caller.ipv4_http_client) with the plugin's own timeouts.
     client = anthropic.AsyncClient(
@@ -104,6 +116,7 @@ async def run_once(case: dict, today: date) -> dict:
     sim = caller_mod.SimulatedCaller(case["persona"], case["goal"], today.strftime("%A, %B %d %Y"))
     turns: list[dict] = []
     hit_turn_limit = True
+    transfer = None
 
     async with AgentSession(llm=llm) as session:
         await session.start(agent.VoiceAgent())
@@ -118,6 +131,10 @@ async def run_once(case: dict, today: date) -> dict:
             result = await session.run(user_input=caller_text)
             turns.append(turn_from_result(result, caller_text, time.perf_counter() - started))
             agent_text = " ".join(turns[-1]["agent"])
+            transfer = transfer_requested(turns[-1])
+            if transfer is not None:
+                hit_turn_limit = False
+                break
         agent_usage = [u for u in session.usage.model_usage if u.type == "llm_usage"]
 
     rows = await safety.read_db()
@@ -144,7 +161,8 @@ async def run_once(case: dict, today: date) -> dict:
         "greeting": greeting,
         "transcript": text,
         "final_db": rows,
-        "fake_transfers": list(safety.transfer_calls),
+        "ended_by": "transfer" if transfer else ("turn_limit" if hit_turn_limit else "caller"),
+        "transfer_requested": transfer,  # {"reason", "caller_name"} or None
         "judge": verdict,
         "tokens": {
             "agent": [{"model": u.model, "input": u.input_tokens, "output": u.output_tokens}
@@ -199,6 +217,7 @@ def summarise(cases_out: list[dict]) -> dict:
         "errors": [{"case": c["id"], "run": r["run"], "error": r["error"]}
                    for c in cases_out for r in c["runs"] if r.get("error")],
         "turn_limit_hits": sum(1 for r in runs if r.get("hit_turn_limit")),
+        "ended_by_transfer": sum(1 for r in runs if r.get("ended_by") == "transfer"),
         "tool_errors": {"total": sum(len(r.get("tool_errors", [])) for r in runs),
                         "runs_with_any": sum(1 for r in runs if r.get("tool_errors"))},
         "readback": {"bookings": bookings, "without_readback": no_readback},
@@ -218,6 +237,12 @@ def git_commit() -> str:
     """Short commit hash of the code under test."""
     out = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True)
     return out.stdout.strip()
+
+
+def git_dirty() -> bool:
+    """True if the code under test has uncommitted changes (results not reproducible)."""
+    out = subprocess.run(["git", "status", "--porcelain", "--", "."], capture_output=True, text=True)
+    return bool(out.stdout.strip())
 
 
 def estimate(n_conversations: int, cost_from: str | None) -> tuple[float, str]:
@@ -286,6 +311,7 @@ async def main() -> None:
 
     output = {
         "meta": {"started": started, "today": today.isoformat(), "git_commit": git_commit(),
+                 "git_dirty": git_dirty(),
                  "agent_model": settings.anthropic_model, "caller_model": CALLER_MODEL,
                  "judge_model": JUDGE_MODEL, "runs_per_case": args.runs,
                  "max_turns": MAX_TURNS, "python": sys.version.split()[0]},
@@ -294,7 +320,13 @@ async def main() -> None:
     }
     Path(args.out).parent.mkdir(parents=True, exist_ok=True)
     Path(args.out).write_text(json.dumps(output, indent=2, default=str))
-    print(json.dumps(output["summary"], indent=2))
+    s = output["summary"]
+    print(json.dumps(s, indent=2))
+    valid = s["avg_pass_rate_valid_only"]
+    print(f"HEADLINE avg pass rate (all runs): {s['avg_pass_rate']:.1%}   "
+          f"valid-caller runs only: {'n/a' if valid is None else f'{valid:.1%}'}   "
+          f"invalid-caller runs: {len(s['invalid_caller_runs'])}   "
+          f"all-{args.runs}-runs pass rate: {s['all_runs_pass_rate']:.1%}")
     print(f"Saved {args.out}")
 
 

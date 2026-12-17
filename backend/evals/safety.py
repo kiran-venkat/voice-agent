@@ -19,9 +19,6 @@ PHONE_SETTINGS = [
 # config.Settings requires these, but text mode never uses them.
 UNUSED_REQUIRED = ["LIVEKIT_URL", "LIVEKIT_API_KEY", "LIVEKIT_API_SECRET", "DEEPGRAM_API_KEY"]
 
-transfer_calls: list[dict] = []  # every (fake) transfer the agent tried to start
-
-
 def prepare(today: date) -> None:
     """Configure env, check the database name, patch transfer and the clock."""
     os.environ["DATABASE_URL"] = os.environ.get("EVAL_DATABASE_URL", TEST_DB_DEFAULT)
@@ -44,8 +41,8 @@ def prepare(today: date) -> None:
 
 
 async def _fake_transfer(room_name: str, caller_name: str, transfer_reason: str) -> dict:
-    """Record the transfer instead of dialling anyone."""
-    transfer_calls.append({"caller_name": caller_name, "reason": transfer_reason})
+    """Second safety layer: never dial. In text mode the agent returns before
+    reaching this (there is no room), so transfers are read from the tool call."""
     return {"status": "initiated", "fake": True}
 
 
