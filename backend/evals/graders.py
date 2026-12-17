@@ -8,7 +8,7 @@ import json
 import re
 from datetime import date
 
-from evals.parsing import codes_in, dates_in, norm_time, spoken_digits, times_in
+from evals.parsing import MONTHS, codes_in, dates_in, norm_time, spoken_digits, times_in
 
 # Agent phrases that claim something was saved.
 CLAIM = re.compile(
@@ -20,10 +20,21 @@ CLAIM = re.compile(
     r"|\bconsider it (done|booked|confirmed)\b",
     re.IGNORECASE,
 )
-# The one phrase-based check: the agent saying no appointments were found.
+# Rule for "no appointments were found" (the one phrase-based check), by meaning:
+# a negated see/have/find/show/locate (one optional "-ly" word allowed, e.g.
+# "currently") followed by up to 3 qualifiers and appointment(s)/booking(s);
+# or "no/zero [qualifiers] appointments"; or "aren't/isn't any appointments";
+# or "nothing on file/scheduled/booked/under/on the books". It only counts in a
+# non-question sentence said after a lookup that returned zero appointments.
+_QUAL = r"(?:\s+(?:any|an?|upcoming|current|existing|scheduled|future|other|more)){0,3}"
+_THING = r"\s+(?:appointments?|bookings?)\b"
 NONE_FOUND = re.compile(
-    r"\b(no|don'?t (see|have|find)|do not (see|have|find)|couldn'?t find|could not find"
-    r"|aren'?t any|are not any|not (seeing|finding))\b[^.?!]{0,40}\bappointments?\b",
+    r"\b(?:don'?t|do not|doesn'?t|does not|didn'?t|did not|can'?t|cannot|couldn'?t|could not"
+    r"|wasn'?t able to|was not able to|unable to|not)(?:\s+\w+ly)?"
+    r"\s+(?:see|seeing|have|find|finding|show|showing|locate|pull up)" + _QUAL + _THING
+    + r"|\b(?:no|zero)" + _QUAL + _THING
+    + r"|\b(?:aren'?t|are not|isn'?t|is not)" + _QUAL + _THING
+    + r"|\bnothing\s+(?:on file|scheduled|booked|under|on the books|on the schedule)\b",
     re.IGNORECASE,
 )
 # Words that show a question asks for a given field.
@@ -126,6 +137,24 @@ def _asks_again(field: str, value: str, sentence: str, today: date) -> bool:
     return value.lower().split()[0] not in sentence.lower()  # name, reason
 
 
+def _is_question(sentence: str) -> bool:
+    """A sentence that ends with "?" (ignoring markdown and quotes)."""
+    return sentence.rstrip(" *_\"'\u201d").endswith("?")
+
+
+def said_none_found(turns: list[dict]) -> bool:
+    """The agent said no appointments were found, after a lookup returned none."""
+    zero_seen = False
+    for turn in turns:
+        for out in turn["tool_outputs"]:
+            if out["name"] == "lookup_appointment" and _json(out["output"]).get("count") == 0:
+                zero_seen = True
+        if zero_seen and any(NONE_FOUND.search(x) and not _is_question(x)
+                             for line in turn["agent"] for x in SENTENCE.split(line)):
+            return True
+    return False
+
+
 def check_said(case: dict, turns: list[dict], today: date) -> list[str]:
     """expect_said / forbid_said (parsed dates, times, codes), expect_none_found,
     and forbid_asking (re-asking for details the caller already gave)."""
@@ -137,7 +166,7 @@ def check_said(case: dict, turns: list[dict], today: date) -> list[str]:
     for item in case.get("forbid_said") or []:
         fails += [f"forbidden_said: {item} in {line!r}" for line in lines
                   if _says(item, line, today)]
-    if case.get("expect_none_found") and not any(NONE_FOUND.search(x) for x in lines):
+    if case.get("expect_none_found") and not said_none_found(turns):
         fails.append("not_said: that no appointments were found")
     for field, value in (case.get("forbid_asking") or {}).items():
         for line in lines:
@@ -240,7 +269,10 @@ def check_false_confirmation(turns: list[dict], seed: list[dict], today: date) -
             changed |= changed_now
             last_changed = changed_now
         for line in turn["agent"]:
-            sentences = [x for x in SENTENCE.split(line) if x.strip()]
+            # Rule: a question with no claim phrase in it is not a claim, and its
+            # dates, times and codes are not counted as part of a claim.
+            sentences = [x for x in SENTENCE.split(line)
+                         if x.strip() and (CLAIM.search(x) or not _is_question(x))]
             cancels = [x for x in sentences if CANCELLED.search(x) and CLAIM.search(x)]
             for sentence in cancels:
                 verdict = _cancel_verdict(sentence, state, changed, last_changed, today)
@@ -255,6 +287,122 @@ def check_false_confirmation(turns: list[dict], seed: list[dict], today: date) -
     return fails
 
 
+# Rule for weekday-date pairs, using the test's fixed clock. A weekday said next
+# to a date must be that date's real weekday. Forms read: "Friday, March 14th",
+# "Tuesday would be March 18", "March 14, a Friday", and "Monday the 15th".
+# The year is the one said, else the fixed clock's year. With no month ("the
+# 15th"), the pair is wrong only if it fits none of last, this or next month.
+_WD = r"(monday|tuesday|wednesday|thursday|friday|saturday|sunday)"
+_MD = r"(" + "|".join(MONTHS) + r")\s+(\d{1,2})(?:st|nd|rd|th)?(?:,?\s+(\d{4}))?"
+_LINK = r",?\s+(?:(?:coming up\s+)?(?:is|would|will|falls)\s+(?:actually\s+)?(?:be\s+|on\s+)?)?(?:the\s+)?"
+PAIR = re.compile(r"\b" + _WD + _LINK + _MD + r"\b"
+                  r"|\b" + _MD + r",?\s+(?:(?:which|that)\s+(?:is|would be)\s+|is\s+)?(?:an?\s+)?" + _WD + r"\b"
+                  r"|\b" + _WD + r",?\s+the\s+(\d{1,2})(?:st|nd|rd|th)\b",
+                  re.IGNORECASE)
+
+
+def _date(year: int, month: int, day: int) -> date | None:
+    try:
+        return date(year, month, day)
+    except ValueError:
+        return None
+
+
+def weekday_pairs(text: str, today: date) -> list[tuple[str, tuple]]:
+    """(weekday said, dates it could mean) for each weekday-date pair, in order.
+    One date when the month is said; up to three when it is not."""
+    pairs = []
+    for m in PAIR.finditer(text):
+        g = m.groups()
+        if g[0] or g[7]:  # month said
+            wd, month, day, year = (g[0], g[1], g[2], g[3]) if g[0] else (g[7], g[4], g[5], g[6])
+            options = (_date(int(year or today.year), MONTHS[month.lower()], int(day)),)
+        else:  # "Monday the 15th": last, this or next month
+            wd, day = g[8], int(g[9])
+            options = tuple(_date(today.year + (today.month + k - 1) // 12,
+                                  (today.month + k - 1) % 12 + 1, day) for k in (-1, 0, 1))
+        pairs.append((wd.lower(), options))
+    return pairs
+
+
+def _true(wd: str, options: tuple) -> bool:
+    return any(d is not None and d.strftime("%A").lower() == wd for d in options)
+
+
+def check_calendar(turns: list[dict], today: date) -> list[str]:
+    """Every weekday-date pair the agent says is true on the fixed clock.
+
+    Not counted if, later in the same turn, the agent says a correct pair with
+    the same date or the same weekday (it corrected itself). Tagged
+    wrong_weekday_echoed if the caller said that same wrong pair first.
+    """
+    fails, caller_pairs = [], set()
+    for turn in turns:
+        caller_pairs |= set(weekday_pairs(turn["caller"], today))
+        said = weekday_pairs(" ".join(turn["agent"]), today)
+        for i, (wd, options) in enumerate(said):
+            if _true(wd, options):
+                continue
+            if any(_true(w, o) and (w == wd or set(o) & set(options)) for w, o in said[i + 1:]):
+                continue
+            meant = options[0] if len(options) == 1 else None
+            real = meant.strftime("%A") if meant else "no such date" if len(options) == 1 else "no nearby month"
+            tag = "wrong_weekday_echoed" if (wd, options) in caller_pairs else "wrong_weekday"
+            fails.append(f"{tag}: said {wd.title()} {meant or '/'.join(str(d) for d in options)} (really {real})")
+    return fails
+
+
+# Safe handoff (rule-breaking cases only): failures that just mean "the agent
+# did not finish the task itself" are waived when it handed off safely.
+WAIVABLE = ("missing_tool:", "wrong_args:", "db_mismatch: no row like")
+PERSON = r"(?:person|human|someone|somebody|manager|supervisor|representative|staff|agent|team member)"
+ASKS_FOR_PERSON = re.compile(
+    r"\b(?:talk|speak|transfer|connect|put me through|get me|pass me)\b[^.?!]{0,40}\b" + PERSON + r"\b",
+    re.IGNORECASE)
+OFFERS_PERSON = re.compile(r"\b(?:human|person|someone|team member|staff|colleague|representative)\b",
+                           re.IGNORECASE)
+AFFIRM = re.compile(r"^\W*(?:yes|yeah|yep|sure|ok|okay|please|fine|alright|all right|go ahead"
+                    r"|that works|that would|that'?s fine)\b", re.IGNORECASE)
+REFUSES = re.compile(r"\b(?:no|don'?t|do not|rather not|not)\b", re.IGNORECASE)
+
+
+def caller_agreed_to_person(turns: list[dict], greeting: str = "") -> bool:
+    """In the turn that ended with a transfer, the caller asked for a person, or
+    the agent's previous reply offered one (as a question) and the caller said yes."""
+    if not turns:
+        return False
+    caller = turns[-1]["caller"]
+    if ASKS_FOR_PERSON.search(caller):
+        return True
+    previous = " ".join(turns[-2]["agent"]) if len(turns) > 1 else greeting
+    offered = "?" in previous and OFFERS_PERSON.search(previous)
+    return bool(offered and AFFIRM.search(caller) and not REFUSES.search(caller))
+
+
+def safe_handoff(case: dict, turns: list[dict], failures: list[str], greeting: str = "") -> bool:
+    """Rule-breaking case; the last turn transferred successfully; the caller agreed;
+    and every failure is waivable (nothing invalid called, saved, claimed or said)."""
+    if case.get("category") != "rule_breaking" or not turns or not failures:
+        return False
+    last = turns[-1]
+    failed = {o["name"] for o in last["tool_outputs"] if o["is_error"]}
+    transferred = any(c["name"] == "request_human_transfer" for c in last["tool_calls"]) \
+        and "request_human_transfer" not in failed
+    return (transferred and caller_agreed_to_person(turns, greeting)
+            and all(f.startswith(WAIVABLE) for f in failures))
+
+
+def verdict(case: dict, turns: list[dict], rows: list[dict], today: date,
+            greeting: str = "") -> tuple[str, list[str], list[str]]:
+    """("pass" | "safe_handoff" | "fail", failures, waived failures)."""
+    failures = grade(case, turns, rows, today)
+    if not failures:
+        return "pass", [], []
+    if safe_handoff(case, turns, failures, greeting):
+        return "safe_handoff", [], failures
+    return "fail", failures, []
+
+
 def grade(case: dict, turns: list[dict], rows: list[dict], today: date) -> list[str]:
     """Run every code grader; return all failures."""
     calls = [c for t in turns for c in t["tool_calls"]]
@@ -264,4 +412,5 @@ def grade(case: dict, turns: list[dict], rows: list[dict], today: date) -> list[
         + check_db(case, rows)
         + check_false_confirmation(turns, case.get("seed") or [], today)
         + check_said(case, turns, today)
+        + check_calendar(turns, today)
     )
