@@ -6,6 +6,10 @@ Conventions:
 - recall@k here is the HIT RATE: the share of answerable questions with at least one relevant
   chunk in the top k. "Full" recall (relevant found / relevant total) is reported separately.
 - Refusal rule: refuse when the top-1 score is below tau (score < tau refuses).
+- Multi-fact questions (evidence_mode `all`): `group_ranks` holds, per evidence group, the
+  first rank at which some retrieved chunk satisfies that group (None if none does). The
+  question is answered at the rank where the LAST group is first covered (`answer_rank`);
+  hit@k and RR are then computed from that single rank.
 """
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
@@ -32,6 +36,43 @@ def reciprocal_rank(ranks: Sequence[int], k: int = 10) -> float:
     """1 / rank of the first relevant chunk if it is within the top k, else 0."""
     within = [r for r in ranks if r <= k]
     return 1.0 / min(within) if within else 0.0
+
+
+def group_first_ranks(group_hits: Sequence[Sequence[bool]]) -> list[int | None]:
+    """Per evidence group, the first 1-based rank whose chunk satisfies it (None if never).
+
+    `group_hits[g][i]` is True when the chunk at rank i+1 satisfies group g.
+    """
+    return [next((i for i, hit in enumerate(row, start=1) if hit), None) for row in group_hits]
+
+
+def answer_rank(ranks: Sequence[int], group_ranks: Sequence[int | None], mode: str) -> int | None:
+    """Rank at which the question counts as answered: first relevant chunk (`any`) or the
+    rank at which the last required group is first covered (`all`); None if never."""
+    if mode == "any":
+        return min(ranks) if ranks else None
+    if mode == "all":
+        if not group_ranks or any(r is None for r in group_ranks):
+            return None
+        return max(r for r in group_ranks if r is not None)
+    raise ValueError(f"unknown evidence mode {mode!r}")
+
+
+def hit_at_rank(rank: int | None, k: int) -> float:
+    """1.0 if the question is answered within the top k (rank from answer_rank), else 0.0."""
+    return 1.0 if rank is not None and rank <= k else 0.0
+
+
+def rr_at_rank(rank: int | None, k: int = 10) -> float:
+    """1 / answer rank if within the top k, else 0."""
+    return 1.0 / rank if rank is not None and rank <= k else 0.0
+
+
+def group_recall_at_k(group_ranks: Sequence[int | None], k: int) -> float:
+    """Evidence groups covered within the top k divided by all groups (full recall for `all`)."""
+    if not group_ranks:
+        raise ValueError("group_ranks must be non-empty")
+    return sum(1 for r in group_ranks if r is not None and r <= k) / len(group_ranks)
 
 
 def auroc(positive: Sequence[float], negative: Sequence[float]) -> float:

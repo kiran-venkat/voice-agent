@@ -140,3 +140,77 @@ def test_schema_errors_catch_bad_labels() -> None:
     assert "duplicate id" in errs
     assert "category 'nope'" in errs
     assert "needs evidence groups" in errs
+
+
+# ---- multi-fact (evidence_mode: all) ------------------------------------------------------
+
+def test_group_first_ranks() -> None:
+    """Per group, the first rank whose chunk satisfies it; None if no retrieved chunk does."""
+    hits = [[False, False, False, True, False, True],   # group A: ranks 4 and 6 -> 4
+            [False, False, False, False, False, True],  # group B: rank 6
+            [False] * 6]                                 # group C: never
+    assert m.group_first_ranks(hits) == [4, 6, None]
+
+
+def test_q023_pattern_all_mode() -> None:
+    """q023: price fact at rank 4, discount fact at rank 6 -> miss at k=5, hit at k=10, RR 1/6."""
+    group_ranks = [4, 6]
+    rank = m.answer_rank(ranks=[4, 6], group_ranks=group_ranks, mode="all")
+    assert rank == 6
+    assert m.hit_at_rank(rank, 5) == 0.0
+    assert m.hit_at_rank(rank, 10) == 1.0
+    assert m.rr_at_rank(rank, 10) == pytest.approx(1 / 6)
+    assert m.group_recall_at_k(group_ranks, 5) == 0.5
+    assert m.group_recall_at_k(group_ranks, 10) == 1.0
+
+
+def test_q023_pattern_any_mode_is_lenient() -> None:
+    """The same ranks under `any` count as a hit at k=5 with RR 1/4 (the old, lenient grading)."""
+    rank = m.answer_rank(ranks=[4, 6], group_ranks=[4, 6], mode="any")
+    assert rank == 4
+    assert m.hit_at_rank(rank, 5) == 1.0
+    assert m.rr_at_rank(rank, 10) == 0.25
+
+
+def test_all_mode_missing_group_never_hits() -> None:
+    """One group never covered -> no answer rank, hit 0 at every k, RR 0, group recall 2/3."""
+    group_ranks = [1, 2, None]
+    rank = m.answer_rank([1, 2], group_ranks, "all")
+    assert rank is None
+    assert m.hit_at_rank(rank, 10) == 0.0
+    assert m.rr_at_rank(rank) == 0.0
+    assert m.group_recall_at_k(group_ranks, 10) == pytest.approx(2 / 3)
+
+
+def test_all_mode_one_chunk_covers_every_group() -> None:
+    """A single chunk at rank 2 covering both groups -> answered at rank 2, RR 0.5."""
+    rank = m.answer_rank([2], [2, 2], "all")
+    assert rank == 2 and m.rr_at_rank(rank) == 0.5 and m.hit_at_rank(rank, 1) == 0.0
+
+
+def test_all_mode_beyond_k_for_rr() -> None:
+    """Last group first covered at rank 12 -> RR@10 is 0 and hit@10 is 0."""
+    assert m.rr_at_rank(m.answer_rank([3, 12], [3, 12], "all"), 10) == 0.0
+    assert m.hit_at_rank(12, 10) == 0.0
+
+
+def test_answer_rank_rejects_unknown_mode() -> None:
+    """Only `any` and `all` are valid."""
+    with pytest.raises(ValueError):
+        m.answer_rank([1], [1], "some")
+
+
+def test_schema_evidence_mode_rules() -> None:
+    """multi_doc needs mode all; mode all needs >= 2 groups; external must be test."""
+    base = {"id": "q901", "question": "x", "source": "generated", "split": "dev",
+            "category": "pricing", "answerable": True}
+    assert labels.schema_errors([{**base, "evidence": [["a"], ["b"]], "tags": ["multi_doc"],
+                                  "evidence_mode": "all"}]) == []
+    errs = labels.schema_errors([{**base, "evidence": [["a"], ["b"]], "tags": ["multi_doc"]}])
+    assert any("evidence_mode: all" in e for e in errs)
+    errs = labels.schema_errors([{**base, "evidence": [["a"]], "evidence_mode": "all"}])
+    assert any("at least two evidence groups" in e for e in errs)
+    errs = labels.schema_errors([{**base, "evidence": [["a"]], "evidence_mode": "some"}])
+    assert any("evidence_mode 'some'" in e for e in errs)
+    errs = labels.schema_errors([{**base, "source": "external", "evidence": [["a"]]}])
+    assert any("external questions must be in the test split" in e for e in errs)

@@ -15,6 +15,10 @@ Rules that keep the numbers honest:
   was made with a different config, corpus or dev question set.
 - --split test needs --final and a clean tree under backend/ (results/ excluded). It never
   overwrites a results file and appends one line per run to results/test_runs.log.
+- --split test also needs >= 20 held-out questions (source external or human). "external" is
+  reported as "held-out, different author", never as human-written.
+- Multi-fact questions (evidence_mode: all) count as answered only at the rank where the
+  last evidence group is first covered; see metrics_ir.
 """
 import argparse
 import asyncio
@@ -32,7 +36,10 @@ import numpy as np
 
 from evals.retrieval import metrics_ir as m
 from evals.retrieval.corpus_db import chunks_fingerprint, corpus_fingerprint, database_name, load_chunks
-from evals.retrieval.labels import QUESTIONS_FILE, Question, chunk_is_relevant, load_questions, questions_digest
+from evals.retrieval.labels import (
+    HELD_OUT_SOURCES, QUESTIONS_FILE, Question, chunk_is_relevant, group_satisfied, load_questions,
+    questions_digest,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -40,6 +47,14 @@ RESULTS_DIR = Path(__file__).parent / "results"
 TEST_LOG = RESULTS_DIR / "test_runs.log"
 HIT_CUTOFFS = (1, 3, 5, 10)
 BACKEND_DIR = Path(__file__).resolve().parents[2]
+MIN_HELD_OUT = 20
+# Dev results scored with the multi-fact (evidence_mode) metric; the pre-fix files have no suffix.
+DEV_RESULTS_SUFFIX = "_v2"
+SOURCE_LABELS = {
+    "generated": "generated (same author as the corpus)",
+    "external": "external (held-out, different author)",
+    "human": "human (written by the user)",
+}
 
 
 # ---- reproducibility -------------------------------------------------------------------------
@@ -72,17 +87,23 @@ def file_sha256(path: Path) -> str:
 # ---- scoring ---------------------------------------------------------------------------------
 
 def _hit_rates(rows: list[dict], k: int) -> dict:
-    """recall@c (hit rate) for every cutoff c <= k, plus MRR@10 and full recall, with CIs."""
+    """recall@c (hit rate) for every cutoff c <= k, plus MRR@10 and full recall, with CIs.
+
+    Hits and RR use each row's answer_rank, so `all` questions need every evidence group.
+    """
     out: dict = {}
     for c in HIT_CUTOFFS:
         if c <= k:
-            out[f"recall@{c}_hit"] = m.rate_with_ci([m.hit_at_k(r["relevant_ranks"], c) for r in rows])
-    out["mrr@10"] = m.rate_with_ci([m.reciprocal_rank(r["relevant_ranks"], min(10, k)) for r in rows])
-    multi = [r for r in rows if r["relevant_total"] > 1]
+            out[f"recall@{c}_hit"] = m.rate_with_ci([m.hit_at_rank(r["answer_rank"], c) for r in rows])
+    out["mrr@10"] = m.rate_with_ci([m.rr_at_rank(r["answer_rank"], min(10, k)) for r in rows])
+    multi = [r for r in rows if r["evidence_mode"] == "any" and r["relevant_total"] > 1]
+    multi_fact = [r for r in rows if r["evidence_mode"] == "all"]
     for c in (5, 10):
         if c <= k:
             out[f"full_recall@{c}_multi_relevant"] = m.rate_with_ci(
                 [m.full_recall_at_k(r["relevant_ranks"], r["relevant_total"], c) for r in multi])
+            out[f"group_recall@{c}_multi_fact"] = m.rate_with_ci(
+                [m.group_recall_at_k(r["group_first_ranks"], c) for r in multi_fact])
     return out
 
 
@@ -159,21 +180,28 @@ async def run_questions(questions: list[Question], chunks: list, k: int, index: 
     """Retrieve for every question and build its result row."""
     from knowledge.retrieve import vector_search_index_mode
 
+    norm = {str(c.chunk_id): c.text_norm for c in chunks}
     rows = []
     for q in questions:
         result = await vector_search_index_mode(q.question, k, index)
         rel = relevant_ids(q, chunks) if q.answerable else set()
+        group_ranks = m.group_first_ranks(
+            [[group_satisfied(g, norm[str(h.chunk_id)]) for h in result.hits] for g in q.evidence])
         top = [{"rank": i, "chunk_id": str(h.chunk_id), "source_path": h.source_path,
                 "heading_path": h.heading_path, "score": round(h.score, 6)}
                for i, h in enumerate(result.hits, start=1)]
         scores = [h.score for h in result.hits]
+        relevant_ranks = [t["rank"] for t in top if t["chunk_id"] in rel]
         rows.append({
             "id": q.id, "question": q.question, "source": q.source, "split": q.split,
             "category": q.category, "answerable": q.answerable,
             "unanswerable_kind": q.unanswerable_kind, "tags": q.tags,
+            "evidence_mode": q.evidence_mode,
             "top": top,
-            "relevant_ranks": [t["rank"] for t in top if t["chunk_id"] in rel],
+            "relevant_ranks": relevant_ranks,
             "relevant_total": len(rel),
+            "group_first_ranks": group_ranks,
+            "answer_rank": m.answer_rank(relevant_ranks, group_ranks, q.evidence_mode) if q.answerable else None,
             "top1_score": scores[0] if scores else 0.0,
             "scores_sorted": all(a >= b for a, b in zip(scores, scores[1:])),
             "access_path": result.access_path,
@@ -223,9 +251,10 @@ def _check_guards(args: argparse.Namespace, questions: list[Question]) -> None:
             raise SystemExit("Refusing to run: uncommitted changes under backend/ (commit first).")
         if Path(args.out).exists():
             raise SystemExit(f"Refusing to run: {args.out} exists; test results are never overwritten.")
-        if not any(q.source == "human" for q in questions):
-            raise SystemExit("Refusing to run: no human-written questions in questions.yaml; the test "
-                             "split would be missing its headline subset.")
+        held_out = [q for q in questions if q.source in HELD_OUT_SOURCES and q.split == "test"]
+        if len(held_out) < MIN_HELD_OUT:
+            raise SystemExit(f"Refusing to run: {len(held_out)} held-out test questions (source in "
+                             f"{sorted(HELD_OUT_SOURCES)}); need >= {MIN_HELD_OUT}.")
 
 
 async def run(args: argparse.Namespace) -> dict:
@@ -260,11 +289,16 @@ async def run(args: argparse.Namespace) -> dict:
             "questions": len(questions),
             "answerable": sum(q.answerable for q in questions),
             "unanswerable": sum(not q.answerable for q in questions),
-            "by_source": {s: sum(q.source == s for q in questions) for s in ("generated", "human")},
+            "by_source": {s: sum(q.source == s for q in questions) for s in SOURCE_LABELS},
+            "multi_fact": sum(q.evidence_mode == "all" for q in questions),
         },
         "metric_notes": {
-            "recall@k_hit": "recall@k (hit rate): share of answerable questions with >=1 relevant chunk in the top k",
-            "full_recall": "relevant found in top k / relevant total, over questions with >1 relevant chunk",
+            "recall@k_hit": "recall@k (hit rate): share of answerable questions answered within the top k: "
+                            ">=1 relevant chunk (evidence_mode any) or every evidence group covered (all)",
+            "mrr@10": "1 / answer rank; for evidence_mode all, the rank where the last group is first covered",
+            "full_recall": "relevant found in top k / relevant total, over `any` questions with >1 relevant chunk",
+            "group_recall": "evidence groups covered in top k / groups, over `all` (multi-fact) questions",
+            "sources": SOURCE_LABELS,
             "refusal": "refuse if top-1 cosine < tau; tau picked on dev by max balanced accuracy",
             "ci95": f"percentile bootstrap, {m.BOOTSTRAP_RESAMPLES} resamples, seed {m.BOOTSTRAP_SEED}",
             "latency": "embed = query embedding (warm model); query = SQL execute only (excludes "
@@ -289,7 +323,7 @@ async def run(args: argparse.Namespace) -> dict:
                      "tau_bootstrap_ci95": tau_bootstrap(pos, neg),
                      "note": "refusal rates below are in-sample on dev; quote test numbers only"}
     else:
-        dev_path = Path(args.dev_results or RESULTS_DIR / f"dev_{args.mode}_{args.index}.json")
+        dev_path = Path(args.dev_results or RESULTS_DIR / f"dev_{args.mode}_{args.index}{DEV_RESULTS_SUFFIX}.json")
         tau = load_dev_tau(dev_path, meta, dev_digest)
         threshold = {"tau": tau, "picked_on": str(dev_path)}
     tau = threshold["tau"]
@@ -338,7 +372,8 @@ def log_report(output: dict) -> None:
     meta = output["meta"]
     logger.info("split=%s index=%s k=%d commit=%s dirty=%s access=%s", meta["split"], meta["index"],
                 meta["k"], meta["git_commit"], meta["git_dirty"], output["checks"]["access_paths"])
-    for name, sub in [("overall", s["overall"]), *[(f"source={k}", v) for k, v in s["by_source"].items()]]:
+    for name, sub in [("overall", s["overall"]),
+                      *[(f"source={SOURCE_LABELS.get(k, k)}", v) for k, v in s["by_source"].items()]]:
         logger.info("\n[%s]", name)
         for key in ("recall@1_hit", "recall@3_hit", "recall@5_hit", "recall@10_hit", "mrr@10",
                     "correct_refusal", "false_refusal"):
@@ -365,7 +400,7 @@ def main() -> None:
     parser.add_argument("--strategy", default="section")
     parser.add_argument("--out", required=True)
     parser.add_argument("--dev-results", help="dev results file to take tau from (test only); "
-                                              "default results/dev_<mode>_<index>.json")
+                                              "default results/dev_<mode>_<index>_v2.json")
     parser.add_argument("--final", action="store_true", help="required for --split test")
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(message)s")

@@ -3,8 +3,10 @@
     cd backend && PYTHONPATH=. .venv/bin/python -m evals.retrieval.split
 
 Only questions with `split: TBD` are assigned; existing assignments are frozen, so a later
-label fix never moves a question you have already looked at from dev into test. Human
-questions always go to test. Each stratum has its own seeded shuffle, so adding questions
+label fix never moves a question you have already looked at from dev into test. Held-out
+questions (source external or human) always go to test. The dev set is frozen at
+DEV_FROZEN_THROUGH (the questions tau and the dev baseline were tuned on): generated questions
+with a later id also go to test, so adding questions never changes dev. Each stratum has its own seeded shuffle, so adding questions
 to one stratum does not reshuffle the others. `expected_splits()` is reused by the validator
 to report any assignment that differs from what this script would produce.
 """
@@ -15,13 +17,14 @@ import sys
 from collections import defaultdict
 from pathlib import Path
 
-from evals.retrieval.labels import QUESTIONS_FILE, load_raw
+from evals.retrieval.labels import HELD_OUT_SOURCES, QUESTIONS_FILE, load_raw
 
 logger = logging.getLogger(__name__)
 
 SEED = 20261219
 DEV_SHARE = 0.4
 UNASSIGNED = "TBD"
+DEV_FROZEN_THROUGH = "q180"  # last id of the original stratified pool (slice 2 dev baseline)
 
 
 def _dev_count(n: int) -> int:
@@ -30,12 +33,13 @@ def _dev_count(n: int) -> int:
 
 
 def expected_splits(raw: list[dict], frozen: dict[str, str] | None = None) -> dict[str, str]:
-    """The split for every question: frozen ones kept, the rest filled per stratum toward 40% dev."""
+    """The split for every question: held-out and post-freeze ids to test, frozen ones kept, the
+    rest filled per stratum toward 40% dev."""
     frozen = {k: v for k, v in (frozen or {}).items() if v in ("dev", "test")}
     out: dict[str, str] = {}
     strata: dict[tuple[str, bool], list[str]] = defaultdict(list)
     for q in raw:
-        if q["source"] == "human":
+        if q["source"] in HELD_OUT_SOURCES or q["id"] > DEV_FROZEN_THROUGH:
             out[q["id"]] = "test"
         else:
             strata[(q["category"], bool(q["answerable"]))].append(q["id"])
