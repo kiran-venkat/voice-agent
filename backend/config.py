@@ -71,7 +71,7 @@ class Settings(BaseSettings):
     # is re-chunked for all of them in one transaction. CHUNK_STRATEGIES='["section","fixed"]'.
     chunk_strategies: list[str] = ["section", "section_min", "fixed", "fixed_titled"]
     # Strategy that retrieval searches by default (picked in slice 3 on dev; docs/plans/rag.md).
-    retrieval_strategy: str = "section"
+    retrieval_strategy: str = "fixed"
     retrieval_top_k: int = 5
 
     # App
