@@ -70,8 +70,10 @@ class Settings(BaseSettings):
     # Strategies ingest builds and keeps current (knowledge.chunking.STRATEGIES); a changed doc
     # is re-chunked for all of them in one transaction. CHUNK_STRATEGIES='["section","fixed"]'.
     chunk_strategies: list[str] = ["section", "section_min", "fixed", "fixed_titled"]
-    # Strategy that retrieval searches by default (picked in slice 3 on dev; docs/plans/rag.md).
-    retrieval_strategy: str = "fixed"
+    # Strategy that retrieval searches by default. Slice 3's rule picked "fixed"; the planner
+    # amended it to "section_min" (the only better-MRR strategy within the ~600-token top-3
+    # budget on dev); see the slice 3 review in docs/plans/rag.md.
+    retrieval_strategy: str = "section_min"
     retrieval_top_k: int = 5
 
     # App
