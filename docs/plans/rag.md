@@ -9,7 +9,7 @@ branch off `evals` (`rag/s<N>-<name>`) and merged back into `evals`, never `main
 |---|-------|--------|--------|-------------|
 | 1 | pgvector, corpus, ingestion, vector search | **done** (719677d, reviewed) | `rag/s1-ingestion` | 17 docs, 109 active chunks (max 231 / mean 74 tokens); vector search p95 6.2 ms warm |
 | 2 | Labelled question set + retrieval eval runner (vector-only baseline) | **done** (d5a7dbd, 6670c5c, reviewed) | `rag/s2-retrieval-evals` | test, vector, exact (105/28): hit@1 0.638, hit@5 0.905, MRR 0.754, AUROC 0.630, correct refusal 0.571, false refusal 0.429 |
-| 3 | Second chunker + chunking comparison | in progress (rule pre-registered) | `rag/s3-chunking` | |
+| 3 | Second chunker + chunking comparison | **built, awaiting review** (6ffb006, a976a92, + results commit) | `rag/s3-chunking` | default `fixed` by dev rule (dev MRR 0.822 vs section 0.735); test MRR fixed 0.753 vs section 0.754, top-3 ctx 623 vs 245 tokens |
 | 4 | Lexical search + hybrid (RRF) + metadata filter | not started | | |
 | 5 | Reranker, confidence threshold, latency budget, full ablation | not started | | |
 | 6 | Agent tool `answer_question` + voice rules + injection defences | not started | | |
@@ -521,6 +521,28 @@ sketch; only `fixed` vs `section` clears zero in the paired bootstrap, and only 
 
 Six of the seven gains are the effect `section_min` was meant to capture (small neighbouring
 chunks competing with the chunk that holds the fact); `section_min` gets about half of it.
+
+**Test, vector, exact, k=10, n = 105 answerable / 28 unanswerable (20 external held-out).** One
+`--final` run per strategy from clean commit a976a92 (after the decision was committed), τ from
+each strategy's own dev file; logged in `results/test_runs.log`. Only aggregates were read.
+
+| strategy | active chunks | hit@1 | hit@3 | hit@5 | MRR@10 | AUROC | τ (dev) | correct refusal | false refusal | top-3 ctx tokens mean [CI] / p95 | top-5 ctx tokens mean / p95 | split groups |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| section | 109 | 0.638 [0.54–0.73] | 0.848 [0.77–0.91] | 0.905 [0.85–0.96] | 0.754 [0.69–0.82] | 0.630 [0.51–0.75] | 0.654 | 0.571 [0.39–0.75] | 0.429 [0.34–0.51] | 245 [234–257] / 384 | 409 / 582 | 0/120 |
+| section_min | 71 | 0.619 [0.52–0.71] | 0.876 [0.81–0.93] | 0.886 [0.82–0.94] | 0.745 [0.68–0.81] | 0.606 [0.49–0.72] | 0.654 | 0.607 [0.43–0.79] | 0.495 [0.40–0.58] | 362 [350–375] / 482 | 604 / 762 | 0/120 |
+| **fixed** (chosen) | 38 | 0.638 [0.54–0.73] | 0.848 [0.78–0.91] | 0.905 [0.85–0.95] | 0.753 [0.69–0.82] | 0.584 [0.47–0.68] | 0.638 | 0.500 [0.32–0.68] | 0.457 [0.36–0.54] | 623 [610–638] / 765 | 1049 / 1231 | 0/120 |
+| fixed_titled | 38 | 0.562 [0.46–0.66] | 0.819 [0.74–0.89] | 0.914 [0.87–0.96] | 0.704 [0.64–0.77] | 0.572 [0.45–0.68] | 0.621 | 0.429 [0.25–0.61] | 0.352 [0.27–0.44] | 639 [625–653] / 768 | 1079 / 1256 | 0/120 |
+
+The section test run reproduces the slice-2 test baseline (MRR 0.754, hit@1 0.638).
+
+**Reading.** The dev advantage of `fixed` (+0.087 MRR) does **not** replicate on test: test MRR
+is 0.753 vs 0.754 for `section`, with identical hit@1/3/5, a lower AUROC (0.584 vs 0.630) and a
+lower correct-refusal rate at its dev τ, for 2.5× the top-3 context tokens. No test difference
+between strategies is outside the CIs. The rule's choice (`fixed`) stands as pre-registered;
+the honest summary is "chunking strategy made no measurable retrieval difference on test at
+this corpus size; `fixed` costs more context and separates unanswerable questions worse". The
+planner should decide whether to revisit the default (e.g. in slice 5, where reranking and the
+context budget are measured together) rather than this chat overriding its own rule.
 
 ### Slice 4 — Lexical + hybrid (RRF) + metadata filter
 - **Goal:** `tsvector` lexical search with OR'd lexemes, RRF fusion and an optional `topic`
