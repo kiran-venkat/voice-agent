@@ -176,3 +176,34 @@ cd backend
 `tests/conftest.py` points `DATABASE_URL` at `EVAL_DATABASE_URL` (default `voice_agent_test`)
 and refuses any database whose name does not contain "test". The ingest tests truncate the kb_*
 tables in that database.
+
+## 9. Retrieval evals (slice 2)
+
+Offline and free: no LLM, local embeddings, read-only access to the `voice_agent` database
+(where the corpus is ingested). Files are in `backend/evals/retrieval/`:
+
+| File | What it is |
+|---|---|
+| `questions.yaml` | labelled questions: evidence groups, split, category, unanswerable kind, tags |
+| `split.py` | assigns `split: TBD` lines (stratified by category x answerable, 40% dev, seed 20261219); existing splits are frozen |
+| `validate.py` | schema, evidence-vs-chunk checks, brochure/inactive checks, lexical-overlap report |
+| `run_retrieval.py` | runs a split, writes results JSON; tau from dev; test needs `--final` + clean tree |
+| `metrics_ir.py`, `test_metrics_ir.py` | hit-rate recall@k, full recall, MRR, AUROC, threshold, bootstrap CIs |
+| `audit_sample.py` | seeded random audit sample and miss list from a dev results file |
+| `labels_changelog.md` | every question/label change after the first draft |
+
+```bash
+cd backend
+export LIVEKIT_URL=x LIVEKIT_API_KEY=x LIVEKIT_API_SECRET=x DEEPGRAM_API_KEY=x
+PYTHONPATH=. .venv/bin/python -m evals.retrieval.validate
+PYTHONPATH=. .venv/bin/python -m evals.retrieval.run_retrieval --split dev --index exact \
+    --out evals/retrieval/results/dev_vector_exact.json
+# test: once per final config, from a clean commit, tau taken from results/dev_vector_<index>.json
+PYTHONPATH=. .venv/bin/python -m evals.retrieval.run_retrieval --split test --index exact \
+    --out evals/retrieval/results/test_vector_exact.json --final
+```
+
+`--index exact` is the production query; EXPLAIN must show a sequential scan. `--index hnsw`
+forces the HNSW index. At this size `enable_seqscan = off` alone is not enough (the planner
+switches to the `strategy` btree), so bitmap scans and explicit sorts are turned off too, and
+EXPLAIN must show `kb_chunks_embedding_hnsw`.

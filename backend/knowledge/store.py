@@ -1,10 +1,12 @@
 """Async database access for the knowledge tables (kb_documents, kb_chunks, kb_ingest_runs)."""
 import logging
+import time
 import uuid
 from dataclasses import dataclass
 from datetime import date, datetime, timezone
 
-from sqlalchemy import delete, func, select, text, update
+from sqlalchemy import Select, delete, func, select, text, update
+from sqlalchemy.dialects import postgresql
 
 from database.knowledge_models import KbChunk, KbDocument, KbIngestRun
 from database.session import AsyncSessionLocal
@@ -162,15 +164,10 @@ async def record_ingest_run(
     return run_id
 
 
-async def vector_search(query_embedding: list[float], k: int, strategy: str) -> list[SearchRow]:
-    """Top-k chunks by cosine similarity among active docs, non-quarantined chunks.
-
-    pgvector applies the WHERE filters after the HNSW scan, so a plain scan can return
-    fewer than k rows. `hnsw.iterative_scan = relaxed_order` (pgvector >= 0.8) keeps
-    scanning until k rows pass the filters; SET LOCAL scopes it to this transaction.
-    """
+def _vector_search_stmt(query_embedding: list[float], k: int, strategy: str) -> Select:
+    """The top-k cosine query over active docs and non-quarantined chunks (shared by all modes)."""
     distance = KbChunk.embedding.cosine_distance(query_embedding)
-    stmt = (
+    return (
         select(
             KbChunk.id,
             KbDocument.source_path,
@@ -186,7 +183,81 @@ async def vector_search(query_embedding: list[float], k: int, strategy: str) -> 
         .order_by(distance)
         .limit(k)
     )
+
+
+async def vector_search(query_embedding: list[float], k: int, strategy: str) -> list[SearchRow]:
+    """Top-k chunks by cosine similarity among active docs, non-quarantined chunks.
+
+    pgvector applies the WHERE filters after the HNSW scan, so a plain scan can return
+    fewer than k rows. `hnsw.iterative_scan = relaxed_order` (pgvector >= 0.8) keeps
+    scanning until k rows pass the filters; SET LOCAL scopes it to this transaction.
+    """
+    stmt = _vector_search_stmt(query_embedding, k, strategy)
     async with AsyncSessionLocal() as session, session.begin():
         await session.execute(text("SET LOCAL hnsw.iterative_scan = relaxed_order"))
         rows = (await session.execute(stmt)).all()
     return [SearchRow(*row) for row in rows]
+
+
+HNSW_INDEX_NAME = "kb_chunks_embedding_hnsw"
+INDEX_MODES = ("exact", "hnsw")
+
+
+def _plan_nodes(plan: dict) -> list[dict]:
+    """Every node of an EXPLAIN (FORMAT JSON) plan tree, depth first."""
+    nodes = [plan]
+    for child in plan.get("Plans", []):
+        nodes.extend(_plan_nodes(child))
+    return nodes
+
+
+def describe_chunk_access(plan: dict) -> str:
+    """How the plan reads kb_chunks: 'hnsw', 'seqscan' or another access path name."""
+    for node in _plan_nodes(plan):
+        if node.get("Relation Name") != "kb_chunks":
+            continue
+        if node.get("Index Name") == HNSW_INDEX_NAME:
+            return "hnsw"
+        if node.get("Node Type") == "Seq Scan":
+            return "seqscan"
+        return f"{node.get('Node Type')}:{node.get('Index Name', '')}"
+    return "unknown"
+
+
+async def vector_search_index_mode(
+    query_embedding: list[float], k: int, strategy: str, index: str
+) -> tuple[list[SearchRow], str, float]:
+    """The production query run read-only, with the access path checked; for the evals.
+
+    exact: the same settings as `vector_search`; EXPLAIN must show a sequential scan of
+    kb_chunks (exact cosine over every row). hnsw: also `SET LOCAL enable_seqscan = off`,
+    `enable_bitmapscan = off` and `enable_sort = off`;
+    EXPLAIN must show the HNSW index. Raises RuntimeError if the planner did something else.
+    Returns (rows, access path, SQL execute time in ms; excludes SET/EXPLAIN).
+    """
+    if index not in INDEX_MODES:
+        raise ValueError(f"index must be one of {INDEX_MODES}")
+    stmt = _vector_search_stmt(query_embedding, k, strategy)
+    explain_sql = "EXPLAIN (FORMAT JSON) " + str(
+        stmt.compile(dialect=postgresql.dialect(), compile_kwargs={"literal_binds": True})
+    )
+    async with AsyncSessionLocal() as session, session.begin():
+        await session.execute(text("SET TRANSACTION READ ONLY"))
+        await session.execute(text("SET LOCAL hnsw.iterative_scan = relaxed_order"))
+        if index == "hnsw":
+            # At ~115 rows, seqscan off alone is not enough: the planner reads kb_chunks
+            # through the btree on `strategy` (bitmap scan, or index scan + sort), which is
+            # still exact. With bitmap scans and explicit sorts off too, the HNSW index (which
+            # supplies the ORDER BY itself) is the cheapest path; EXPLAIN below confirms it.
+            await session.execute(text("SET LOCAL enable_seqscan = off"))
+            await session.execute(text("SET LOCAL enable_bitmapscan = off"))
+            await session.execute(text("SET LOCAL enable_sort = off"))
+        plan = (await session.execute(text(explain_sql))).scalar_one()[0]["Plan"]
+        access = describe_chunk_access(plan)
+        expected = "hnsw" if index == "hnsw" else "seqscan"
+        if access != expected:
+            raise RuntimeError(f"index={index}: expected {expected} on kb_chunks, planner chose {access}")
+        started = time.perf_counter()
+        rows = (await session.execute(stmt)).all()
+        execute_ms = (time.perf_counter() - started) * 1000
+    return [SearchRow(*row) for row in rows], access, execute_ms
