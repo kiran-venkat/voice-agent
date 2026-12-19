@@ -184,13 +184,14 @@ Offline and free: no LLM, local embeddings, read-only access to the `voice_agent
 
 | File | What it is |
 |---|---|
-| `questions.yaml` | labelled questions: evidence groups, split, category, unanswerable kind, tags |
-| `split.py` | assigns `split: TBD` lines (stratified by category x answerable, 40% dev, seed 20261219); existing splits are frozen |
+| `questions.yaml` | labelled questions: evidence groups and `evidence_mode`, source, split, category, unanswerable kind, tags |
+| `split.py` | assigns `split: TBD` lines (stratified by category x answerable, 40% dev, seed 20261219); existing splits are frozen; held-out sources and ids after q180 go to test |
 | `validate.py` | schema, evidence-vs-chunk checks, brochure/inactive checks, lexical-overlap report |
 | `run_retrieval.py` | runs a split, writes results JSON; tau from dev; test needs `--final` + clean tree |
-| `metrics_ir.py`, `test_metrics_ir.py` | hit-rate recall@k, full recall, MRR, AUROC, threshold, bootstrap CIs |
+| `metrics_ir.py`, `test_metrics_ir.py` | hit-rate recall@k (any/all evidence modes), full and group recall, MRR, AUROC, threshold, bootstrap CIs |
 | `audit_sample.py` | seeded random audit sample and miss list from a dev results file |
 | `labels_changelog.md` | every question/label change after the first draft |
+| `external_questions.txt` | the 20 held-out (different-author) questions, labelled verbatim in `questions.yaml` |
 
 ```bash
 cd backend
@@ -198,10 +199,25 @@ export LIVEKIT_URL=x LIVEKIT_API_KEY=x LIVEKIT_API_SECRET=x DEEPGRAM_API_KEY=x
 PYTHONPATH=. .venv/bin/python -m evals.retrieval.validate
 PYTHONPATH=. .venv/bin/python -m evals.retrieval.run_retrieval --split dev --index exact \
     --out evals/retrieval/results/dev_vector_exact.json
-# test: once per final config, from a clean commit, tau taken from results/dev_vector_<index>.json
+# test: once per final config, from a clean commit, tau taken from results/dev_vector_<index>_v2.json
 PYTHONPATH=. .venv/bin/python -m evals.retrieval.run_retrieval --split test --index exact \
     --out evals/retrieval/results/test_vector_exact.json --final
 ```
+
+**Multi-fact scoring.** Each answerable question has `evidence_mode: any` (default: the groups
+are alternatives, so one covered group answers it) or `all` (each group is a separate fact the
+answer needs; required for every `multi_doc` question). For `all`, hit@k means every group is
+covered by some chunk in the top k, and the reciprocal rank uses the rank at which the last
+group is first covered. Per-question results store `group_first_ranks` and `answer_rank`.
+Dev results made before this fix (`dev_vector_*.json`, no suffix) graded multi-fact questions
+leniently; the `_v2` files are the ones test runs take tau from.
+
+**Sources.** `generated` questions were written alongside the corpus (overlap capped at 0.6).
+`external` questions are **held-out questions written by a different author** (the planning
+chat, which did not read the corpus); they are not human-written and are never called that.
+`human` is reserved for questions the user writes. External and human questions are always in
+test, labelled verbatim; a test run needs at least 20 of them. Generated questions with ids
+after q180 also go to test: the dev set is frozen at the questions the dev baseline used.
 
 `--index exact` is the production query; EXPLAIN must show a sequential scan. `--index hnsw`
 forces the HNSW index. At this size `enable_seqscan = off` alone is not enough (the planner

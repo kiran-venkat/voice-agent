@@ -77,3 +77,38 @@ chunk was not at rank 1. Labels were **not** changed because of this list.
 | q135 | 2 | retrieval error | "Sending records to another provider" (outbound, free) beats "Transferring your records" (inbound, no charge); the question is clearly inbound |
 
 Summary: 1 label error, 8 retrieval errors, 1 ambiguous.
+
+## 3. Slice 2 fix-up (2026-12-19): multi-fact scoring, new questions, held-out set
+
+Review: docs/plans/rag.md, "Slice 2 (2026-12-19): fix-up needed".
+
+### 3a. evidence_mode (scoring change, not a relabel)
+
+`evidence_mode: all` was added to the five existing `multi_doc` questions: q023, q059, q074,
+q098, q138 (all dev). Their evidence groups are unchanged. Under the old grading a multi-fact
+question counted as a hit once any one fact was retrieved; now every group must be covered,
+and RR uses the rank at which the last group is first covered. Every other question with
+several groups (q029, q041, q087, q110, q115, q123, q124, q130) was checked: its groups are
+alternatives, so it stays `any`.
+
+### 3b. Six new multi-fact questions (q181-q186)
+
+Written to fix the "all multi_doc questions are in dev" finding: one per category, spoken
+style, `evidence_mode: all`, tag `multi_doc`, overlap <= 0.6 against the best relevant chunk.
+split.py sends them to test through the new `DEV_FROZEN_THROUGH = "q180"` rule (the dev set
+the baseline used is frozen; ids after it go to test). Plain stratification would have put
+some into dev, because adding one question to a 28-question stratum raises its dev quota.
+
+### 3c. External held-out questions (q187-q206)
+
+The 20 lines of external_questions.txt, verbatim, in file order, `source: external`,
+`split: test`. Written by the planning chat, not a human; reported as "held-out, different
+author". Each has a one-line `note`. Judgement calls:
+- q187 (Sundays "at all"): `evidence_mode: all` + `multi_doc`, because "no" needs both sites'
+  hours. Generated q124 asks almost the same thing and is `any`; left unchanged (dev).
+- q196 (Blue Cross): near_miss. Blue Cross is not named; BlueHarbor Care sounds similar.
+- q200 (shower after mole removal): answerable from general minor-procedure aftercare, though
+  mole removal is not a named procedure. Borderline.
+- q201 (COVID booster), q206 (Spanish-speaking doctor): near_miss. q205 (allergy testing):
+  out_of_corpus, the same label as generated q145.
+- q192 ("basic blood panel"): read as the basic metabolic panel.

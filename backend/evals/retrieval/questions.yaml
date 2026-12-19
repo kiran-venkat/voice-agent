@@ -4,7 +4,9 @@
 #   whitespace collapsed). Groups are written against CHUNK text (table rows read
 #   "Service: X; ...; New patient: $160"), not the raw markdown.
 # - split: assigned by evals/retrieval/split.py (stratified by category x answerable, 40% dev,
-#   fixed seed), never by hand. Human questions are always test.
+#   fixed seed), never by hand. External/human questions and ids after q180 are always test.
+# - evidence_mode: any (default; groups are alternatives) or all (every group is a needed fact;
+#   required for multi_doc).
 # - Label changes after the first retrieval run are logged in labels_changelog.md.
 
 # ============================== pricing (answerable) ==============================
@@ -206,6 +208,7 @@
   category: pricing
   answerable: true
   evidence: [["Physiotherapy initial assessment", "$160"], ["15% prompt-payment discount"]]
+  evidence_mode: all
   tags: [multi_doc]
 
 - id: q024
@@ -510,6 +513,7 @@
   category: policies
   answerable: true
   evidence: [["within 10 minutes of the start time", "treated as missed"], ["missed appointment fee of $50"]]
+  evidence_mode: all
   tags: [multi_doc]
 
 - id: q060
@@ -639,6 +643,7 @@
   category: insurance
   answerable: true
   evidence: [["Northwind Health Alliance covers up to 12"], ["do not need a doctor's referral to book physiotherapy"]]
+  evidence_mode: all
   tags: [multi_doc]
 
 - id: q075
@@ -841,6 +846,7 @@
   category: prep
   answerable: true
   evidence: [["7:30 a.m. to 11:00 a.m."], ["No coffee or tea, even black"]]
+  evidence_mode: all
   tags: [multi_doc]
 
 - id: q099
@@ -1187,6 +1193,7 @@
   category: general
   answerable: true
   evidence: [["Friday: 9:00 a.m. to 3:00 p.m."], ["Physiotherapy is available at Riverside every weekday"]]
+  evidence_mode: all
   tags: [multi_doc]
 
 - id: q139
@@ -1548,6 +1555,265 @@
   answerable: false
   unanswerable_kind: false_premise
 
+# ============================== multi-fact, added after the dev baseline (test) ==============================
+# evidence_mode: all. Ids after q180 go to test via split.py (DEV_FROZEN_THROUGH).
+
+- id: q181
+  question: "if I book one of the regular forty-five minute physio sessions as an existing patient, what's that cost, and what if I just don't turn up?"
+  source: generated
+  split: test
+  category: pricing
+  answerable: true
+  evidence: [["Physiotherapy follow-up session", "Returning patient: $95"], ["For physiotherapy the missed appointment fee is $60"]]
+  evidence_mode: all
+  tags: [multi_doc]
+  note: "Needs the follow-up price ($95 returning, fee schedule) and the physio no-show fee ($60, appointment policies)."
+
+- id: q182
+  question: "my daughter just turned sixteen, can she go to physio by herself, and does she need a note from her doctor first?"
+  source: generated
+  split: test
+  category: policies
+  answerable: true
+  evidence: [["Patients aged 16 and 17 may attend on their own"], ["do not need a doctor's referral to book physiotherapy"]]
+  evidence_mode: all
+  tags: [multi_doc]
+  note: "Needs the 16-17 attend-alone rule (minors) and the no-referral rule (services); the under-16 physio rule does not apply at 16."
+
+- id: q183
+  question: "my plan is Cedar Mutual, will it cover physio, and how do I get you whatever paperwork they want?"
+  source: generated
+  split: test
+  category: insurance
+  answerable: true
+  evidence: [["Cedar Mutual PPO and Lakeshore Employee Health Plan only pay for physiotherapy with a referral"], ["bring the referral or ask your clinician to send it to us"]]
+  evidence_mode: all
+  tags: [multi_doc]
+  note: "Needs the Cedar Mutual referral requirement (insurance) and how to get the referral to the clinic (physio prep)."
+
+- id: q184
+  question: "for my first physio visit, how early should I get there and is there anything I should dig out beforehand?"
+  source: generated
+  split: test
+  category: prep
+  answerable: true
+  evidence: [["Arrive 15 minutes before your appointment to complete the physiotherapy intake form"], ["Gather any imaging reports"]]
+  evidence_mode: all
+  tags: [multi_doc]
+  note: "Needs the arrive-15-minutes-early chunk and the before-your-visit chunk (imaging reports, notes)."
+
+- id: q185
+  question: "can you clean the wax out of my ears, how do I set that up, and what does it run for someone who's been coming for years?"
+  source: generated
+  split: test
+  category: services
+  answerable: true
+  evidence: [["Procedures are booked as separate appointments after a consultation"], ["Ear wax removal", "Returning patient: $65"]]
+  evidence_mode: all
+  tags: [multi_doc]
+  note: "Needs the minor-procedures booking rule (services overview) and the ear wax removal price ($65 returning, fee schedule)."
+
+- id: q186
+  question: "if I show up at the main office Saturday morning can they take my blood, and where am I supposed to park?"
+  source: generated
+  split: test
+  category: general
+  answerable: true
+  evidence: [["Saturday: 9:00 a.m. to 1:00 p.m. (family practice only, no lab or physiotherapy)"], ["Free two-hour parking is available in the building's underground garage"]]
+  evidence_mode: all
+  tags: [multi_doc, negative_answer]
+  note: "Needs the Main Clinic Saturday hours (no lab, so no) and the Main Clinic parking chunk."
+
+# ============================== external: held-out, different author (test only) ==============================
+# Verbatim from external_questions.txt, in file order. Written by the planning chat, not by a
+# human: report as "held-out questions written by a different author", never as human-written.
+
+- id: q187
+  question: "hey are you guys open on sundays at all"
+  source: external
+  split: test
+  category: general
+  answerable: true
+  evidence: [["Sunday: closed"], ["Saturday and Sunday: closed"]]
+  evidence_mode: all
+  tags: [negative_answer, multi_doc]
+  note: "No: both sites are closed Sundays. 'At all' covers both locations, so both hours chunks are needed (mode all)."
+
+- id: q188
+  question: "where do I park when I come in, is there a lot or is it street parking"
+  source: external
+  split: test
+  category: general
+  answerable: true
+  evidence: [["underground garage"], ["free surface lot"]]
+  note: "Main: free 2-hour underground garage (validate at desk); Riverside: free surface lot. Either answers it for one site."
+
+- id: q189
+  question: "I just moved to the area, how do I sign up to be a patient with you"
+  source: external
+  split: test
+  category: general
+  answerable: true
+  evidence: [["Complete the registration form online through the patient portal"]]
+  note: "Registration steps: form via portal or front desk, submit 48 h before, then book."
+
+- id: q190
+  question: "what's it gonna cost me to see a doctor for a sore throat, I don't have insurance right now"
+  source: external
+  split: test
+  category: pricing
+  answerable: true
+  evidence: [["Standard office visit", "New patient: $145", "Returning patient: $110"]]
+  note: "Standard office visit $145 new / $110 returning; the 15% same-day self-pay discount is useful extra, not required."
+
+- id: q191
+  question: "roughly how much do you charge for physical therapy"
+  source: external
+  split: test
+  category: pricing
+  answerable: true
+  evidence: [["Physiotherapy initial assessment", "$160"]]
+  tags: [paraphrase]
+  note: "'Physical therapy' = physiotherapy; the physio price table ($160/$140 initial, follow-ups $70-$115) answers it."
+
+- id: q192
+  question: "how much is it to get blood drawn, just a basic blood panel"
+  source: external
+  split: test
+  category: pricing
+  answerable: true
+  evidence: [["Blood draw (collection fee)", "Basic metabolic panel"]]
+  note: "Blood draw $25 plus basic metabolic panel $55 (reading 'basic blood panel' as the basic metabolic panel); lab fees billed by the partner lab."
+
+- id: q193
+  question: "I need to cancel my appointment tomorrow, am I gonna get charged for that"
+  source: external
+  split: test
+  category: policies
+  answerable: true
+  evidence: [["less than 24 hours' notice", "late cancellation fee of $35"]]
+  note: "Under 24 h notice costs $35 ($45 for physio); 'tomorrow' may or may not be under 24 h."
+
+- id: q194
+  question: "I'm running like twenty minutes behind, can I still come in or do I lose my spot"
+  source: external
+  split: test
+  category: policies
+  answerable: true
+  evidence: [["more than 15 minutes late for a standard office visit"]]
+  note: "Over 15 min late for an office visit: may be asked to rebook and the late fee may apply; physio ends on time."
+
+- id: q195
+  question: "can I pay with a credit card or do you only take cash"
+  source: external
+  split: test
+  category: policies
+  answerable: true
+  evidence: [["Visa, Mastercard and American Express"]]
+  note: "Yes: cash, debit, Visa/Mastercard/Amex, HSA/FSA cards and portal card payments."
+
+- id: q196
+  question: "do you take Blue Cross"
+  source: external
+  split: test
+  category: insurance
+  answerable: false
+  unanswerable_kind: near_miss
+  note: "Blue Cross is not named anywhere; BlueHarbor Care (accepted) sounds similar and is a trap. The corpus cannot say yes or no."
+
+- id: q197
+  question: "my bill looks wrong, who do I talk to about that"
+  source: external
+  split: test
+  category: policies
+  answerable: true
+  evidence: [["If you think a bill is wrong"]]
+  note: "Billing office, 555-0163, Mon-Fri 9-4 or portal message to Billing; front desk cannot change charges."
+
+- id: q198
+  question: "I'm getting blood work done in the morning, can I eat breakfast before"
+  source: external
+  split: test
+  category: prep
+  answerable: true
+  evidence: [["Your requisition form will say"], ["Do not eat or drink anything except water for 10 to 12 hours"]]
+  note: "Depends on whether the test is fasting (the requisition says); if fasting, no food, water only, for 10-12 h."
+
+- id: q199
+  question: "what should I wear to my first physical therapy session"
+  source: external
+  split: test
+  category: prep
+  answerable: true
+  evidence: [["Wear loose, comfortable clothing"]]
+  tags: [paraphrase]
+  note: "Loose comfortable clothing; shorts for knee/hip, tank top for shoulder/neck."
+
+- id: q200
+  question: "I had a mole taken off yesterday, is it okay to shower"
+  source: external
+  split: test
+  category: prep
+  answerable: true
+  evidence: [["Keep the dressing clean and dry for 24 hours", "you can shower"]]
+  note: "Mole removal is not a named procedure and the caller may not have had it here; general minor-procedure aftercare (shower after 24 h, follow clinician's instructions) is the answer. Borderline."
+
+- id: q201
+  question: "do you have the covid booster"
+  source: external
+  split: test
+  category: services
+  answerable: false
+  unanswerable_kind: near_miss
+  note: "COVID vaccines are not mentioned; the vaccine lists (flu, Tdap, shingles, hep B, etc.) are a near miss."
+
+- id: q202
+  question: "can I just do my appointment over zoom instead of coming in"
+  source: external
+  split: test
+  category: policies
+  answerable: true
+  evidence: [["see your clinician by secure video"], ["Follow-up on a known condition"], ["Anything needing a physical exam"], ["No app download is needed"]]
+  tags: [paraphrase]
+  note: "Telehealth video exists via the clinic's own link (not Zoom, no app needed); whether it fits depends on the visit type."
+
+- id: q203
+  question: "how do I get my records sent over to my new doctor"
+  source: external
+  split: test
+  category: policies
+  answerable: true
+  evidence: [["we send your records directly to them free of charge"]]
+  note: "Sign a release form; sent free, usually within five business days."
+
+- id: q204
+  question: "can my fifteen year old come in on her own without me"
+  source: external
+  split: test
+  category: policies
+  answerable: true
+  evidence: [["Patients under 16 must be accompanied by a parent or legal guardian"]]
+  tags: [negative_answer]
+  note: "No: under 16 must be accompanied, though a parent can give written consent for another adult to bring her."
+
+- id: q205
+  question: "do you do allergy testing"
+  source: external
+  split: test
+  category: services
+  answerable: false
+  unanswerable_kind: out_of_corpus
+  note: "Allergy testing is never mentioned (same label as generated q145)."
+
+- id: q206
+  question: "is there a doctor there who speaks spanish"
+  source: external
+  split: test
+  category: general
+  answerable: false
+  unanswerable_kind: near_miss
+  note: "Clinicians' languages are not listed; the nearest fact is free phone interpretation in 100+ languages (handbook)."
+
 # ============================== human-written (test only) ==============================
-# The 20 questions from human_questions.txt go here verbatim (source: human, split: test).
-# That file was not in the repository when slice 2 was built, so none are labelled yet.
+# Reserved for questions the user writes themselves (source: human, split: test): a separate
+# subset with its own logged test run. None yet.

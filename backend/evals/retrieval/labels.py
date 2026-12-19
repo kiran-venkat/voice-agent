@@ -4,6 +4,11 @@ except reading questions.yaml.
 Evidence rule (docs/plans/rag.md, "Evaluation design"): an answerable question lists one or
 more evidence groups; a group is a list of short strings that must ALL appear in ONE chunk,
 compared lowercased with whitespace collapsed. A chunk is relevant if it satisfies any group.
+
+evidence_mode says how groups combine for scoring:
+- `any` (default): the groups are alternatives; the question is answered once one is covered.
+- `all`: the groups are separate facts the answer needs (every multi_doc question); the
+  question is answered only once every group is covered by some retrieved chunk.
 """
 import hashlib
 import re
@@ -15,13 +20,17 @@ import yaml
 
 QUESTIONS_FILE = Path(__file__).parent / "questions.yaml"
 
-SOURCES = {"generated", "human"}
+SOURCES = {"generated", "external", "human"}
+# Held-out sources: never generated alongside the corpus, always in the test split.
+# "external" = written by a different author than the corpus (not a human-written subset).
+HELD_OUT_SOURCES = {"external", "human"}
+EVIDENCE_MODES = {"any", "all"}
 SPLITS = {"dev", "test"}
 CATEGORIES = {"pricing", "policies", "insurance", "prep", "services", "general"}
 UNANSWERABLE_KINDS = {"out_of_corpus", "near_miss", "medical_advice", "false_premise"}
 TAGS = {"negative_answer", "conflict", "paraphrase", "asr_noise", "multi_doc"}
 REQUIRED_KEYS = {"id", "question", "source", "split", "category", "answerable"}
-ALLOWED_KEYS = REQUIRED_KEYS | {"evidence", "unanswerable_kind", "tags", "note"}
+ALLOWED_KEYS = REQUIRED_KEYS | {"evidence", "evidence_mode", "unanswerable_kind", "tags", "note"}
 ID_PATTERN = re.compile(r"^q\d{3}$")
 
 
@@ -36,6 +45,7 @@ class Question:
     category: str
     answerable: bool
     evidence: list[list[str]] = field(default_factory=list)
+    evidence_mode: str = "any"
     unanswerable_kind: str | None = None
     tags: list[str] = field(default_factory=list)
     note: str | None = None
@@ -88,8 +98,8 @@ def schema_errors(raw: list[dict]) -> list[str]:
             errors.append(f"{qid}: source {q['source']!r} not in {sorted(SOURCES)}")
         if q["split"] not in SPLITS:
             errors.append(f"{qid}: split {q['split']!r} not in {sorted(SPLITS)} (run split.py)")
-        if q["source"] == "human" and q["split"] != "test":
-            errors.append(f"{qid}: human questions must be in the test split")
+        if q["source"] in HELD_OUT_SOURCES and q["split"] != "test":
+            errors.append(f"{qid}: {q['source']} questions must be in the test split")
         if q["category"] not in CATEGORIES:
             errors.append(f"{qid}: category {q['category']!r} not in {sorted(CATEGORIES)}")
         if not isinstance(q["answerable"], bool):
@@ -100,6 +110,11 @@ def schema_errors(raw: list[dict]) -> list[str]:
         if bad_tags:
             errors.append(f"{qid}: unknown tags {sorted(bad_tags)}")
         evidence = q.get("evidence")
+        mode = q.get("evidence_mode", "any")
+        if mode not in EVIDENCE_MODES:
+            errors.append(f"{qid}: evidence_mode {mode!r} not in {sorted(EVIDENCE_MODES)}")
+        if "multi_doc" in tags and mode != "all":
+            errors.append(f"{qid}: multi_doc question must have evidence_mode: all")
         if q["answerable"]:
             if not evidence or not isinstance(evidence, list):
                 errors.append(f"{qid}: answerable question needs evidence groups")
@@ -108,11 +123,13 @@ def schema_errors(raw: list[dict]) -> list[str]:
                 errors.append(f"{qid}: each evidence group must be a non-empty list of strings")
             if q.get("unanswerable_kind"):
                 errors.append(f"{qid}: answerable question must not have unanswerable_kind")
-            if "multi_doc" in tags and evidence and len(evidence) < 2:
-                errors.append(f"{qid}: multi_doc question needs at least two evidence groups")
+            if mode == "all" and isinstance(evidence, list) and len(evidence) < 2:
+                errors.append(f"{qid}: evidence_mode all needs at least two evidence groups")
         else:
             if evidence:
                 errors.append(f"{qid}: unanswerable question must have no evidence")
+            if "evidence_mode" in q:
+                errors.append(f"{qid}: unanswerable question must have no evidence_mode")
             if q.get("unanswerable_kind") not in UNANSWERABLE_KINDS:
                 errors.append(f"{qid}: unanswerable_kind must be one of {sorted(UNANSWERABLE_KINDS)}")
     return errors
@@ -129,6 +146,7 @@ def from_raw(raw: list[dict]) -> list[Question]:
             category=q["category"],
             answerable=q["answerable"],
             evidence=q.get("evidence") or [],
+            evidence_mode=q.get("evidence_mode", "any"),
             unanswerable_kind=q.get("unanswerable_kind"),
             tags=q.get("tags") or [],
             note=q.get("note"),
@@ -147,10 +165,11 @@ def load_questions(path: Path = QUESTIONS_FILE) -> list[Question]:
 
 
 def questions_digest(questions: Iterable[Question]) -> str:
-    """sha256 over the label fields that affect scoring (id, text, answerable, evidence)."""
+    """sha256 over the label fields that affect scoring (id, text, answerable, evidence, mode)."""
     h = hashlib.sha256()
     for q in sorted(questions, key=lambda q: q.id):
-        h.update(repr((q.id, q.question, q.answerable, q.evidence, q.unanswerable_kind)).encode())
+        h.update(repr((q.id, q.question, q.answerable, q.evidence, q.evidence_mode,
+                       q.unanswerable_kind)).encode())
     return h.hexdigest()
 
 

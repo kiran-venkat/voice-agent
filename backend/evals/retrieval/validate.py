@@ -3,12 +3,15 @@
     cd backend && PYTHONPATH=. .venv/bin/python -m evals.retrieval.validate [--strategy section]
 
 Errors (exit 1):
-- schema problems (ids, enums, evidence on unanswerable questions, missing kinds, splits);
+- schema problems (ids, enums, evidence on unanswerable questions, missing kinds, splits,
+  evidence_mode: every multi_doc question must be `all`, and `all` needs >= 2 groups);
 - an evidence group satisfied by no searchable chunk (active doc, not quarantined);
 - a group satisfied ONLY by inactive or partner-lab-brochure chunks;
 - a `conflict` question whose group is satisfied by a brochure chunk;
 - a generated question whose lexical overlap with its best relevant chunk exceeds 0.6.
-Warnings: groups matching many chunks, splits differing from split.py, no human questions.
+Warnings: groups matching many chunks, splits differing from split.py, fewer than 20 held-out
+(external or human) questions. The overlap cap applies to generated questions only; held-out
+questions are labelled verbatim and their overlap is reported, not capped.
 """
 import argparse
 import asyncio
@@ -20,14 +23,15 @@ from collections import Counter
 from evals.retrieval import split as split_mod
 from evals.retrieval.corpus_db import BROCHURE_PATH, ChunkRow, database_name, load_chunks
 from evals.retrieval.labels import (
-    Question, from_raw, group_satisfied, load_raw, overlap, schema_errors,
+    HELD_OUT_SOURCES, Question, from_raw, group_satisfied, load_raw, overlap, schema_errors,
 )
 
 logger = logging.getLogger(__name__)
 
 OVERLAP_CAP = 0.6
 LOOSE_GROUP_CHUNKS = 4  # a group matching this many searchable chunks is probably too loose
-EXPECTED_HUMAN = 20
+MIN_HELD_OUT = 20
+SOURCE_ORDER = ("generated", "external", "human")
 
 
 def check_evidence(questions: list[Question], chunks: list[ChunkRow]) -> tuple[list[str], list[str]]:
@@ -93,6 +97,7 @@ def log_counts(questions: list[Question]) -> None:
         logger.info("  %-15s dev=%d test=%d", kind, d, t)
     logger.info("\nSources: %s", dict(Counter((q.source, q.split) for q in questions)))
     logger.info("Tags: %s", dict(Counter(t for q in questions for t in q.tags)))
+    logger.info("evidence_mode all: %s", dict(Counter(q.split for q in questions if q.evidence_mode == "all")))
 
 
 async def run(strategy: str) -> int:
@@ -112,10 +117,9 @@ async def run(strategy: str) -> int:
     if moved:
         warnings.append(f"{len(moved)} split(s) differ from a fresh split.py assignment "
                         f"(fine if labels changed after assignment): {moved}")
-    n_human = sum(q.source == "human" for q in questions)
-    if n_human != EXPECTED_HUMAN:
-        warnings.append(f"{n_human} human questions (expected {EXPECTED_HUMAN}); "
-                        "the human-written subset cannot be reported until they are added")
+    n_held_out = sum(q.source in HELD_OUT_SOURCES for q in questions)
+    if n_held_out < MIN_HELD_OUT:
+        warnings.append(f"{n_held_out} held-out questions (need >= {MIN_HELD_OUT} for a test run)")
 
     chunks = await load_chunks(strategy)
     if not any(c.searchable for c in chunks):
@@ -131,7 +135,7 @@ async def run(strategy: str) -> int:
 
     overlaps = {q.id: best_overlap(q, chunks) for q in questions if q.answerable}
     by_source = {s: [overlaps[q.id] for q in questions if q.answerable and q.source == s]
-                 for s in ("generated", "human")}
+                 for s in SOURCE_ORDER}
     logger.info("\nLexical overlap with best relevant chunk (content tokens, stopwords removed, stemmed):")
     for source, values in by_source.items():
         logger.info("  %-9s %s", source, _distribution(values))
