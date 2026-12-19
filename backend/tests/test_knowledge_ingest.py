@@ -138,3 +138,110 @@ async def test_database_failure_mid_write_rolls_back(fixture_corpus: Path) -> No
 
     assert (await docs_by_path())["prices.md"].version == 1
     assert await chunk_ids("prices.md") == before
+
+
+# ---- slice 3: several strategies --------------------------------------------------------------
+
+ALL_STRATEGIES = {"section", "section_min", "fixed", "fixed_titled"}
+
+
+async def ids_by_strategy(source_path: str) -> dict[str, set]:
+    """Chunk ids of one document, grouped by strategy."""
+    async with AsyncSessionLocal() as session:
+        rows = await session.execute(
+            select(KbChunk.strategy, KbChunk.id).join(KbDocument).where(KbDocument.source_path == source_path)
+        )
+        out: dict[str, set] = {}
+        for strategy, chunk_id in rows:
+            out.setdefault(strategy, set()).add(chunk_id)
+        return out
+
+
+async def test_all_configured_strategies_ingested_and_idempotent(fixture_corpus: Path) -> None:
+    """Default settings build all four strategies for every doc; a second run writes 0 chunks."""
+    first = await ingest_corpus(fixture_corpus)
+    for path in ("prices.md", "parking.md", "old/prices.md"):
+        assert set(await ids_by_strategy(path)) == ALL_STRATEGIES
+    second = await ingest_corpus(fixture_corpus)
+    assert first["chunks_written"] > 0
+    assert (second["unchanged"], second["updated"], second["chunks_written"]) == (3, 0, 0)
+
+
+async def test_changed_doc_rebuilds_every_strategy(fixture_corpus: Path) -> None:
+    """A content change replaces the chunks of ALL strategies (new ids), not only one."""
+    await ingest_corpus(fixture_corpus)
+    before = await ids_by_strategy("prices.md")
+    path = fixture_corpus / "prices.md"
+    path.write_text(path.read_text().replace("$90", "$99"))
+    counts = await ingest_corpus(fixture_corpus)
+    after = await ids_by_strategy("prices.md")
+    assert counts["updated"] == 1 and set(after) == ALL_STRATEGIES
+    for strategy in ALL_STRATEGIES:
+        assert after[strategy].isdisjoint(before[strategy]), strategy
+        texts = [h.text for h in await vector_search("massage therapy session price", 5, strategy)]
+        assert any("$99" in t for t in texts) and not any("$90" in t for t in texts), strategy
+
+
+async def test_single_strategy_run_on_changed_doc_still_rebuilds_all(fixture_corpus: Path) -> None:
+    """The slice-1 bug: `--strategy fixed` on a changed doc must not leave the others empty."""
+    await ingest_corpus(fixture_corpus)
+    path = fixture_corpus / "prices.md"
+    path.write_text(path.read_text().replace("$90", "$99"))
+    await ingest_corpus(fixture_corpus, strategy="fixed")
+    assert set(await ids_by_strategy("prices.md")) == ALL_STRATEGIES
+    assert (await docs_by_path())["prices.md"].version == 2
+
+
+async def test_force_one_strategy_rechunks_only_that_one(fixture_corpus: Path) -> None:
+    """--strategy NAME --force replaces that strategy's chunks only; version unchanged."""
+    await ingest_corpus(fixture_corpus)
+    before = await ids_by_strategy("parking.md")
+    counts = await ingest_corpus(fixture_corpus, strategy="section_min", force=True)
+    after = await ids_by_strategy("parking.md")
+    assert counts["updated"] == 3
+    assert after["section_min"].isdisjoint(before["section_min"])
+    for strategy in ALL_STRATEGIES - {"section_min"}:
+        assert after[strategy] == before[strategy], strategy
+    assert (await docs_by_path())["parking.md"].version == 1
+
+
+async def test_newly_configured_strategy_is_filled_without_version_bump(
+    fixture_corpus: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Adding a strategy to the config builds only it on the next run; versions stay."""
+    from config import settings
+
+    monkeypatch.setattr(settings, "chunk_strategies", ["section"])
+    await ingest_corpus(fixture_corpus)
+    assert set(await ids_by_strategy("prices.md")) == {"section"}
+    before = await ids_by_strategy("prices.md")
+    monkeypatch.setattr(settings, "chunk_strategies", ["section", "fixed"])
+    counts = await ingest_corpus(fixture_corpus)
+    after = await ids_by_strategy("prices.md")
+    assert counts["updated"] == 3 and set(after) == {"section", "fixed"}
+    assert after["section"] == before["section"]
+    assert (await docs_by_path())["prices.md"].version == 1
+
+
+async def test_failure_in_last_strategy_rolls_back_every_strategy(fixture_corpus: Path) -> None:
+    """All strategies of a changed doc are written in one transaction: a bad last insert keeps
+    the old chunks of every strategy and the old version."""
+    from knowledge import embeddings
+
+    await ingest_corpus(fixture_corpus)
+    before = await ids_by_strategy("prices.md")
+    path = fixture_corpus / "prices.md"
+    path.write_text(path.read_text().replace("$90", "$99"))
+    calls = {"n": 0}
+
+    async def bad_fourth_strategy(texts: list[str]) -> list[list[float]]:
+        """Real vectors for the first three strategies; a wrong dimension in the fourth."""
+        calls["n"] += 1
+        vectors = await embeddings.aembed_passages(texts)
+        return vectors if calls["n"] < 4 else [*vectors[:-1], [0.1, 0.2]]
+
+    with pytest.raises(Exception, match="dimensions"):
+        await ingest_corpus(fixture_corpus, embed_fn=bad_fourth_strategy)
+    assert calls["n"] == 4
+    assert await ids_by_strategy("prices.md") == before
+    assert (await docs_by_path())["prices.md"].version == 1

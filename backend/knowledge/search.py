@@ -8,7 +8,7 @@ import logging
 import textwrap
 
 from config import settings
-from knowledge.chunking import SECTION_STRATEGY
+from knowledge.chunking import STRATEGIES
 from knowledge.retrieve import vector_search_timed
 
 logger = logging.getLogger(__name__)
@@ -41,7 +41,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Vector search over the clinic knowledge base.")
     parser.add_argument("question")
     parser.add_argument("-k", type=int, default=settings.retrieval_top_k)
-    parser.add_argument("--strategy", default=SECTION_STRATEGY, choices=[SECTION_STRATEGY])
+    parser.add_argument("--strategy", choices=sorted(STRATEGIES), help="default: settings.retrieval_strategy")
     parser.add_argument("--width", type=int, default=300, help="characters of chunk text to show")
     args = parser.parse_args()
     logging.basicConfig(level=logging.WARNING, format="%(message)s")

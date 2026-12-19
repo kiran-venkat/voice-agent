@@ -1,11 +1,17 @@
 """Ingest the clinic corpus into pgvector. Idempotent: run it as often as you like.
 
-    cd backend && PYTHONPATH=. .venv/bin/python -m knowledge.ingest [--corpus DIR] [--strategy section] [--force]
+    cd backend && PYTHONPATH=. .venv/bin/python -m knowledge.ingest [--corpus DIR] [--strategy NAME] [--force]
+
+The strategies kept current are settings.chunk_strategies (default: all four in
+knowledge.chunking.STRATEGIES). `--strategy NAME` limits the run to one of them, e.g. with
+--force after changing that chunker.
 
 Per file (keyed by its path relative to the corpus root):
-- same sha256 and chunks current for this strategy/model -> skipped (unchanged);
-- new or changed -> load, chunk, embed, then replace its chunks in one transaction;
-  a content change bumps the version;
+- same sha256 and chunks current for every strategy of this run -> skipped (unchanged);
+- new or changed content -> load, chunk with EVERY configured strategy (plus --strategy),
+  embed, and replace all of the doc's chunks in one transaction; the version is bumped;
+- same content but a strategy missing, made with another embedding model, or forced ->
+  only those strategies are rebuilt, in one transaction; the version is kept;
 - file no longer present -> is_active=false (its chunks stay but are never searched);
 - a doc whose frontmatter `supersedes:` names another path -> that path is set inactive.
 
@@ -21,8 +27,9 @@ from pathlib import Path
 
 from config import settings
 from knowledge import embeddings, store
-from knowledge.chunking import SECTION_STRATEGY, chunk_document
-from knowledge.loaders import list_corpus_files, load_document, relative_source_path, sha256_bytes
+from knowledge.chunking import STRATEGIES, chunk_document
+from knowledge.loaders import Document, list_corpus_files, load_document, relative_source_path, sha256_bytes
+from knowledge.store import StrategyChunks
 
 logger = logging.getLogger(__name__)
 
@@ -36,15 +43,46 @@ def corpus_root(override: str | None = None) -> Path:
     return Path(raw).expanduser().resolve() if raw else DEFAULT_CORPUS
 
 
+def configured_strategies() -> list[str]:
+    """settings.chunk_strategies, checked against the registry (order kept, duplicates dropped)."""
+    names = list(dict.fromkeys(settings.chunk_strategies))
+    unknown = [n for n in names if n not in STRATEGIES]
+    if unknown or not names:
+        raise ValueError(f"chunk_strategies {settings.chunk_strategies} must be a non-empty subset "
+                         f"of {sorted(STRATEGIES)}")
+    return names
+
+
+async def _chunk_and_embed(doc: Document, strategies: list[str], embed: EmbedFn) -> dict[str, StrategyChunks]:
+    """Chunk the document with each strategy and embed every chunk."""
+    out: dict[str, StrategyChunks] = {}
+    for strategy in strategies:
+        chunks = await asyncio.to_thread(
+            chunk_document, doc, embeddings.count_tokens, settings.chunk_max_tokens, strategy,
+            embeddings.token_spans,
+        )
+        out[strategy] = StrategyChunks(chunks, await embed([c.text for c in chunks]))
+    return out
+
+
 async def ingest_corpus(
     root: Path,
-    strategy: str = SECTION_STRATEGY,
+    strategy: str | None = None,
     force: bool = False,
     embed_fn: EmbedFn | None = None,
 ) -> dict[str, int]:
-    """Bring the knowledge tables in line with the files under `root`; return the counts."""
+    """Bring the knowledge tables in line with the files under `root`; return the counts.
+
+    strategy=None keeps every configured strategy current; a name limits the run to it (a
+    content change still rebuilds every configured strategy, so none is left without chunks).
+    """
     if not root.is_dir():
         raise FileNotFoundError(f"Corpus directory not found: {root}")
+    configured = configured_strategies()
+    if strategy is not None and strategy not in STRATEGIES:
+        raise ValueError(f"Unknown strategy {strategy!r} (known: {sorted(STRATEGIES)})")
+    requested = [strategy] if strategy else configured
+    on_change = list(dict.fromkeys([*configured, *requested]))
     embed = embed_fn or embeddings.aembed_passages
     model = embeddings.model_name()
     started_at = datetime.now(timezone.utc)
@@ -57,25 +95,25 @@ async def ingest_corpus(
         present.add(source_path)
         existing = states.get(source_path)
         file_hash = sha256_bytes(await asyncio.to_thread(path.read_bytes))
-        if (
-            existing
-            and not force
-            and existing.content_hash == file_hash
-            and await store.chunks_are_current(existing.id, strategy, model)
-        ):
+        if existing is None or existing.content_hash != file_hash:
+            todo = on_change
+        elif force:
+            todo = requested
+        else:
+            current = await store.current_strategies(existing.id, model)
+            todo = [s for s in requested if s not in current]
+        if not todo:
             counts["unchanged"] += 1
             continue
 
         doc = await asyncio.to_thread(load_document, path, root)
-        chunks = await asyncio.to_thread(
-            chunk_document, doc, embeddings.count_tokens, settings.chunk_max_tokens, strategy
-        )
-        vectors = await embed([c.text for c in chunks])
-        version = await store.write_document(doc, chunks, vectors, strategy, model, existing)
+        by_strategy = await _chunk_and_embed(doc, todo, embed)
+        version = await store.write_document(doc, by_strategy, model, existing)
+        written = sum(len(sc.chunks) for sc in by_strategy.values())
         counts["added" if existing is None else "updated"] += 1
-        counts["chunks_written"] += len(chunks)
-        logger.info("%s %s v%d (%d chunks)", "added" if existing is None else "updated",
-                    source_path, version, len(chunks))
+        counts["chunks_written"] += written
+        logger.info("%s %s v%d (%s)", "added" if existing is None else "updated", source_path, version,
+                    ", ".join(f"{s}: {len(sc.chunks)}" for s, sc in by_strategy.items()))
 
     # Activity pass: present, and not superseded by another present doc.
     states = await store.load_doc_states()
@@ -115,8 +153,10 @@ def main() -> None:
     """Parse CLI args and run the ingest."""
     parser = argparse.ArgumentParser(description="Ingest the clinic knowledge corpus.")
     parser.add_argument("--corpus", help="corpus directory (default: backend/knowledge/corpus)")
-    parser.add_argument("--strategy", default=SECTION_STRATEGY, choices=[SECTION_STRATEGY])
-    parser.add_argument("--force", action="store_true", help="re-chunk and re-embed every file")
+    parser.add_argument("--strategy", choices=sorted(STRATEGIES),
+                        help="only this strategy (default: every one in settings.chunk_strategies)")
+    parser.add_argument("--force", action="store_true",
+                        help="re-chunk and re-embed every file for the strategies of this run")
     args = parser.parse_args()
     logging.basicConfig(level=settings.log_level, format="%(levelname)s %(name)s: %(message)s")
     asyncio.run(_main(args))
