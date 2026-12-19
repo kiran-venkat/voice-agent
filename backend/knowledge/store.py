@@ -1,0 +1,263 @@
+"""Async database access for the knowledge tables (kb_documents, kb_chunks, kb_ingest_runs)."""
+import logging
+import time
+import uuid
+from dataclasses import dataclass
+from datetime import date, datetime, timezone
+
+from sqlalchemy import Select, delete, func, select, text, update
+from sqlalchemy.dialects import postgresql
+
+from database.knowledge_models import KbChunk, KbDocument, KbIngestRun
+from database.session import AsyncSessionLocal
+from knowledge.chunking import Chunk
+from knowledge.loaders import Document
+
+logger = logging.getLogger(__name__)
+
+
+@dataclass(frozen=True)
+class DocState:
+    """What the database knows about one document, for the ingest diff."""
+
+    id: uuid.UUID
+    source_path: str
+    content_hash: str
+    version: int
+    is_active: bool
+    supersedes: str | None
+
+
+@dataclass(frozen=True)
+class SearchRow:
+    """One vector-search result row."""
+
+    chunk_id: uuid.UUID
+    source_path: str
+    title: str
+    heading_path: str
+    version: int
+    effective_date: date | None
+    score: float
+    text: str
+
+
+async def load_doc_states() -> dict[str, DocState]:
+    """Every document row keyed by source_path."""
+    async with AsyncSessionLocal() as session:
+        rows = (await session.execute(select(KbDocument))).scalars().all()
+    return {
+        r.source_path: DocState(r.id, r.source_path, r.content_hash, r.version, r.is_active, r.supersedes)
+        for r in rows
+    }
+
+
+async def chunks_are_current(document_id: uuid.UUID, strategy: str, embedding_model: str) -> bool:
+    """True when the doc has chunks for this strategy and all were embedded with this model."""
+    async with AsyncSessionLocal() as session:
+        total, stale = (
+            await session.execute(
+                select(
+                    func.count(),
+                    func.count().filter(KbChunk.embedding_model != embedding_model),
+                ).where(KbChunk.document_id == document_id, KbChunk.strategy == strategy)
+            )
+        ).one()
+    return total > 0 and stale == 0
+
+
+async def write_document(
+    doc: Document,
+    chunks: list[Chunk],
+    embeddings: list[list[float]],
+    strategy: str,
+    embedding_model: str,
+    existing: DocState | None,
+) -> int:
+    """Upsert the document row and replace its chunks in ONE transaction; returns its version.
+
+    A content change bumps the version and drops chunks of every strategy (all are stale).
+    The same content (e.g. a model change) only replaces this strategy's chunks.
+    If anything fails, the transaction rolls back and the old row and chunks stay.
+    """
+    if len(chunks) != len(embeddings):
+        raise ValueError(f"{doc.source_path}: {len(chunks)} chunks but {len(embeddings)} embeddings")
+    content_changed = existing is None or existing.content_hash != doc.content_hash
+    fields = {
+        "title": doc.title,
+        "topic": doc.topic,
+        "doc_type": doc.doc_type,
+        "content_hash": doc.content_hash,
+        "effective_date": doc.effective_date,
+        "supersedes": doc.supersedes,
+        "ingested_at": datetime.now(timezone.utc),
+    }
+    async with AsyncSessionLocal() as session, session.begin():
+        if existing is None:
+            doc_id, version = uuid.uuid4(), 1
+            session.add(KbDocument(id=doc_id, source_path=doc.source_path, version=1, **fields))
+            await session.flush()
+        else:
+            doc_id = existing.id
+            version = existing.version + 1 if content_changed else existing.version
+            await session.execute(
+                update(KbDocument).where(KbDocument.id == doc_id).values(version=version, **fields)
+            )
+            stale = delete(KbChunk).where(KbChunk.document_id == doc_id)
+            if not content_changed:
+                stale = stale.where(KbChunk.strategy == strategy)
+            await session.execute(stale)
+        session.add_all(
+            KbChunk(
+                document_id=doc_id,
+                strategy=strategy,
+                chunk_index=c.chunk_index,
+                heading_path=c.heading_path,
+                text=c.text,
+                token_count=c.token_count,
+                embedding=vec,
+                embedding_model=embedding_model,
+                metadata_=c.metadata,
+            )
+            for c, vec in zip(chunks, embeddings, strict=True)
+        )
+        await session.flush()
+    return version
+
+
+async def set_active_flags(active_paths: set[str]) -> dict[str, list[str]]:
+    """Set is_active = (path in active_paths) for every doc; return what flipped."""
+    async with AsyncSessionLocal() as session, session.begin():
+        rows = (await session.execute(select(KbDocument.source_path, KbDocument.is_active))).all()
+        deactivated = sorted(p for p, active in rows if active and p not in active_paths)
+        reactivated = sorted(p for p, active in rows if not active and p in active_paths)
+        if deactivated:
+            await session.execute(
+                update(KbDocument).where(KbDocument.source_path.in_(deactivated)).values(is_active=False)
+            )
+        if reactivated:
+            await session.execute(
+                update(KbDocument).where(KbDocument.source_path.in_(reactivated)).values(is_active=True)
+            )
+    return {"deactivated": deactivated, "reactivated": reactivated}
+
+
+async def record_ingest_run(
+    started_at: datetime, counts: dict[str, int], embedding_model: str
+) -> uuid.UUID:
+    """Write the kb_ingest_runs audit row."""
+    run_id = uuid.uuid4()
+    async with AsyncSessionLocal() as session, session.begin():
+        session.add(
+            KbIngestRun(
+                id=run_id,
+                started_at=started_at,
+                finished_at=datetime.now(timezone.utc),
+                added=counts["added"],
+                updated=counts["updated"],
+                unchanged=counts["unchanged"],
+                removed=counts["removed"],
+                chunks_written=counts["chunks_written"],
+                embedding_model=embedding_model,
+            )
+        )
+    return run_id
+
+
+def _vector_search_stmt(query_embedding: list[float], k: int, strategy: str) -> Select:
+    """The top-k cosine query over active docs and non-quarantined chunks (shared by all modes)."""
+    distance = KbChunk.embedding.cosine_distance(query_embedding)
+    return (
+        select(
+            KbChunk.id,
+            KbDocument.source_path,
+            KbDocument.title,
+            KbChunk.heading_path,
+            KbDocument.version,
+            KbDocument.effective_date,
+            (1 - distance).label("score"),
+            KbChunk.text,
+        )
+        .join(KbDocument, KbDocument.id == KbChunk.document_id)
+        .where(KbDocument.is_active, KbChunk.strategy == strategy, ~KbChunk.quarantined)
+        .order_by(distance)
+        .limit(k)
+    )
+
+
+async def vector_search(query_embedding: list[float], k: int, strategy: str) -> list[SearchRow]:
+    """Top-k chunks by cosine similarity among active docs, non-quarantined chunks.
+
+    pgvector applies the WHERE filters after the HNSW scan, so a plain scan can return
+    fewer than k rows. `hnsw.iterative_scan = relaxed_order` (pgvector >= 0.8) keeps
+    scanning until k rows pass the filters; SET LOCAL scopes it to this transaction.
+    """
+    stmt = _vector_search_stmt(query_embedding, k, strategy)
+    async with AsyncSessionLocal() as session, session.begin():
+        await session.execute(text("SET LOCAL hnsw.iterative_scan = relaxed_order"))
+        rows = (await session.execute(stmt)).all()
+    return [SearchRow(*row) for row in rows]
+
+
+HNSW_INDEX_NAME = "kb_chunks_embedding_hnsw"
+INDEX_MODES = ("exact", "hnsw")
+
+
+def _plan_nodes(plan: dict) -> list[dict]:
+    """Every node of an EXPLAIN (FORMAT JSON) plan tree, depth first."""
+    nodes = [plan]
+    for child in plan.get("Plans", []):
+        nodes.extend(_plan_nodes(child))
+    return nodes
+
+
+def describe_chunk_access(plan: dict) -> str:
+    """How the plan reads kb_chunks: 'hnsw', 'seqscan' or another access path name."""
+    for node in _plan_nodes(plan):
+        if node.get("Relation Name") != "kb_chunks":
+            continue
+        if node.get("Index Name") == HNSW_INDEX_NAME:
+            return "hnsw"
+        if node.get("Node Type") == "Seq Scan":
+            return "seqscan"
+        return f"{node.get('Node Type')}:{node.get('Index Name', '')}"
+    return "unknown"
+
+
+async def vector_search_index_mode(
+    query_embedding: list[float], k: int, strategy: str, index: str
+) -> tuple[list[SearchRow], str, float]:
+    """The production query run read-only, with the access path checked; for the evals.
+
+    exact: the same settings as `vector_search`; EXPLAIN must show a sequential scan of
+    kb_chunks (exact cosine over every row). hnsw: also `SET LOCAL enable_seqscan = off`,
+    `enable_bitmapscan = off` and `enable_sort = off`;
+    EXPLAIN must show the HNSW index. Raises RuntimeError if the planner did something else.
+    Returns (rows, access path, SQL execute time in ms; excludes SET/EXPLAIN).
+    """
+    if index not in INDEX_MODES:
+        raise ValueError(f"index must be one of {INDEX_MODES}")
+    stmt = _vector_search_stmt(query_embedding, k, strategy)
+    explain_sql = "EXPLAIN (FORMAT JSON) " + str(
+        stmt.compile(dialect=postgresql.dialect(), compile_kwargs={"literal_binds": True})
+    )
+    async with AsyncSessionLocal() as session, session.begin():
+        await session.execute(text("SET TRANSACTION READ ONLY"))
+        await session.execute(text("SET LOCAL hnsw.iterative_scan = relaxed_order"))
+        if index == "hnsw":
+            # At ~115 rows, seqscan off alone is not enough: the planner reads kb_chunks
+            # through the btree on `strategy` (bitmap scan, or index scan + sort), which is
+            # still exact. With bitmap scans and explicit sorts off too, the HNSW index (which
+            # supplies the ORDER BY itself) is the cheapest path; EXPLAIN below confirms it.
+            await session.execute(text("SET LOCAL enable_seqscan = off"))
+            await session.execute(text("SET LOCAL enable_bitmapscan = off"))
+            await session.execute(text("SET LOCAL enable_sort = off"))
+        plan = (await session.execute(text(explain_sql))).scalar_one()[0]["Plan"]
+        access = describe_chunk_access(plan)
+        expected = "hnsw" if index == "hnsw" else "seqscan"
+        if access != expected:
+            raise RuntimeError(f"index={index}: expected {expected} on kb_chunks, planner chose {access}")
+        started = time.perf_counter()
+        rows = (await session.execute(stmt)).all()
+        execute_ms = (time.perf_counter() - started) * 1000
+    return [SearchRow(*row) for row in rows], access, execute_ms
