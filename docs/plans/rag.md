@@ -469,6 +469,59 @@ offers a transfer. The eval tag `conflict` measures it.
      do not change the choice; a completed test run stands even if it disagrees.
   5. Retrieval uses the chosen default (`settings.retrieval_strategy`); ingest keeps all four.
 
+#### Slice 3 results (build chat, 2026-12-19)
+
+**Setup.** Code at 6ffb006 (rule above committed there, before any dev run). Corpus unchanged
+(17 docs, 15 active + archive + brochure); embedding model, vector ranking and labels unchanged.
+Normalisation moved out of the section chunker into `knowledge/normalise.py`; section output is
+byte-identical (115/115 chunks, every field), and the section/exact dev run reproduces the
+slice-2 `dev_vector_exact_v2.json` rankings question for question (MRR 0.735, τ 0.654).
+Validator: 0 errors for all four strategies, **0 of 189 evidence groups split** by any strategy
+(also 0 under the stricter per-document definition), so no format-neutrality label changes
+were needed. The 0.6 lexical-overlap cap is enforced for `section` only (11–12 generated
+questions exceed it with 256-token chunks; reported, not capped).
+
+**Dev, vector, exact, k=10, n = 57 answerable / 16 unanswerable; each strategy has its own dev
+τ** (refusal rates are in-sample on dev). 95% bootstrap CIs.
+
+| strategy | active chunks | hit@1 | hit@3 | hit@5 | MRR@10 | AUROC | τ | correct refusal | false refusal | top-3 ctx tokens mean [CI] / p95 | top-5 ctx tokens mean / p95 | split groups |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| section | 109 | 0.579 [0.46–0.70] | 0.895 [0.81–0.96] | 0.965 [0.91–1.00] | 0.735 [0.65–0.82] | 0.706 [0.55–0.84] | 0.654 | 0.750 [0.50–0.94] | 0.333 [0.21–0.46] | 246 [233–260] / 359 | 405 / 547 | 0/69 |
+| section_min | 71 | 0.667 [0.54–0.77] | 0.877 [0.77–0.96] | 0.965 [0.91–1.00] | 0.783 [0.69–0.86] | 0.702 [0.55–0.84] | 0.654 | 0.812 [0.62–1.00] | 0.368 [0.25–0.49] | 362 [348–377] / 480 | 607 / 768 | 0/69 |
+| **fixed** | 38 | 0.702 [0.58–0.81] | 0.912 [0.82–0.98] | 0.982 [0.95–1.00] | **0.822** [0.75–0.89] | 0.684 [0.54–0.82] | 0.638 | 0.750 [0.50–0.94] | 0.316 [0.21–0.44] | 636 [618–654] / 766 | 1052 / 1241 | 0/69 |
+| fixed_titled | 38 | 0.667 [0.54–0.79] | 0.895 [0.81–0.96] | 0.947 [0.88–1.00] | 0.779 [0.69–0.86] | 0.677 [0.53–0.82] | 0.621 | 0.688 [0.44–0.88] | 0.263 [0.16–0.39] | 650 [632–667] / 767 | 1086 / 1218 | 0/69 |
+
+Paired bootstrap of the per-question RR difference vs `section` (dev, same questions):
+`fixed` +0.087 [+0.003, +0.169] (20 better, 7 worse); `section_min` +0.048 [−0.023, +0.118];
+`fixed_titled` +0.044 [−0.046, +0.129]; `fixed` − `section_min` +0.038 [−0.045, +0.120].
+
+**Exact vs HNSW on dev (forced HNSW + iterative scan, 4 strategies in one table):** identical
+hit@k, MRR, AUROC and τ for every strategy; top-1 identical for 73/73. Full top-10 lists differ
+for 1 question (section, section_min, fixed_titled) or 3 (fixed), always at rank ≥ 4 and never
+at an answer rank (relaxed-order iterative scan). Every filtered query returned k rows.
+
+**Decision (rule applied as written): default = `fixed`.** Highest dev MRR@10 is `fixed`
+(0.822); the next is `section_min` at 0.783 (Δ 0.039 > 0.02), so no candidate ties and the
+token tie-break does not apply. `settings.retrieval_strategy = "fixed"`; ingest keeps all four.
+Caveats the rule does not weigh: `fixed` costs 2.6× the top-3 context tokens of `section`
+(636 vs 246 mean, p95 766), which is over the ~600-token top-3 budget in the architecture
+sketch; only `fixed` vs `section` clears zero in the paired bootstrap, and only just.
+
+**Dev rank changes ≥ 2, `fixed` vs `section`** (7 of 57 answerable; 6 better, 1 worse):
+
+| id | rank section → fixed | why |
+|---|---|---|
+| q009 | 1 → 4 | **header absent + dilution.** The physio price rows sit in a 254-token window that starts mid-way through the office-visit table (telehealth, travel rows); no "Physiotherapy" header. Appointment-policy windows that mention physio fees outrank it. In `section` the 138-token "Fee Schedule 2027 > Physiotherapy" chunk was a tight match. |
+| q068 | 3 → 1 | **small sibling chunk removed.** "What to bring" (47 t) and a billing chunk beat "Copays and deductibles" (73 t) in `section`; the fixed window spans all three insurance sections and wins. |
+| q100 | 3 → 1 | **tiny intro chunk.** `section` rank 1 was the 58-token aftercare intro (heading `-`, slice-1 item 7); the fixed services window holds the procedures list and "We do not provide imaging (X-ray…)". |
+| q110 | 3 → 1 | **merged intro chunk.** The answer ("we do not vaccinate … under 18") is in the 54-token vaccinations intro; "Seasonal flu shots" (price, no age rule) won in `section`. The first fixed window holds intro + flu shots. |
+| q116 | 5 → 2 | **wider context.** The fact is a list item under telehealth "What needs an in-person visit"; physio-prep chunks outranked it. The fixed telehealth window carries both "video visit" and "physiotherapy assessment". |
+| q119 | 3 → 1 | **small chunk without a telling header.** The address is in the 41-token "Main Clinic" chunk; "Your location during the visit" and parking outranked it. The fixed window holds locations + phone + address. Top-1 is 0.536 in both, below τ, so it is refused either way. |
+| q130 | 4 → 2 | **wider context (PDF).** The refill phone option is in the handbook's 99-token "Prescription renewals" chunk; the fixed 255-token handbook window (crossing the page) ranks 2. |
+
+Six of the seven gains are the effect `section_min` was meant to capture (small neighbouring
+chunks competing with the chunk that holds the fact); `section_min` gets about half of it.
+
 ### Slice 4 — Lexical + hybrid (RRF) + metadata filter
 - **Goal:** `tsvector` lexical search with OR'd lexemes, RRF fusion and an optional `topic`
   filter.
