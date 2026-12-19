@@ -9,9 +9,15 @@ from knowledge.chunking import (
     has_price,
     prefix_for,
     split_sentences,
-    table_to_sentences,
 )
-from knowledge.loaders import load_document, parse_markdown
+from knowledge.loaders import Document, load_document, parse_markdown
+from knowledge.normalise import normalise_markdown, table_to_sentences
+
+
+def md_doc(title: str, body: str) -> Document:
+    """A markdown Document for chunker tests (hash and topic are placeholders)."""
+    return Document(source_path="t.md", title=title, topic="general", doc_type="md",
+                    content_hash="x", body=body)
 
 
 def words(text: str) -> int:
@@ -76,7 +82,7 @@ def test_table_split_across_chunks_keeps_headers() -> None:
     """With a tiny cap each row lands in its own chunk and still carries the headers."""
     rows = "\n".join(f"| Item {i} | ${i}0 |" for i in range(8))
     body = f"## Fees\n\nIntro paragraph.\n\n| Service | Price |\n|---|---|\n{rows}\n"
-    chunks = chunk_markdown("Doc", body, words, 12)
+    chunks = chunk_document(md_doc("Doc", body), words, 12)
     row_chunks = [c for c in chunks if "Item" in c.text]
     assert len(row_chunks) >= 2
     for c in row_chunks:
@@ -109,6 +115,7 @@ def test_has_price_flag() -> None:
     assert not has_price("Call 555-0142 between 9 and 5.")
     assert not has_price("Fast for 10 to 12 hours.")
     chunks = chunk_markdown("Doc", "## A\n\nCosts $35.\n\n## B\n\nNo money here.\n", words, 50)
+    assert normalise_markdown("## A\n\nCosts $35.\n") == "## A\n\nCosts $35.\n"
     assert [c.metadata["has_price"] for c in chunks] == [True, False]
 
 
@@ -151,17 +158,22 @@ def test_pdf_chunks_carry_page_numbers(tmp_path: Path) -> None:
     assert "parking" in chunks[0].text and "bicycles" in chunks[1].text
 
 
-def test_real_corpus_respects_model_token_cap() -> None:
-    """With the embedding model's tokenizer, no chunk of the real corpus exceeds the cap."""
+@pytest.mark.parametrize("strategy,cap", [("section", 350), ("section_min", 350),
+                                          ("fixed", 256), ("fixed_titled", 256)])
+def test_real_corpus_respects_model_token_cap(strategy: str, cap: int) -> None:
+    """With the embedding model's tokenizer, no chunk of the real corpus exceeds its cap."""
     from config import settings
     from knowledge import embeddings
     from knowledge.loaders import list_corpus_files
 
+    assert settings.chunk_max_tokens == 350
     root = Path(__file__).resolve().parent.parent / "knowledge" / "corpus"
     chunks = [
         c
         for p in list_corpus_files(root)
-        for c in chunk_document(load_document(p, root), embeddings.count_tokens, settings.chunk_max_tokens)
+        for c in chunk_document(load_document(p, root), embeddings.count_tokens, settings.chunk_max_tokens,
+                                strategy, embeddings.token_spans)
     ]
     assert chunks
-    assert max(c.token_count for c in chunks) <= settings.chunk_max_tokens
+    assert max(c.token_count for c in chunks) <= cap
+    assert all(c.token_count == embeddings.count_tokens(c.text) for c in chunks)

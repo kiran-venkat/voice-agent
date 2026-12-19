@@ -1,15 +1,22 @@
-"""Structure-aware ("section") chunking. Pure functions: no I/O, no model loading.
+"""Chunking strategies, registered by name. Pure functions: no I/O, no model loading.
 
-Rules:
-- Markdown is split on headings; each chunk belongs to one heading path.
-- A section that is over the token cap is split on paragraph boundaries. Only a single
-  paragraph that is itself over the cap is split further, on sentence boundaries.
-- Each markdown table row becomes one sentence that repeats the column headers, so a
-  table split across chunks never loses its headers.
-- Every chunk is prefixed with "<title> > <heading path>: " so a chunk that only says
-  "$95 per session" still names the service.
-- PDFs have no markup; headings are guessed from line layout (see _pdf_paragraphs),
+Every strategy receives a document that `knowledge.normalise` has already normalised (tables
+are row sentences, inline markup is gone), so the strategies differ only in where they cut and
+whether a contextual header is prepended (docs/plans/rag.md, slice 3):
+
+- `section`: split on markdown headings; each chunk belongs to one heading path. A section over
+  the token cap is split on paragraph boundaries; only a single paragraph that is itself over the
+  cap is split further, on sentence boundaries. Every chunk is prefixed with
+  "<title> > <heading path>: " so a chunk that only says "$95 per session" still names the
+  service. PDFs have no markup; headings are guessed from line layout (see _pdf_paragraphs),
   the heading path is "Page N > <heading>", and the page number goes in metadata.
+- `section_min`: `section`, then every chunk under SECTION_MIN_TOKENS is merged forward into
+  the next chunk of the same document (backward if it is the last, or if forward would break
+  the cap). Merged chunks keep each part's own header.
+- `fixed`: FIXED_WINDOW_TOKENS windows with FIXED_OVERLAP_TOKENS overlap over the normalised
+  running text (heading words kept as plain lines, no header prefix, headings not boundaries).
+  Window edges are moved back to the nearest whitespace so a word is never cut in two.
+- `fixed_titled`: `fixed` plus a "<doc title>: " prefix, counted inside the window.
 
 Token counts come from the `count_tokens` callable that the caller passes in (the
 embedding model's own tokenizer in production, special tokens included), so the cap
@@ -18,18 +25,26 @@ is measured in the same units the model truncates at.
 import logging
 import re
 from collections.abc import Callable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 from knowledge.loaders import Document
+from knowledge.normalise import normalise_document, plain_text
 
 logger = logging.getLogger(__name__)
 
 TokenCounter = Callable[[str], int]
+# Character (start, end) of every token of a text, special tokens excluded.
+TokenSpans = Callable[[str], list[tuple[int, int]]]
+
 SECTION_STRATEGY = "section"
+SECTION_MIN_STRATEGY = "section_min"
+FIXED_STRATEGY = "fixed"
+FIXED_TITLED_STRATEGY = "fixed_titled"
+SECTION_MIN_TOKENS = 64
+FIXED_WINDOW_TOKENS = 256
+FIXED_OVERLAP_TOKENS = 40
 
 _HEADING = re.compile(r"^(#{1,6})\s+(.+?)\s*#*\s*$")
-_TABLE_LINE = re.compile(r"^\s*\|.*\|\s*$")
-_TABLE_SEPARATOR = re.compile(r"^\s*\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)*\|?\s*$")
 # A currency amount: $95, $1,200.00, 95 dollars, USD 40.
 _PRICE = re.compile(r"\$\s?\d|\b\d[\d,]*(\.\d+)?\s?(dollars?|USD)\b|\bUSD\s?\d", re.IGNORECASE)
 # Sentence end: . ! ? followed by whitespace and an upper-case letter, digit, $ or quote.
@@ -61,74 +76,30 @@ def has_price(text: str) -> bool:
     return bool(_PRICE.search(text))
 
 
-def _cells(line: str) -> list[str]:
-    """Split a markdown table line into stripped cell strings."""
-    return [c.strip() for c in line.strip().strip("|").split("|")]
-
-
-def _clean_inline(text: str) -> str:
-    """Drop markdown emphasis and code markers that add noise to embeddings."""
-    return re.sub(r"(\*\*|__|`)", "", text).strip()
-
-
-def table_to_sentences(lines: list[str]) -> list[str]:
-    """Turn a markdown table into one sentence per data row, repeating the headers.
-
-    "| Service | New patient | Returning patient |" + row "| Flu shot | $40 | $35 |"
-    becomes "Service: Flu shot; New patient: $40; Returning patient: $35."
-    """
-    rows = [ln for ln in lines if not _TABLE_SEPARATOR.match(ln)]
-    if len(rows) < 2:
-        return [_clean_inline(" ".join(lines))]
-    headers = [_clean_inline(h) for h in _cells(rows[0])]
-    sentences = []
-    for row in rows[1:]:
-        values = [_clean_inline(v) for v in _cells(row)]
-        parts = [
-            f"{h}: {v}" for h, v in zip(headers, values, strict=False) if v and v not in {"-", "—"}
-        ]
-        if parts:
-            sentences.append("; ".join(parts).rstrip(".") + ".")
-    return sentences
-
-
 def _split_blocks(lines: list[str]) -> list[str]:
-    """Group section lines into units: paragraphs/lists by blank line; tables row by row."""
+    """Group section lines into units: paragraphs (and table-row sentences) split by blank lines."""
     units: list[str] = []
     buf: list[str] = []
-    table: list[str] = []
 
     def flush_buf() -> None:
         """Close the current paragraph."""
         if buf:
-            text = _clean_inline("\n".join(buf))
+            text = "\n".join(buf).strip()
             if text:
                 units.append(text)
             buf.clear()
 
-    def flush_table() -> None:
-        """Close the current table."""
-        if table:
-            units.extend(table_to_sentences(table))
-            table.clear()
-
     for line in lines:
-        if _TABLE_LINE.match(line):
+        if not line.strip():
             flush_buf()
-            table.append(line)
-        elif not line.strip():
-            flush_buf()
-            flush_table()
         else:
-            flush_table()
             buf.append(line.rstrip())
     flush_buf()
-    flush_table()
     return units
 
 
 def parse_markdown_sections(title: str, body: str) -> list[_Section]:
-    """Split a markdown body into sections keyed by heading path."""
+    """Split a normalised markdown body into sections keyed by heading path."""
     sections: list[_Section] = []
     stack: list[tuple[int, str]] = []
     current: list[str] = []
@@ -147,7 +118,7 @@ def parse_markdown_sections(title: str, body: str) -> list[_Section]:
             current.append(line)
             continue
         close()
-        level, heading = len(match.group(1)), _clean_inline(match.group(2))
+        level, heading = len(match.group(1)), match.group(2).strip()
         while stack and stack[-1][0] >= level:
             stack.pop()
         if heading.lower() != title.lower():  # a leading "# <title>" would repeat the prefix
@@ -296,12 +267,163 @@ def chunk_pdf_pages(title: str, pages: list[str], count_tokens: TokenCounter, ma
     return _chunks_from_sections(title, pdf_sections(title, pages), count_tokens, max_tokens)
 
 
-def chunk_document(
-    doc: Document, count_tokens: TokenCounter, max_tokens: int, strategy: str = SECTION_STRATEGY
+def chunk_section(
+    doc: Document, count_tokens: TokenCounter, max_tokens: int, token_spans: TokenSpans | None = None
 ) -> list[Chunk]:
-    """Chunk a loaded Document with the named strategy."""
-    if strategy != SECTION_STRATEGY:
-        raise ValueError(f"Unknown chunking strategy '{strategy}' (slice 1 has only 'section')")
+    """`section` strategy on a normalised document."""
     if doc.doc_type == "pdf":
         return chunk_pdf_pages(doc.title, doc.pages, count_tokens, max_tokens)
     return chunk_markdown(doc.title, doc.body, count_tokens, max_tokens)
+
+
+def _merge_two(first: Chunk, second: Chunk, count_tokens: TokenCounter) -> Chunk:
+    """One chunk made of two neighbours; each part keeps its own contextual header."""
+    text = first.text + "\n\n" + second.text
+    paths = [p for p in dict.fromkeys([first.heading_path, second.heading_path]) if p]
+    meta: dict = {"has_price": bool(first.metadata.get("has_price") or second.metadata.get("has_price")),
+                  "merged": first.metadata.get("merged", 1) + second.metadata.get("merged", 1)}
+    pages = sorted({p for c in (first, second) for p in c.metadata.get("pages", [c.metadata.get("page")])
+                    if p is not None})
+    if pages:
+        meta["page"] = pages[0]
+        meta["pages"] = pages
+    return Chunk(chunk_index=first.chunk_index, heading_path=" + ".join(paths), text=text,
+                 token_count=count_tokens(text), metadata=meta)
+
+
+def merge_small_chunks(
+    chunks: list[Chunk], count_tokens: TokenCounter, max_tokens: int, min_tokens: int = SECTION_MIN_TOKENS
+) -> list[Chunk]:
+    """Merge every chunk under min_tokens into the next one (backward if last or if forward
+    would exceed max_tokens); a merge that is still small keeps merging forward. Renumbers."""
+    out: list[Chunk] = []
+    pending: Chunk | None = None
+    for chunk in chunks:
+        if pending is not None:
+            merged = _merge_two(pending, chunk, count_tokens)
+            if merged.token_count <= max_tokens:
+                chunk = merged
+            elif out and (back := _merge_two(out[-1], pending, count_tokens)).token_count <= max_tokens:
+                out[-1] = back
+            else:
+                out.append(pending)  # neither neighbour has room: stays small
+            pending = None
+        if chunk.token_count < min_tokens:
+            pending = chunk
+        else:
+            out.append(chunk)
+    if pending is not None:
+        if out and (back := _merge_two(out[-1], pending, count_tokens)).token_count <= max_tokens:
+            out[-1] = back
+        else:
+            out.append(pending)
+    return [replace(c, chunk_index=i) for i, c in enumerate(out)]
+
+
+def chunk_section_min(
+    doc: Document, count_tokens: TokenCounter, max_tokens: int, token_spans: TokenSpans | None = None
+) -> list[Chunk]:
+    """`section_min` strategy: section chunks with sub-minimum chunks merged into a neighbour."""
+    return merge_small_chunks(chunk_section(doc, count_tokens, max_tokens), count_tokens, max_tokens)
+
+
+def fixed_windows(
+    text: str,
+    prefix: str,
+    count_tokens: TokenCounter,
+    token_spans: TokenSpans,
+    window: int = FIXED_WINDOW_TOKENS,
+    overlap: int = FIXED_OVERLAP_TOKENS,
+) -> list[tuple[int, int]]:
+    """Char (start, end) of each fixed window over `text`; prefix + window <= `window` tokens.
+
+    The budget per window is `window` minus the tokens of the prefix alone (which include the
+    model's [CLS]/[SEP]). Ends and the next start are moved back to a word start (a token
+    preceded by whitespace), so words are not cut; consecutive windows share >= `overlap`
+    tokens unless a single word is longer than the budget.
+    """
+    spans = token_spans(text)
+    n = len(spans)
+    if n == 0:
+        return []
+    budget = window - count_tokens(prefix)
+    if budget <= overlap:
+        raise ValueError(f"prefix {prefix!r} leaves {budget} tokens, not more than the overlap {overlap}")
+    word_start = [i == 0 or spans[i][0] > spans[i - 1][1] for i in range(n)]
+
+    def back_to_word_start(i: int, floor: int) -> int:
+        """Largest j in (floor, i] that starts a word, or i if there is none."""
+        j = i
+        while j > floor and not word_start[j]:
+            j -= 1
+        return j if j > floor else i
+
+    out: list[tuple[int, int]] = []
+    start = 0
+    while True:
+        end = min(start + budget, n)
+        if end < n:
+            end = back_to_word_start(end, start)
+        while end - start > 1 and count_tokens(prefix + text[spans[start][0]:spans[end - 1][1]]) > window:
+            end -= 1  # safety net: tokenising the slice gave more tokens than slicing the tokens
+        out.append((spans[start][0], spans[end - 1][1]))
+        if end >= n:
+            return out
+        nxt = back_to_word_start(max(end - overlap, start + 1), start)
+        start = nxt if nxt > start else end
+
+
+def _fixed_chunks(doc: Document, count_tokens: TokenCounter, token_spans: TokenSpans | None,
+                  titled: bool) -> list[Chunk]:
+    """Fixed windows over the normalised running text, with or without the title prefix."""
+    if token_spans is None:
+        raise ValueError("fixed strategies need token_spans")
+    plain = plain_text(doc)
+    prefix = f"{doc.title}: " if titled else ""
+    chunks = []
+    for i, (a, b) in enumerate(fixed_windows(plain.text, prefix, count_tokens, token_spans)):
+        body = plain.text[a:b]
+        text = prefix + body
+        meta: dict = {"has_price": has_price(body), "char_span": [a, b]}
+        page = plain.page_at(a)
+        if page is not None:
+            meta["page"] = page
+        chunks.append(Chunk(chunk_index=i, heading_path="", text=text,
+                            token_count=count_tokens(text), metadata=meta))
+    return chunks
+
+
+def chunk_fixed(
+    doc: Document, count_tokens: TokenCounter, max_tokens: int, token_spans: TokenSpans | None = None
+) -> list[Chunk]:
+    """`fixed` strategy: 256-token windows, 40 overlap, no header (max_tokens is not used)."""
+    return _fixed_chunks(doc, count_tokens, token_spans, titled=False)
+
+
+def chunk_fixed_titled(
+    doc: Document, count_tokens: TokenCounter, max_tokens: int, token_spans: TokenSpans | None = None
+) -> list[Chunk]:
+    """`fixed_titled` strategy: `fixed` with a "<doc title>: " prefix counted in the window."""
+    return _fixed_chunks(doc, count_tokens, token_spans, titled=True)
+
+
+StrategyFn = Callable[[Document, TokenCounter, int, TokenSpans | None], list[Chunk]]
+STRATEGIES: dict[str, StrategyFn] = {
+    SECTION_STRATEGY: chunk_section,
+    SECTION_MIN_STRATEGY: chunk_section_min,
+    FIXED_STRATEGY: chunk_fixed,
+    FIXED_TITLED_STRATEGY: chunk_fixed_titled,
+}
+
+
+def chunk_document(
+    doc: Document,
+    count_tokens: TokenCounter,
+    max_tokens: int,
+    strategy: str = SECTION_STRATEGY,
+    token_spans: TokenSpans | None = None,
+) -> list[Chunk]:
+    """Normalise a loaded Document, then chunk it with the named strategy."""
+    if strategy not in STRATEGIES:
+        raise ValueError(f"Unknown chunking strategy '{strategy}' (known: {sorted(STRATEGIES)})")
+    return STRATEGIES[strategy](normalise_document(doc), count_tokens, max_tokens, token_spans)
