@@ -32,3 +32,9 @@ pytz>=2024.1
 livekit-plugins-turn-detector==1.6.4
 livekit-plugins-anthropic==1.6.4
 anthropic==0.112.0                   # newer versions crash the agent
+
+# ── Knowledge base / RAG (local models only, no API calls) ───────────────────
+fastembed==0.10.0                    # ONNX embeddings (BAAI/bge-small-en-v1.5)
+pgvector==0.5.1                      # SQLAlchemy Vector type (needs the pgvector extension >= 0.8)
+pypdf==7.4.1                         # PDF text extraction
+pyyaml==6.0.5                        # markdown frontmatter
