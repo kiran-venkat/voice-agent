@@ -60,6 +60,15 @@ class Settings(BaseSettings):
     twilio_sip_username: str = ""          # SIP credential-list username
     twilio_sip_password: str = ""          # SIP credential-list password
 
+    # Knowledge base (RAG)
+    # Corpus root; empty means backend/knowledge/corpus (resolved in knowledge.ingest).
+    knowledge_corpus_dir: str = ""
+    embedding_model: str = "BAAI/bge-small-en-v1.5"
+    # Where fastembed keeps downloaded ONNX models (its own default is the OS temp dir).
+    embedding_cache_dir: str = "~/.cache/fastembed"
+    chunk_max_tokens: int = 350
+    retrieval_top_k: int = 5
+
     # App
     public_base_url: str = "http://localhost:8000"
     app_env: str = "development"
