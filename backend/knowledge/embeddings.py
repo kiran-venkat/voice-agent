@@ -73,6 +73,12 @@ def count_tokens(text: str) -> int:
     return len(_token_counter().encode(text).ids)
 
 
+def token_spans(text: str) -> list[tuple[int, int]]:
+    """Char (start, end) of every token the model sees in this text, [CLS]/[SEP] excluded."""
+    encoding = _token_counter().encode(text, add_special_tokens=False)
+    return [tuple(span) for span in encoding.offsets]
+
+
 def query_text(question: str) -> str:
     """The exact string embedded for a query (BGE English models get the instruction)."""
     name = settings.embedding_model.lower()
