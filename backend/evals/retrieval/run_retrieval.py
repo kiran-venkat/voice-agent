@@ -2,9 +2,13 @@
 
     cd backend
     PYTHONPATH=. .venv/bin/python -m evals.retrieval.run_retrieval --split dev --mode vector \\
-        --index exact --out evals/retrieval/results/dev_vector_exact.json
+        --index exact --strategy fixed --out evals/retrieval/results/dev_vector_exact_fixed_s3.json
     PYTHONPATH=. .venv/bin/python -m evals.retrieval.run_retrieval --split test --mode vector \\
-        --index exact --out evals/retrieval/results/test_vector_exact.json --final
+        --index exact --strategy fixed --out evals/retrieval/results/test_vector_exact_fixed_s3.json --final
+
+--strategy picks the chunking strategy that is searched; relevance is computed over that
+strategy's chunks. The summary also reports the LLM context cost (tokens of the top-3 and top-5
+chunks per question), the strategy's chunk count and the evidence groups it splits.
 
 No LLM and no network: embeddings are local (fastembed), the database is the local
 `voice_agent` DB, read in READ ONLY transactions.
@@ -48,8 +52,9 @@ TEST_LOG = RESULTS_DIR / "test_runs.log"
 HIT_CUTOFFS = (1, 3, 5, 10)
 BACKEND_DIR = Path(__file__).resolve().parents[2]
 MIN_HELD_OUT = 20
-# Dev results scored with the multi-fact (evidence_mode) metric; the pre-fix files have no suffix.
-DEV_RESULTS_SUFFIX = "_v2"
+# Default dev results file a test run takes tau from (slice 3: one per strategy).
+DEV_RESULTS_PATTERN = "dev_{mode}_{index}_{strategy}_s3.json"
+CONTEXT_CUTOFFS = (3, 5)
 SOURCE_LABELS = {
     "generated": "generated (same author as the corpus)",
     "external": "external (held-out, different author)",
@@ -154,10 +159,21 @@ def tau_bootstrap(pos: list[float], neg: list[float]) -> list[float]:
     return [float(lo), float(hi)]
 
 
+def context_tokens(rows: list[dict]) -> dict:
+    """Tokens of the top-3 / top-5 chunks per question (what the LLM would read): mean with a
+    bootstrap CI, p95, over every question of the run (answerable or not)."""
+    out = {}
+    for c in CONTEXT_CUTOFFS:
+        values = [float(r["context_tokens"][f"top{c}"]) for r in rows]
+        out[f"top{c}"] = {**m.rate_with_ci(values), "p95": m.percentile(values, 95)}
+    return out
+
+
 def build_summary(rows: list[dict], k: int, tau: float | None) -> dict:
     """Overall and per-subset summaries."""
     return {
         "overall": summarise(rows, k, tau),
+        "context_tokens": context_tokens(rows),
         "by_category": {g: summarise(rs, k, tau) for g, rs in _group_by(rows, lambda r: [r["category"]]).items()},
         "by_source": {g: summarise(rs, k, tau) for g, rs in _group_by(rows, lambda r: [r["source"]]).items()},
         "by_tag": {g: summarise(rs, k, tau) for g, rs in _group_by(rows, lambda r: r["tags"]).items()},
@@ -176,19 +192,25 @@ def relevant_ids(q: Question, chunks: list) -> set[str]:
     return {str(c.chunk_id) for c in chunks if c.searchable and chunk_is_relevant(q.evidence, c.text_norm)}
 
 
-async def run_questions(questions: list[Question], chunks: list, k: int, index: str) -> list[dict]:
-    """Retrieve for every question and build its result row."""
+async def run_questions(questions: list[Question], chunks: list, k: int, index: str,
+                        strategy: str) -> list[dict]:
+    """Retrieve for every question (from this strategy's chunks) and build its result row."""
     from knowledge.retrieve import vector_search_index_mode
 
     norm = {str(c.chunk_id): c.text_norm for c in chunks}
+    tokens = {str(c.chunk_id): c.token_count for c in chunks}
     rows = []
     for q in questions:
-        result = await vector_search_index_mode(q.question, k, index)
+        result = await vector_search_index_mode(q.question, k, index, strategy)
+        unknown = [h.chunk_id for h in result.hits if str(h.chunk_id) not in norm]
+        if unknown:
+            raise RuntimeError(f"{q.id}: search returned chunks outside strategy {strategy!r}: {unknown}")
         rel = relevant_ids(q, chunks) if q.answerable else set()
         group_ranks = m.group_first_ranks(
             [[group_satisfied(g, norm[str(h.chunk_id)]) for h in result.hits] for g in q.evidence])
         top = [{"rank": i, "chunk_id": str(h.chunk_id), "source_path": h.source_path,
-                "heading_path": h.heading_path, "score": round(h.score, 6)}
+                "heading_path": h.heading_path, "score": round(h.score, 6),
+                "tokens": tokens[str(h.chunk_id)]}
                for i, h in enumerate(result.hits, start=1)]
         scores = [h.score for h in result.hits]
         relevant_ranks = [t["rank"] for t in top if t["chunk_id"] in rel]
@@ -202,6 +224,7 @@ async def run_questions(questions: list[Question], chunks: list, k: int, index: 
             "relevant_total": len(rel),
             "group_first_ranks": group_ranks,
             "answer_rank": m.answer_rank(relevant_ranks, group_ranks, q.evidence_mode) if q.answerable else None,
+            "context_tokens": {f"top{c}": sum(t["tokens"] for t in top[:c]) for c in CONTEXT_CUTOFFS},
             "top1_score": scores[0] if scores else 0.0,
             "scores_sorted": all(a >= b for a, b in zip(scores, scores[1:])),
             "access_path": result.access_path,
@@ -234,9 +257,11 @@ def headline(summary: dict) -> str:
         return f"{x['value']:.3f}" if x and x.get("value") is not None else "-"
 
     au = o.get("auroc_top1", {}).get("value")
+    ctx = summary.get("context_tokens", {})
+    tok = " ".join(f"ctx_top{c}={ctx[f'top{c}']['value']:.0f}" for c in CONTEXT_CUTOFFS if f"top{c}" in ctx)
     return (f"hit@1={v('recall@1_hit')} hit@3={v('recall@3_hit')} hit@5={v('recall@5_hit')} "
             f"hit@10={v('recall@10_hit')} MRR@10={v('mrr@10')} AUROC={au:.3f} tau={o.get('tau', float('nan')):.4f} "
-            f"correct_refusal={v('correct_refusal')} false_refusal={v('false_refusal')} "
+            f"correct_refusal={v('correct_refusal')} false_refusal={v('false_refusal')} {tok} "
             f"n_ans={o['n_answerable']} n_unans={o['n_unanswerable']}")
 
 
@@ -283,6 +308,8 @@ async def run(args: argparse.Namespace) -> dict:
         "database": database_name(),
         "corpus_fingerprint": corpus_fp, "active_documents": n_docs,
         "chunks_fingerprint": chunks_fingerprint(chunks), "searchable_chunks": len(searchable),
+        "searchable_chunk_tokens": {"mean": float(np.mean([c.token_count for c in searchable])),
+                                    "max": max(c.token_count for c in searchable)},
         "questions_file_sha256": file_sha256(QUESTIONS_FILE),
         "questions_digest": questions_digest(questions),
         "n": {
@@ -303,17 +330,28 @@ async def run(args: argparse.Namespace) -> dict:
             "ci95": f"percentile bootstrap, {m.BOOTSTRAP_RESAMPLES} resamples, seed {m.BOOTSTRAP_SEED}",
             "latency": "embed = query embedding (warm model); query = SQL execute only (excludes "
                        "connection checkout, SET LOCAL and the EXPLAIN check)",
+            "context_tokens": "sum of the model-tokenizer token counts ([CLS]/[SEP] included) of the "
+                              "top-3 / top-5 chunks per question, over all questions of the split",
+            "split_groups": "evidence groups of this split's answerable questions that some active "
+                            "clinic document contains whole but no chunk of that document does "
+                            "(validate.split_groups); counts only",
         },
     }
+    from evals.retrieval.validate import BROCHURE_PATH, load_doc_texts, split_groups
+
+    answerable_qs = [q for q in questions if q.answerable]
+    doc_texts = load_doc_texts({c.source_path for c in searchable if c.source_path != BROCHURE_PATH})
+    meta["split_groups"] = {"split": len(split_groups(answerable_qs, chunks, doc_texts)),
+                            "groups": sum(len(q.evidence) for q in answerable_qs)}
 
     # Warm-up (not recorded): loads the model and opens a pooled connection.
     from knowledge.retrieve import vector_search_index_mode
     t0 = time.perf_counter()
-    await vector_search_index_mode("warm up", args.k, args.index)
+    await vector_search_index_mode("warm up", args.k, args.index, args.strategy)
     meta["warmup_seconds"] = round(time.perf_counter() - t0, 3)
     meta["model_load_seconds"] = embeddings.load_seconds
 
-    rows = await run_questions(questions, chunks, args.k, args.index)
+    rows = await run_questions(questions, chunks, args.k, args.index, args.strategy)
 
     pos = [r["top1_score"] for r in rows if r["answerable"]]
     neg = [r["top1_score"] for r in rows if not r["answerable"]]
@@ -323,7 +361,8 @@ async def run(args: argparse.Namespace) -> dict:
                      "tau_bootstrap_ci95": tau_bootstrap(pos, neg),
                      "note": "refusal rates below are in-sample on dev; quote test numbers only"}
     else:
-        dev_path = Path(args.dev_results or RESULTS_DIR / f"dev_{args.mode}_{args.index}{DEV_RESULTS_SUFFIX}.json")
+        dev_path = Path(args.dev_results or RESULTS_DIR / DEV_RESULTS_PATTERN.format(
+            mode=args.mode, index=args.index, strategy=args.strategy))
         tau = load_dev_tau(dev_path, meta, dev_digest)
         threshold = {"tau": tau, "picked_on": str(dev_path)}
     tau = threshold["tau"]
@@ -388,6 +427,10 @@ def log_report(output: dict) -> None:
     logger.info("latency ms: embed p50=%.2f p95=%.2f | query p50=%.2f p95=%.2f",
                 lat["embed"]["p50"], lat["embed"]["p95"], lat["query"]["p50"], lat["query"]["p95"])
     logger.info("checks: %s", {k: v for k, v in output["checks"].items() if k != "access_paths"})
+    ctx = s["context_tokens"]
+    logger.info("strategy=%s searchable_chunks=%d split_groups=%s | context tokens top-3 mean=%.0f p95=%.0f, "
+                "top-5 mean=%.0f p95=%.0f", meta["strategy"], meta["searchable_chunks"], meta["split_groups"],
+                ctx["top3"]["value"], ctx["top3"]["p95"], ctx["top5"]["value"], ctx["top5"]["p95"])
 
 
 def main() -> None:
@@ -397,10 +440,12 @@ def main() -> None:
     parser.add_argument("--mode", choices=["vector"], default="vector")
     parser.add_argument("--index", choices=["exact", "hnsw"], default="exact")
     parser.add_argument("--k", type=int, default=10)
-    parser.add_argument("--strategy", default="section")
+    from knowledge.chunking import STRATEGIES
+
+    parser.add_argument("--strategy", default="section", choices=sorted(STRATEGIES))
     parser.add_argument("--out", required=True)
     parser.add_argument("--dev-results", help="dev results file to take tau from (test only); "
-                                              "default results/dev_<mode>_<index>_v2.json")
+                                              "default results/dev_<mode>_<index>_<strategy>_s3.json")
     parser.add_argument("--final", action="store_true", help="required for --split test")
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(message)s")

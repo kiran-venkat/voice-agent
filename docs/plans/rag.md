@@ -9,7 +9,7 @@ branch off `evals` (`rag/s<N>-<name>`) and merged back into `evals`, never `main
 |---|-------|--------|--------|-------------|
 | 1 | pgvector, corpus, ingestion, vector search | **done** (719677d, reviewed) | `rag/s1-ingestion` | 17 docs, 109 active chunks (max 231 / mean 74 tokens); vector search p95 6.2 ms warm |
 | 2 | Labelled question set + retrieval eval runner (vector-only baseline) | **done** (d5a7dbd, 6670c5c, reviewed) | `rag/s2-retrieval-evals` | test, vector, exact (105/28): hit@1 0.638, hit@5 0.905, MRR 0.754, AUROC 0.630, correct refusal 0.571, false refusal 0.429 |
-| 3 | Second chunker + chunking comparison | prompt issued | `rag/s3-chunking` | |
+| 3 | Second chunker + chunking comparison | in progress (rule pre-registered) | `rag/s3-chunking` | |
 | 4 | Lexical search + hybrid (RRF) + metadata filter | not started | | |
 | 5 | Reranker, confidence threshold, latency budget, full ablation | not started | | |
 | 6 | Agent tool `answer_question` + voice rules + injection defences | not started | | |
@@ -455,6 +455,19 @@ offers a transfer. The eval tag `conflict` measures it.
     verified);
   - a comparison table lands in this doc;
   - a validator report shows evidence strings split by each strategy.
+- **Decision rule (pre-registered 2026-12-19, committed before any slice-3 dev run):**
+  1. Runs used: `run_retrieval --split dev --mode vector --index exact --k 10`, one per strategy
+     (`section`, `section_min`, `fixed`, `fixed_titled`), each with its own dev-tuned τ. HNSW dev
+     runs are for the exact-vs-HNSW identity check only and play no part in the choice.
+  2. Default strategy = the one with the highest dev **MRR@10** (point estimate).
+  3. Every strategy whose dev MRR@10 is within **0.02** of the best (|Δ| ≤ 0.02, point estimates,
+     CIs not used) is a candidate; among the candidates, pick the one with the fewest **mean
+     top-3 context tokens** on dev (all dev questions). If that is still tied, keep `section`
+     if it is a candidate, else the higher MRR@10.
+  4. The choice is made on dev and committed before any test run. Then exactly one
+     `--split test --final` run per strategy (exact). Test numbers are reported for all four but
+     do not change the choice; a completed test run stands even if it disagrees.
+  5. Retrieval uses the chosen default (`settings.retrieval_strategy`); ingest keeps all four.
 
 ### Slice 4 — Lexical + hybrid (RRF) + metadata filter
 - **Goal:** `tsvector` lexical search with OR'd lexemes, RRF fusion and an optional `topic`

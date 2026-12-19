@@ -8,8 +8,8 @@ import uuid
 from dataclasses import dataclass, field
 from datetime import date
 
+from config import settings
 from knowledge import embeddings, store
-from knowledge.chunking import SECTION_STRATEGY
 
 
 @dataclass(frozen=True)
@@ -34,8 +34,9 @@ class SearchResult:
     timings_ms: dict[str, float] = field(default_factory=dict)
 
 
-async def vector_search_timed(question: str, k: int, strategy: str = SECTION_STRATEGY) -> SearchResult:
-    """Vector search over active docs, returning hits and embed/query/total timings."""
+async def vector_search_timed(question: str, k: int, strategy: str | None = None) -> SearchResult:
+    """Vector search over active docs (default strategy: settings.retrieval_strategy), with timings."""
+    strategy = strategy or settings.retrieval_strategy
     t0 = time.perf_counter()
     query_vec = await embeddings.aembed_query(question)
     t1 = time.perf_counter()
@@ -46,7 +47,7 @@ async def vector_search_timed(question: str, k: int, strategy: str = SECTION_STR
     return SearchResult(hits=hits, timings_ms=timings)
 
 
-async def vector_search(question: str, k: int, strategy: str = SECTION_STRATEGY) -> list[Hit]:
+async def vector_search(question: str, k: int, strategy: str | None = None) -> list[Hit]:
     """Top-k chunks for a question by cosine similarity, active documents only."""
     return (await vector_search_timed(question, k, strategy)).hits
 
@@ -61,13 +62,14 @@ class IndexModeResult:
 
 
 async def vector_search_index_mode(
-    question: str, k: int, index: str, strategy: str = SECTION_STRATEGY
+    question: str, k: int, index: str, strategy: str | None = None
 ) -> IndexModeResult:
     """Same ranking as vector_search, with the index use forced/verified ('exact' or 'hnsw').
 
     For the retrieval evals only: the transaction is read-only and EXPLAIN is checked
     before the query runs. Timings: embed, and query = SQL execute time only.
     """
+    strategy = strategy or settings.retrieval_strategy
     t0 = time.perf_counter()
     query_vec = await embeddings.aembed_query(question)
     embed_ms = (time.perf_counter() - t0) * 1000

@@ -57,8 +57,14 @@ uv pip install --python .venv/bin/python -r requirements-dev.txt
 ```bash
 cd backend
 PYTHONPATH=. .venv/bin/python -m knowledge.ingest              # default corpus: knowledge/corpus
-PYTHONPATH=. .venv/bin/python -m knowledge.ingest --corpus DIR --strategy section [--force]
+PYTHONPATH=. .venv/bin/python -m knowledge.ingest --corpus DIR --strategy NAME [--force]
 ```
+
+Ingest keeps every strategy in `CHUNK_STRATEGIES` current (default: all four of
+`section`, `section_min`, `fixed`, `fixed_titled`; see "Chunking strategies" below). A changed
+document is re-chunked for **all** of them in one transaction. `--strategy NAME` limits a run
+to one strategy, e.g. `--strategy fixed --force` after changing the fixed chunker; a content
+change still rebuilds all configured strategies. Retrieval searches `RETRIEVAL_STRATEGY`.
 
 `config.Settings` requires `LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET` and
 `DEEPGRAM_API_KEY` even though the knowledge CLIs never use them. If your `.env` does not
@@ -69,9 +75,9 @@ What one run does:
 | File state | Action |
 |---|---|
 | new | load, chunk, embed, insert; version 1 (`added`) |
-| sha256 of the bytes changed | re-chunk, re-embed, replace all its chunks in one transaction; version + 1 (`updated`) |
-| same hash, chunks present for this strategy and model | skipped (`unchanged`) |
-| same hash, but chunks missing or made with another embedding model | re-embedded, version kept (`updated`) |
+| sha256 of the bytes changed | re-chunk every configured strategy, re-embed, replace all its chunks in one transaction; version + 1 (`updated`) |
+| same hash, chunks present for every strategy of the run, same model | skipped (`unchanged`) |
+| same hash, a strategy missing or made with another embedding model | only those strategies rebuilt, version kept (`updated`) |
 | no longer in the corpus | `is_active = false`; chunks kept but never searched (`removed`) |
 | named in another present doc's `supersedes` | `is_active = false` (`superseded`, logged only) |
 
@@ -141,13 +147,33 @@ supersedes: archive/fee-schedule-2026.md   # optional; path relative to the corp
 PDFs carry the same fields in their info dictionary: `/Title`, and
 `/Keywords` = `topic=...; effective_date=...; supersedes=...`.
 
+### Normalisation (before every strategy)
+
+`knowledge/normalise.py` runs on every document before any strategy: each markdown table row
+becomes one sentence that repeats the column headers (one paragraph per row), and `**`, `__` and
+backticks are dropped. Headings are kept for the section chunker; `plain_text()` gives the
+heading-free running text (heading words kept as a line) that the fixed strategies window over.
+PDF text passes through unchanged. So every strategy sees the same words, and evidence labels
+do not depend on the strategy's format.
+
+### Chunking strategies
+
+| name | boundaries | header |
+|---|---|---|
+| `section` | markdown headings, then paragraphs, then sentences; cap 350 tokens | `"<title> > <heading path>: "` |
+| `section_min` | `section`, then a chunk under 64 tokens is merged into the next chunk of the same doc (backward if last or if forward breaks the cap) | each merged part keeps its own header |
+| `fixed` | 256-token windows, 40-token overlap, over the running text; edges moved back to whitespace so no word is cut | none (`heading_path` = '') |
+| `fixed_titled` | as `fixed` | `"<title>: "`, counted inside the 256 |
+
+All token counts use the embedding model's tokenizer, `[CLS]`/`[SEP]` included.
+
 ### Chunking (`section` strategy)
 
 - Markdown is split on headings, and each chunk has one heading path ("Fee Schedule 2027 > Physiotherapy").
 - A section over 350 tokens is split between paragraphs. A single paragraph over the cap is
   split between sentences, so text is never cut mid-sentence. A single sentence over the cap
   would be split on words, with a warning; the corpus has none.
-- Each table row becomes one sentence that repeats the column headers:
+- Each table row has become one sentence that repeats the column headers (normalisation, above):
   `Service: Physiotherapy initial assessment; Typical length: 60 minutes; New patient: $160; Returning patient: $140.`
 - Each chunk text starts with `"<title> > <heading path>: "`.
 - PDFs have no markup. Headings are guessed from line layout (a short line with no final
@@ -197,12 +223,22 @@ Offline and free: no LLM, local embeddings, read-only access to the `voice_agent
 cd backend
 export LIVEKIT_URL=x LIVEKIT_API_KEY=x LIVEKIT_API_SECRET=x DEEPGRAM_API_KEY=x
 PYTHONPATH=. .venv/bin/python -m evals.retrieval.validate
+PYTHONPATH=. .venv/bin/python -m evals.retrieval.validate --strategy fixed      # + split report
 PYTHONPATH=. .venv/bin/python -m evals.retrieval.run_retrieval --split dev --index exact \
-    --out evals/retrieval/results/dev_vector_exact.json
-# test: once per final config, from a clean commit, tau taken from results/dev_vector_<index>_v2.json
+    --strategy fixed --out evals/retrieval/results/dev_vector_exact_fixed_s3.json
+# test: once per final config, from a clean commit, tau taken from
+# results/dev_vector_<index>_<strategy>_s3.json (or --dev-results FILE)
 PYTHONPATH=. .venv/bin/python -m evals.retrieval.run_retrieval --split test --index exact \
-    --out evals/retrieval/results/test_vector_exact.json --final
+    --strategy fixed --out evals/retrieval/results/test_vector_exact_fixed_s3.json --final
+PYTHONPATH=. .venv/bin/python -m evals.retrieval.compare_runs A.json B.json   # dev only
 ```
+
+The summary also has `context_tokens` (top-3 / top-5 chunk tokens per question: what the LLM
+would read), and the meta has `searchable_chunks` and `split_groups` (evidence groups that some
+document contains whole but that no chunk of that document holds under this strategy). The
+lexical-overlap cap (0.6) is enforced for `section` only, the strategy the questions were
+written against; other strategies have bigger chunks that hold more of each question's words,
+so their overlap is reported, not capped.
 
 **Multi-fact scoring.** Each answerable question has `evidence_mode: any` (default: the groups
 are alternatives, so one covered group answers it) or `all` (each group is a separate fact the

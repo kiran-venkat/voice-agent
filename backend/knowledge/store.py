@@ -52,36 +52,52 @@ async def load_doc_states() -> dict[str, DocState]:
     }
 
 
-async def chunks_are_current(document_id: uuid.UUID, strategy: str, embedding_model: str) -> bool:
-    """True when the doc has chunks for this strategy and all were embedded with this model."""
+async def current_strategies(document_id: uuid.UUID, embedding_model: str) -> set[str]:
+    """Strategies for which the doc has chunks, all embedded with this model."""
     async with AsyncSessionLocal() as session:
-        total, stale = (
+        rows = (
             await session.execute(
                 select(
-                    func.count(),
+                    KbChunk.strategy,
                     func.count().filter(KbChunk.embedding_model != embedding_model),
-                ).where(KbChunk.document_id == document_id, KbChunk.strategy == strategy)
+                )
+                .where(KbChunk.document_id == document_id)
+                .group_by(KbChunk.strategy)
             )
-        ).one()
-    return total > 0 and stale == 0
+        ).all()
+    return {strategy for strategy, stale in rows if stale == 0}
+
+
+async def chunks_are_current(document_id: uuid.UUID, strategy: str, embedding_model: str) -> bool:
+    """True when the doc has chunks for this strategy and all were embedded with this model."""
+    return strategy in await current_strategies(document_id, embedding_model)
+
+
+@dataclass(frozen=True)
+class StrategyChunks:
+    """The chunks of one strategy for one document, with their embeddings (same order)."""
+
+    chunks: list[Chunk]
+    embeddings: list[list[float]]
 
 
 async def write_document(
     doc: Document,
-    chunks: list[Chunk],
-    embeddings: list[list[float]],
-    strategy: str,
+    by_strategy: dict[str, StrategyChunks],
     embedding_model: str,
     existing: DocState | None,
 ) -> int:
     """Upsert the document row and replace its chunks in ONE transaction; returns its version.
 
-    A content change bumps the version and drops chunks of every strategy (all are stale).
-    The same content (e.g. a model change) only replaces this strategy's chunks.
-    If anything fails, the transaction rolls back and the old row and chunks stay.
+    A content change bumps the version and drops the chunks of every strategy (all are stale);
+    the caller must then pass every configured strategy, so they are all rebuilt together.
+    The same content (a model change, a new strategy, --force) replaces only the strategies
+    passed. If anything fails, the transaction rolls back and the old row and chunks stay.
     """
-    if len(chunks) != len(embeddings):
-        raise ValueError(f"{doc.source_path}: {len(chunks)} chunks but {len(embeddings)} embeddings")
+    for strategy, sc in by_strategy.items():
+        if len(sc.chunks) != len(sc.embeddings):
+            raise ValueError(f"{doc.source_path} [{strategy}]: {len(sc.chunks)} chunks "
+                             f"but {len(sc.embeddings)} embeddings")
     content_changed = existing is None or existing.content_hash != doc.content_hash
     fields = {
         "title": doc.title,
@@ -105,7 +121,7 @@ async def write_document(
             )
             stale = delete(KbChunk).where(KbChunk.document_id == doc_id)
             if not content_changed:
-                stale = stale.where(KbChunk.strategy == strategy)
+                stale = stale.where(KbChunk.strategy.in_(list(by_strategy)))
             await session.execute(stale)
         session.add_all(
             KbChunk(
@@ -119,7 +135,8 @@ async def write_document(
                 embedding_model=embedding_model,
                 metadata_=c.metadata,
             )
-            for c, vec in zip(chunks, embeddings, strict=True)
+            for strategy, sc in by_strategy.items()
+            for c, vec in zip(sc.chunks, sc.embeddings, strict=True)
         )
         await session.flush()
     return version
