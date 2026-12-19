@@ -9,8 +9,8 @@ branch off `evals` (`rag/s<N>-<name>`) and merged back into `evals`, never `main
 |---|-------|--------|--------|-------------|
 | 1 | pgvector, corpus, ingestion, vector search | **done** (719677d, reviewed) | `rag/s1-ingestion` | 17 docs, 109 active chunks (max 231 / mean 74 tokens); vector search p95 6.2 ms warm |
 | 2 | Labelled question set + retrieval eval runner (vector-only baseline) | **done** (d5a7dbd, 6670c5c, reviewed) | `rag/s2-retrieval-evals` | test, vector, exact (105/28): hit@1 0.638, hit@5 0.905, MRR 0.754, AUROC 0.630, correct refusal 0.571, false refusal 0.429 |
-| 3 | Second chunker + chunking comparison | **built, awaiting review** (6ffb006, a976a92, + results commit) | `rag/s3-chunking` | default `fixed` by dev rule (dev MRR 0.822 vs section 0.735); test MRR fixed 0.753 vs section 0.754, top-3 ctx 623 vs 245 tokens |
-| 4 | Lexical search + hybrid (RRF) + metadata filter | not started | | |
+| 3 | Second chunker + chunking comparison | **done** (6ffb006, a976a92, 29572d6, reviewed; default amended to `section_min`) | `rag/s3-chunking` | no strategy differs on test (MRR 0.704–0.754, CIs overlap); `fixed` dev win (+0.087) did not replicate; default `section_min` under the ~600-token top-3 budget |
+| 4 | Lexical search + hybrid (RRF) + metadata filter | prompt issued | `rag/s4-hybrid` | |
 | 5 | Reranker, confidence threshold, latency budget, full ablation | not started | | |
 | 6 | Agent tool `answer_question` + voice rules + injection defences | not started | | |
 | 7 | Answer-level evals (local LLM): number grounding, faithfulness, judge audit | not started | | |
@@ -129,6 +129,35 @@ corpus, chunker or retrieval code changed. Findings:
 6. Accepted deviations: `split.py` sends generated questions with id > q180 to test (dev is
    frozen); `test_runs.log` is force-added past `*.log`; q124 (dev) and q187 (test) differ in
    evidence_mode and are noted in the changelog.
+
+**Slice 3 (2026-12-19): accepted, with the default strategy amended by the planner.**
+Re-checked: 74 tests pass; `test_runs.log` has 4 new lines (one `--final` per strategy, clean
+commit a976a92, after the decision commit); the decision rule is in 6ffb006, before any dev run;
+no agent, cases, question or label files changed. Merged into `evals` with `--no-ff`. Findings:
+1. **The rule I wrote was missing a constraint the plan already had.** The architecture sets a
+   top-3 context budget of ~600 tokens (written before slice 3). `fixed` breaks it on **dev**
+   (mean 636, p95 766), so it was never eligible. Applying only that pre-existing constraint
+   to the rule as written leaves `section` and `section_min`; `section_min` has the higher dev
+   MRR (0.783 vs 0.735, Δ 0.048 > 0.02), so **default = `section_min`**. This amendment was
+   made after test was seen; it uses only a constraint fixed before any results, and no new
+   test run is made for it. The `fixed` choice and its test numbers stay recorded above.
+2. **Honest headline: chunking made no measurable difference here.** The one dev difference that
+   cleared zero (`fixed` +0.087 [+0.003, +0.169]) vanished on test (0.753 vs 0.754). With 15
+   docs and 38–109 chunks, k=10 covers 9–26% of the corpus, so hit@10 says little, especially
+   for `fixed`. Questions were generated from `section` chunks, which if anything favours
+   `section`; it still did not win.
+3. **The eval cannot punish split facts:** 0 of 189 evidence groups are split by any strategy,
+   because labelled facts are short and local. Strategy comparisons here measure ranking only.
+4. **Rule for decisions from slice 4 on (fixed now, before any slice-4 run):** a change becomes
+   the default only if (a) it stays within the budgets in this plan, measured on dev, and (b)
+   the dev paired-bootstrap 95% CI of its per-question RR difference against the current
+   default excludes 0. Otherwise the simpler configuration stays.
+5. Accepted deviations: the overlap cap is enforced for `section` only (bigger chunks inflate
+   overlap; questions were not rewritten); a dev paired bootstrap was added; the test
+   aggregates of two subsets (external n=16, multi-fact n=6) were read, which is allowed
+   (aggregates only).
+6. Cost of keeping all four strategies ingested: 4 sets of rows (~256 chunks). Kept for now
+   because ingest is cheap; drop the unused ones in slice 6 if they get in the way.
 
 ## What exists and is reused
 
@@ -545,6 +574,23 @@ planner should decide whether to revisit the default (e.g. in slice 5, where rer
 context budget are measured together) rather than this chat overriding its own rule.
 
 ### Slice 4 — Lexical + hybrid (RRF) + metadata filter
+- **Design (set after slice 3):**
+  - Strategy for all slice 4 runs: `section_min` (the amended default). Step 0 sets
+    `settings.retrieval_strategy = "section_min"` in its own commit.
+  - `tsv` is a generated, stored column on `kb_chunks`: `to_tsvector('english', heading_path ||
+    ' ' || text)`, with a GIN index, added by an idempotent migration on `KnowledgeBase`.
+  - The OR query is built safely in SQL from `plainto_tsquery` output (never by gluing user
+    text into `to_tsquery` syntax). Empty tsquery (all stopwords) → lexical returns nothing and
+    hybrid falls back to vector.
+  - RRF with k=60 over the top-20 of each list, fused top-10. k=60 and depth 20 are **fixed,
+    not tuned**; a k_rrf ∈ {10, 60} sensitivity row is information only.
+  - Refusal score for hybrid in this slice = cosine of the fused rank-1 chunk (RRF scores are
+    not calibrated). Real refusal comes from the reranker in slice 5.
+  - Gold topic of a question = the `topic` of the docs holding its relevant chunks (computed,
+    not hand-labelled). Predicted topic = a keyword map **written from the corpus only** (doc
+    titles, headings, frontmatter), committed before any question is looked at. No prediction
+    → no filter.
+  - No test runs. Decisions use the slice 3 review rule (budget + paired CI excludes 0).
 - **Goal:** `tsvector` lexical search with OR'd lexemes, RRF fusion and an optional `topic`
   filter.
 - **Acceptance:**
