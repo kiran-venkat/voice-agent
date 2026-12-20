@@ -137,6 +137,9 @@ async def ingest_corpus(
     counts["quarantined"] = len(flagged)
     logger.info("injection scan: %d chunk(s) quarantined, %d flag(s) changed this run", len(flagged), len(flips))
 
+    # Statistics must describe what was just written, not what autovacuum last saw (item 4).
+    await store.analyze_tables()
+
     run_id = await store.record_ingest_run(started_at, counts, model)
     logger.info(
         "ingest run %s: added=%d updated=%d unchanged=%d removed=%d superseded=%d chunks_written=%d",

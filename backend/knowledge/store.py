@@ -174,6 +174,23 @@ class QuarantineFlip:
     pattern: str | None  # the first matching pattern (None when released)
 
 
+KB_ANALYZE_TABLES = ("kb_documents", "kb_chunks")
+
+
+async def analyze_tables() -> None:
+    """Refresh planner statistics for the knowledge tables after an ingest.
+
+    TRUNCATE and bulk rewrites leave pg_statistic describing the old contents until autovacuum
+    gets round to the table (naptime 60 s). With stale per-strategy frequencies the planner may
+    read kb_chunks through the `strategy` btree instead of a sequential scan: results are still
+    exact, but the access path reported by the evals then depends on autovacuum timing (slice 6
+    fix-up, item 4). Ranking and queries are unchanged; only statistics are refreshed.
+    """
+    async with AsyncSessionLocal() as session, session.begin():
+        for table in KB_ANALYZE_TABLES:
+            await session.execute(text(f"ANALYZE {table}"))
+
+
 async def rescan_quarantine() -> tuple[list[QuarantineFlip], list[QuarantineFlip]]:
     """Re-run the injection scan over every stored chunk and fix flags that disagree with it.
 
