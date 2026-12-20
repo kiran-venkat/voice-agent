@@ -14,7 +14,7 @@ branch off `evals` (`rag/s<N>-<name>`) and merged back into `evals`, never `main
 | 5 | Reranker, confidence threshold, latency budget, full ablation | **done** (220e597…9c12dae, reviewed) | `rag/s5-rerank` | rerank not adopted: dev RR +0.004 [−0.049, +0.060], AUROC +0.023 [−0.052, +0.096]; test vector MRR 0.745, MiniLM 0.757, hybrid 0.643; bge p95 1080 ms (over budget) |
 | 6 | Agent tool `answer_question` + voice rules + injection defences | prompt issued (parallel with 5); **amended after slice 5 review** | `rag/s6-agent-tool` | |
 | 7 | Answer-level evals (local LLM): number grounding, faithfulness, judge audit | not started | | |
-| 8 | Dashboard: retrieved chunks and citations per answer | prompt issued (parallel with 5) | `rag/s8-dashboard` | |
+| 8 | Dashboard: retrieved chunks and citations per answer | **done** (01aa8e6, dfd1e22, b5b6784, reviewed) | `rag/s8-dashboard` | knowledge panel (live + fixture), per-call lookups, /knowledge page; 9 API tests; tsc clean; wiring into agent.py at slice 7 step 0 |
 
 ## Same-day finish (decided 2026-12-20)
 
@@ -262,6 +262,22 @@ reproduces slice 3's section_min row (MRR 0.745). Findings:
    - the judge audit uses 30 **human** labels from the user, done blind before seeing judge
      verdicts;
    - the paid Claude run stays in, but runs only after the user approves the estimate.
+
+**Slice 8 (2026-12-20): accepted.** Re-checked: the full suite (tests/ + evals/retrieval/) passes, 125
+tests on a clean re-run; `tsc --noEmit` clean; agent.py, knowledge retrieval code and evals untouched.
+Findings:
+1. **Intermittent test errors, not explained yet.** One planner run had 33 errors that did not
+   reproduce, and the build chat saw one failure in the filtered-search test. Both happened while
+   another chat was using the database. Slice 7 step 0 runs the full suite 3× with nothing else
+   running; any recurrence is investigated, not retried away.
+2. **Integration (slice 7 step 0):** `asyncio.ensure_future(record_lookup(...))` must keep a
+   reference to the task (a set on the agent, discarded on done). A bare `ensure_future` can be
+   garbage-collected before it runs.
+3. "cited" in the UI means "passed to the LLM", not "quoted in the answer"; the tooltip says so.
+   Right for now; whether an answer actually used a passage is measured in slice 7, not shown.
+4. Accepted deviations: docs endpoint returns `{strategy, documents}`; `threshold` and `mode`
+   columns added; `record_lookup` re-redacts and is idempotent on `lookup_id`; fixture gate 0.55
+   is a placeholder. The seeded fixture rows in `voice_agent` were deleted by the planner.
 
 ## What exists and is reused
 
