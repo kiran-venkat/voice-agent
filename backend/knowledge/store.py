@@ -254,8 +254,9 @@ async def vector_search_index_mode(
 ) -> tuple[list[SearchRow], str, float]:
     """The production query run read-only, with the access path checked; for the evals.
 
-    exact: the same settings as `vector_search`; EXPLAIN must show a sequential scan of
-    kb_chunks (exact cosine over every row). hnsw: also `SET LOCAL enable_seqscan = off`,
+    exact: the same settings as `vector_search`; EXPLAIN must show kb_chunks read without the
+    HNSW index (a sequential scan when unfiltered; with a topic filter possibly a btree bitmap
+    scan), i.e. exact cosine over every candidate row. hnsw: also `SET LOCAL enable_seqscan = off`,
     `enable_bitmapscan = off` and `enable_sort = off`;
     EXPLAIN must show the HNSW index. Raises RuntimeError if the planner did something else.
     Returns (rows, access path, SQL execute time in ms; excludes SET/EXPLAIN).
@@ -279,9 +280,12 @@ async def vector_search_index_mode(
             await session.execute(text("SET LOCAL enable_sort = off"))
         plan = (await session.execute(text(explain_sql))).scalar_one()[0]["Plan"]
         access = describe_chunk_access(plan)
-        expected = "hnsw" if index == "hnsw" else "seqscan"
-        if access != expected:
-            raise RuntimeError(f"index={index}: expected {expected} on kb_chunks, planner chose {access}")
+        # exact = any plan that does not read the approximate HNSW index (results are exact).
+        # Unfiltered it is a seqscan; with a topic filter the planner may read kb_chunks through
+        # the strategy btree (bitmap heap scan), which is just as exact.
+        ok = access == "hnsw" if index == "hnsw" else access not in ("hnsw", "unknown")
+        if not ok:
+            raise RuntimeError(f"index={index}: planner chose {access} on kb_chunks")
         started = time.perf_counter()
         rows = (await session.execute(stmt)).all()
         execute_ms = (time.perf_counter() - started) * 1000
