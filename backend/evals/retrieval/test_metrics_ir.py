@@ -214,3 +214,20 @@ def test_schema_evidence_mode_rules() -> None:
     assert any("evidence_mode 'some'" in e for e in errs)
     errs = labels.schema_errors([{**base, "source": "external", "evidence": [["a"]]}])
     assert any("external questions must be in the test split" in e for e in errs)
+
+
+def test_paired_bootstrap_diff_counts_and_ci() -> None:
+    """Mean of b - a, better/worse/same counts, deterministic CI; identical runs give [0, 0]."""
+    a = [1.0, 0.5, 0.0, 1.0, 0.25]
+    b = [1.0, 1.0, 0.0, 0.5, 1.0]
+    p = m.paired_bootstrap_diff(a, b)
+    assert p.mean_diff == pytest.approx((0 + 0.5 + 0 - 0.5 + 0.75) / 5)
+    assert (p.n, p.better, p.worse, p.same) == (5, 2, 1, 2)
+    assert p.ci95[0] <= p.mean_diff <= p.ci95[1]
+    assert m.paired_bootstrap_diff(a, b) == p
+    same = m.paired_bootstrap_diff(a, a)
+    assert same.ci95 == (0.0, 0.0) and not same.excludes_zero
+    up = m.paired_bootstrap_diff([0.0] * 10, [1.0] * 10)
+    assert up.excludes_zero
+    with pytest.raises(ValueError):
+        m.paired_bootstrap_diff([1.0], [1.0, 0.0])
