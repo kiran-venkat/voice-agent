@@ -1,9 +1,9 @@
 """
-Seed 3 fixture knowledge lookups for one room (RAG slice 8 manual check).
+Seed the fixture knowledge lookups for one room (RAG slice 8 manual check).
 
 The lookups come from the same fixture the /monitor?fixture=knowledge page replays
 (frontend/app/monitor/knowledge-fixture.json): passed gate with citations, below gate,
-and a price question. Each run gets fresh lookup_ids, so several rooms can be seeded.
+a price question, and (slice 6 fix-up) a lab question citing a third-party passage. Each run gets fresh lookup_ids, so several rooms can be seeded.
 
 Usage (from backend/):
   python scripts/seed_lookups.py --room main-room-demo \

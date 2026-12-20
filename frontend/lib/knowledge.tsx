@@ -14,6 +14,8 @@ import { Dot } from "./ui";
 export interface KnowledgeChunk {
   chunk_id: string; rank: number; score: number; doc_path: string; doc_title: string;
   heading_path: string; snippet: string; used: boolean; version?: number | null;
+  /** "clinic" or "third_party" (slice 6 fix-up); absent on older rows. */
+  authority?: string | null;
 }
 
 export interface KnowledgeLookup {
@@ -82,6 +84,7 @@ function ChunkRow({ c, cite }: { c: KnowledgeChunk; cite: number | null }) {
         <b className="font-medium">{c.doc_title || c.doc_path}</b>
         <span className="s m">{heading}</span>
         {c.version != null && <span className="soon">v{c.version}</span>}
+        {c.authority === "third_party" && <span className="soon" style={{ color: "var(--warn)", borderColor: "currentColor" }} title="From a third-party document, not clinic policy">third-party</span>}
         <span className="n ml-auto">{score(c.score)}</span>
         {cite && <span className="soon" style={{ color: "var(--blue)", borderColor: "currentColor" }} title="This passage was passed to the AI">cited [{cite}]</span>}
       </div>
