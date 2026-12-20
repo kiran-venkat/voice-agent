@@ -58,7 +58,8 @@ export type MonitorEventType =
   | "booking_update"
   | "call_status"
   | "transfer_status"
-  | "turn_metrics";
+  | "turn_metrics"
+  | "knowledge_lookup";
 
 export interface MonitorEvent {
   type: MonitorEventType;

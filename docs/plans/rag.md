@@ -1187,6 +1187,74 @@ was not looked at).
   - a manual check by replaying a recorded lookup event (no paid call needed). A fixture script
     publishes a fake `knowledge_lookup` to a room, or the UI is fed from a stored row.
 
+#### Slice 8 results (build chat, 2026-12-20)
+Branch `rag/s8-dashboard` (worktree `voice-agent-s8`), built on `evals` ec08185 to the full spec
+(the "Scope cuts for today" were withdrawn).
+- **Storage:** `KnowledgeLookup` (`knowledge_lookups`) on `KnowledgeBase`, so `reset_db` leaves it
+  alone. It follows the contract, not the older SQL above: the chunks go in `results` JSONB as
+  sent, `timings_ms = {"total": latency_ms}`, and there are `threshold` and `mode` columns.
+  Scores are `double precision`. Index `(room_name, created_at)`.
+- **`services/knowledge_log.py`:**
+  - `record_lookup(room_name, data)` takes the contract's `data`, stores the row and never raises.
+    On a DB error it logs only the exception *type*, because SQLAlchemy messages embed the
+    bound parameters, which include the question.
+  - It runs the contract's 7+ digit redaction again as a second layer, and the insert is
+    idempotent on `lookup_id`.
+  - `list_lookups(room_name)` returns rows oldest first, shaped like the event `data` plus
+    `room_name` and `created_at`.
+- **API:**
+  - `GET /api/calls/{room_name}/lookups` returns the lookups, or `[]` for an unknown room.
+  - `GET /api/knowledge/docs` returns `{strategy, documents: [...]}`. Each document has path,
+    title, topic, version, effective date, active, chunk count, quarantined count and the
+    quarantined chunk indexes. All counts are for `settings.retrieval_strategy` only.
+  - Inactive documents sort last.
+- **UI** (`frontend/lib/knowledge.tsx`, shared by both pages):
+  - The badge reads **"passed gate" / "below gate"**, with `top X ≥/< gate τ` beside it. A
+    note under the panel title says that passing the gate does not mean the AI answered, and
+    that the transcript shows what it said.
+  - Chunks with `used: true` are highlighted and numbered "cited [n]". A below-gate lookup
+    shows "No passages were sent to the AI".
+  - `/monitor` gets a Knowledge panel, newest first, deduplicated by `lookup_id`, capped at 50.
+  - `/monitor?fixture=knowledge` is dev only and makes no LiveKit connection. It replays
+    `frontend/app/monitor/knowledge-fixture.json` through the same reducer.
+  - The expanded row on `/calls` lists that call's lookups in call order.
+  - `/knowledge` has a document table and a NavBar link.
+- **Seed:** `backend/scripts/seed_lookups.py --room R --database-url U` inserts the same 3
+  fixture lookups, with fresh ids each run. It creates only `knowledge_lookups`: no
+  `create_all` and no kb_* migrations. It refuses any database other than `voice_agent` or a
+  `*test*` database.
+- **Tests:** `tests/test_knowledge_dashboard.py` has 9 tests:
+  - lookups come back in order, and an unknown room gives `[]`;
+  - the docs endpoint counts quarantined chunks per strategy;
+  - `record_lookup` swallows a broken session and a real NOT NULL violation, and the question
+    is not in the log;
+  - redaction and idempotency;
+  - the seed script refuses other DBs, and the fixture has every contract field.
+
+  Full suite: 88 pass on `voice_agent_test_s8`; `tsc --noEmit` is clean.
+- **Manual check** (backend on :8005 with `--lifespan off`, so startup ran no kb_* DDL against
+  `voice_agent`; frontend on :3005; headless Chrome screenshots):
+  - `/monitor?fixture=knowledge` showed all 3 lookups.
+  - Seeded onto an existing call, `/calls` showed the 3 lookups in the expanded row.
+  - `/knowledge` showed 17 documents (16 active), 71 `section_min` passages in active
+    documents, and 1 quarantined chunk that was already in `voice_agent`
+    (`partner-lab-brochure.pdf` #2).
+- **Integration (slice 7, step 0):** in `answer_question`, inside the same `if self._room:`
+  block that publishes the `knowledge_lookup` event, after the publish, add:
+  `asyncio.ensure_future(record_lookup(self._room.name, data))`. Also add
+  `from services.knowledge_log import record_lookup`. It runs in the background, so the DB
+  write adds no time to the turn, and `record_lookup` never raises. Text-mode evals have no
+  room, so they record nothing.
+- **Judgement calls:**
+  - "cited" means "passed to the AI" (the contract's `used`), not "quoted in the answer". The
+    tooltip and the panel note say so.
+  - The fixture gate τ = 0.55 is a placeholder, not slice 5's τ_gate.
+  - Fixture chunks carry an optional `version` (not in the contract) so the "version if
+    present" display is exercised. Snippets are real corpus text.
+  - Pre-existing flake: `test_filtered_search_returns_k_rows_per_strategy_in_both_modes` failed
+    once in the baseline run (started before any slice 8 code). It then passed 2 of 2 times alone and in
+    the full run. HNSW build order is not deterministic.
+
 ## Metrics to report (resume and interviews)
 
 Fill these in from the results files, with n and CI. Headline hit@1, MRR, AUROC and
