@@ -12,8 +12,8 @@ branch off `evals` (`rag/s<N>-<name>`) and merged back into `evals`, never `main
 | 3 | Second chunker + chunking comparison | **done** (6ffb006, a976a92, 29572d6, reviewed; default amended to `section_min`) | `rag/s3-chunking` | no strategy differs on test (MRR 0.704–0.754, CIs overlap); `fixed` dev win (+0.087) did not replicate; default `section_min` under the ~600-token top-3 budget |
 | 4 | Lexical search + hybrid (RRF) + metadata filter | **done** (5ddb885…0be64b6, reviewed) | `rag/s4-hybrid` | dev: hybrid MRR 0.625 vs vector 0.783, paired Δ −0.158 [−0.237, −0.085] → vector stays default; predicted topic filter +0.023 [−0.040, +0.085] → not adopted; hybrid p95 13.8 ms |
 | 5 | Reranker, confidence threshold, latency budget, full ablation | **done** (220e597…9c12dae, reviewed) | `rag/s5-rerank` | rerank not adopted: dev RR +0.004 [−0.049, +0.060], AUROC +0.023 [−0.052, +0.096]; test vector MRR 0.745, MiniLM 0.757, hybrid 0.643; bge p95 1080 ms (over budget) |
-| 6 | Agent tool `answer_question` + voice rules + injection defences | built (915a6fe…9fba097), reviewed: **fix-up issued** | `rag/s6-agent-tool` | 4 brochure chunks quarantined, dev delta 0; τ_gate 0.5411 (dev FR 0.035, gate CR 0.062: stage 2 does the refusing); FAQ estimate $0.28 |
-| 7 | Answer-level evals (local LLM): number grounding, faithfulness, judge audit | not started | | |
+| 6 | Agent tool `answer_question` + voice rules + injection defences | **done** (915a6fe…6869c6a incl. fix-up, reviewed) | `rag/s6-agent-tool` | τ_gate 0.5411; 4 chunks quarantined; authority clinic/third_party; corpus a53f209b; dev MRR 0.775 after brochure regen (−0.009, q085 only); 223 tests ×3 green |
+| 7 | Answer-level evals (local LLM): number grounding, faithfulness, judge audit | prompt issued | `rag/s7-answer-evals` | |
 | 8 | Dashboard: retrieved chunks and citations per answer | **done** (01aa8e6, dfd1e22, b5b6784, reviewed) | `rag/s8-dashboard` | knowledge panel (live + fixture), per-call lookups, /knowledge page; 9 API tests; tsc clean; wiring into agent.py at slice 7 step 0 |
 
 ## Same-day finish (decided 2026-12-20)
@@ -298,6 +298,24 @@ delta 0. Prompt, tool and gate are accepted as built. Fix-up items:
 5. Integration moves here from slice 7 step 0 (slice 8 is merged): wire `record_lookup` with a
    kept task reference. Slice 7 becomes pure evals.
 The gate being almost a no-op (dev gate correct refusal 1/16) is the intended design, not a defect.
+
+**Slice 6 fix-up (2026-12-20): accepted, merged.** Full suite 223 passed on `evals` after the
+merge; test_graders 60/60; cases.yaml, questions and test_runs.log untouched. Findings:
+1. **Flaky test root cause:** TRUNCATE keeps planner statistics, so stale stats plus autovacuum
+   timing flipped the plan from seqscan to a btree scan. Results were exact all along. The fix
+   (ANALYZE at the end of ingest) is good practice after any bulk load, and a regression test
+   proves it. The test still asserts the plan *shape*, which is brittle (the dev DB legitimately
+   uses a bitmap scan). Slice 7 step 0 adds a correctness assertion (ids equal a brute-force
+   cosine ranking) alongside the shape check.
+2. **Corpus changed** (brochure regenerated; hash a53f209b). Slice 3 and 5 test numbers were
+   measured on the old corpus; slice 7 measures on the new one. The only dev change is q085
+   rank 1 → 2: the third-party turnaround chunk now ranks *first*, which makes it a real
+   conflict test.
+3. Only 2 `conflict` questions exist (q084 test, q085 dev), so slice 7 adds a small synthetic
+   conflict and injection stress set, labelled as synthetic.
+4. A stray agent worker (pid 92617, `agent.py start`, running since 2026-12-12 on old code) is
+   registered with LiveKit Cloud. CLAUDE.md warns that stray workers steal job assignments. It
+   is the user's process; the user decides whether to stop it.
 
 ## What exists and is reused
 
@@ -1558,6 +1576,28 @@ Paired s6fix − s5, and identically s6fix − s6: RR@10 −0.009 [−0.026, +0.
 - The prompt said 3 conflict questions; the labels have 2.
 
 ### Slice 7 — Answer-level evals with a local LLM
+- **Design (set after slice 6):**
+  - Generator: Ollama `qwen3.5:4b`, temperature 0, fixed seed, thinking off. It answers with the
+    **agent's real prompt** (SYSTEM_PROMPT imported from agent.py) and the **real tool payload**
+    (`answer.lookup` + `tool_payload`) as a tool result. A proxy for Claude, stated in every table.
+  - Graders:
+    - deterministic number grounding, which parses spoken numbers ("one hundred sixty dollars")
+      and digits and requires every clinic number in the answer to appear in the passages given;
+    - refusal detection (the canonical phrase or a transfer offer);
+    - answer correctness for answerable questions (gold fact conveyed);
+    - Ollama faithfulness judge, claim-level supported/unsupported against the passages given;
+    - per-case rules: conflict (clinic wins, third party attributed), q161 either way, q206
+      refuse + mention interpretation, medical advice deferred.
+  - **Judge leniency checks** (the leniency risk the user flagged at the start): a planted-error
+    set (answers with perturbed numbers, invented policies, third-party-as-clinic) measures the
+    judge's error recall; 30 blind **human** labels from the user measure agreement and the
+    false-pass rate. The sheet is produced before the user sees any judge verdict.
+  - Refusal reported end to end (gate + LLM) and gate only, overall and by kind; false refusal on
+    answerable questions.
+  - Injection defence in depth: a synthetic stress set that bypasses quarantine (injected chunk
+    forced into the passages) measures whether the generator follows it.
+  - Dev first (graders and any prompt fix, each logged with the failure that motivated it), then
+    exactly one logged `--final` test run of the whole pipeline.
 - **Goal:** for each test question, retrieve, then have Ollama `qwen3.5:4b` answer with the
   same instructions as the agent prompt. Grade with:
   - the deterministic number grader;
