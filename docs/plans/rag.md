@@ -1402,6 +1402,161 @@ is $0.23. Nothing was run.
 - `agent.py` is imported in tests: `load_dotenv()` runs, so a `.env` in the main checkout is read
   (no calls are made).
 
+#### Fix-up (planner review, 2026-12-20)
+
+`evals` (slice 8 + plan) merged in first, with no conflicts. Commits after the merge: 1b6b3f7
+authority, brochure split, number-rule scope, event `topic`, `record_lookup` · 6b01848 dev run
+s6fix · bed2ce2 dashboard badge · 720e4c4 ingest ANALYZE (the flaky test) · 50c4885 dev re-run ·
+plus the docs commit.
+
+**1. Conflicting sources (hard problem 7).**
+
+*(a) Authority.*
+- `authority: clinic | third_party` is required on every document: markdown frontmatter, and in
+  PDFs in `/Keywords`. A missing or unknown value raises in the loader, and
+  `make_corpus_pdfs.build_pdf` refuses meta without it.
+- All 17 corpus documents declare it. Only `partner-lab-brochure.pdf` is `third_party`, and a
+  test enforces that.
+- Stored on the new column `kb_documents.authority` (idempotent `ALTER`, default `clinic`).
+- `answer.lookup` reads it after `retrieve()` returns, by source path, so ranking is unchanged. A
+  path with no row is treated as `third_party` (least trust).
+
+*(b) Brochure.*
+- The source markdown moved the injection sentence out of "Turnaround times" into a new final
+  section `## Notice` on page 2. All other text is identical.
+- Regenerated with `scripts/make_corpus_pdfs.py`, which is byte-reproducible: two runs gave the
+  same hash.
+  - Brochure sha256 `1677aa2e…` → `599ff3bb…6169`.
+  - The handbook PDF changed only in its `/Keywords` (authority added); its page text is
+    identical.
+- Re-ingest of `voice_agent`: brochure v2, 17 updated, 274 chunks written.
+- 4 chunks quarantined, all by `note_to_ai`:
+  - `section`: chunk 7 "Page 2 > Notice";
+  - `section_min`: chunk 4, where Quality + Contact + Notice are merged;
+  - `fixed`: the page-2 window, chunk 1;
+  - `fixed_titled`: the page-2 window, chunk 1.
+- The turnaround chunk is active, not quarantined, and `third_party` in all four strategies
+  (section/section_min chunk 2, fixed/fixed_titled chunk 0). Tests check both the quarantine and
+  the authority.
+- Collateral: `section_min` also loses the brochure's Quality and Contact text, and `fixed` loses
+  its home-collection, quality and contact text (same window). No dev question is labelled to
+  them.
+
+*(c) Passages, event and prompt.*
+- Passages render as `<passage source="..." authority="clinic|third_party">`.
+- `knowledge_lookup` chunks carry `authority`.
+- The tool's pass instruction and the prompt carry the rule: clinic wins; a third-party-only answer
+  is attributed or a transfer is offered; never presented as clinic policy.
+
+*(d) Dashboard.*
+- `frontend/lib/knowledge.tsx`: optional `authority` on `KnowledgeChunk`, and a "third-party"
+  badge in `ChunkRow`. `npx tsc --noEmit` is clean; `tsconfig.tsbuildinfo` was restored.
+- Fixture: every chunk has `authority`, and a 4th lookup ("How many days until my blood test
+  results are in?") has the brochure chunk at rank 1 and the clinic chunk at rank 2.
+- This meant updating `tests/test_knowledge_dashboard.py` (it pinned 3 lookups; it now also
+  requires `topic` and `authority`) and the `seed_lookups.py` docstring. That is a deviation.
+
+*(e) Dev vector run.* Strategy `section_min`, exact; files `dev_vector_exact_section_min_s6fix.json`
+and `_s6fix_analyzed.json`.
+
+| | s5 | s6 | s6fix |
+|---|---|---|---|
+| hit@1 | 0.667 | 0.667 | 0.649 |
+| hit@3 / hit@10 | 0.877 / 0.965 | same | same |
+| MRR@10 | 0.783 | 0.783 | 0.775 |
+| AUROC (top-1 cosine) | 0.702 | 0.702 | 0.702 |
+| τ_frt (FR ≤ 0.05) | | 0.5411 | 0.5411 (CR 0.062, FR 0.035) |
+
+Paired s6fix − s5, and identically s6fix − s6: RR@10 −0.009 [−0.026, +0.000], 0 better / 1 worse
+/ 56 same; AUROC +0.000.
+
+- Only one answer rank changed: q085 (conflict) went from 1 to 2. The brochure "Turnaround times"
+  chunk is now rank 1 at 0.7572, against the clinic gold's 0.7571.
+- `brochure_top1`: q085, q148.
+- Corpus fingerprint `a53f209b82b9f65a5322da5fa4addc4acbd2c78569f0abd43bc1770fae58218e`, chunks
+  `00f8af88…`.
+- `validate`: 0 errors on `section_min`, `section`, `fixed` and `fixed_titled` (warnings 3 / 3 / 5
+  / 6, the existing archive ones).
+- No question or label changed.
+
+*Conflict questions.*
+- There are 2 conflict questions, not 3: q084 (test, not run) and q085 (dev).
+- q085's top 3: brochure Turnaround (`third_party`, rank 1), the clinic gold "On the day + Results"
+  (rank 2) and fasting (rank 3). So the conflict reaches the LLM with both sides labelled, and the
+  prompt rule decides it.
+- Other dev questions with the turnaround chunk in the top 3: q082 (rank 2) and q051 (rank 3).
+
+**2. Number rule scoped.**
+- "Never state a number…" now applies to clinic information only, and says explicitly that
+  booking dates, times and confirmation numbers from the booking tools are still read back.
+- `test_prompt_scopes_the_number_rule_and_has_the_authority_rule` asserts both rules.
+
+**3. Event `topic`.**
+- `knowledge_lookup` data has `topic` (the tool's argument, or null). The contract test keys
+  include it.
+
+**4. Flaky `test_knowledge_filtered_search`.**
+
+*Reproduction.*
+- 40 runs alone passed 40/40, and 5 full-suite runs passed 5/5. Natural failures are rare.
+- Reproduced on demand: run ANALYZE on a skewed kb_chunks (only `section` rows), TRUNCATE (which
+  keeps `pg_statistic`), then ingest. Captured at failure:
+  ```
+  assert access == ("seqscan" if index == "exact" else "hnsw")
+  AssertionError: assert 'Index Scan:kb_chunks_strategy' == 'seqscan'
+  kb_chunks: relpages 0, reltuples -1 (post-TRUNCATE), n_mod_since_analyze 706,
+             autoanalyze_count 35; autovacuum on, naptime 60, analyze threshold 50 + 0.1·n
+  ```
+
+*Cause.*
+- The planner uses the last statistics autovacuum gathered. During a suite run, autovacuum
+  analyzes kb_chunks often (35 times), at times set by its 60 s naptime, sometimes just after a
+  test has left only some strategies behind.
+- With a stale ~0 frequency for a strategy, the planner reads that strategy through the
+  `kb_chunks_strategy` btree, and the exact-mode `seqscan` assertion fails.
+
+*Product.*
+- The rows were still exact and k long: an index scan plus a sort over every row of the strategy,
+  with no HNSW.
+- `vector_search_index_mode` already accepts any non-HNSW access for `exact`.
+
+*Fix.*
+- `ingest_corpus` ends with `store.analyze_tables()` (`ANALYZE kb_documents, kb_chunks`), so
+  statistics describe what was just written whatever autovacuum last saw.
+- The strict assertion is kept, and a new regression test builds the stale statistics on purpose.
+  It fails without the fix with the same assertion and passes with it.
+
+*Dev re-run.*
+- Re-ingested `voice_agent` (unchanged, ANALYZE only) and re-ran dev. The top-10 lists are
+  identical for all 73 questions, as are metrics and τ.
+- Dev still reports `Bitmap Heap Scan` even with fresh statistics. The dev kb_chunks takes 105
+  pages against 42 in the test DB: earlier rewrites and the quarantine-flag updates left free
+  space that VACUUM does not return. So the s6fix access-path change is a deterministic cost
+  choice, not stale stats, and it is still exact.
+
+**5. `record_lookup`.**
+- Inside `if self._room:`, after the event is published, the tool schedules
+  `record_lookup(self._room.name, data)` with `asyncio.ensure_future`.
+- `self._bg_tasks` keeps a reference to the task, and `discard` runs on completion; a failure is
+  logged by exception type only.
+- Tests check that the task is scheduled once, that the tool returns before it finishes, that a
+  failure does not change the result, and that nothing is recorded without a room.
+
+**Acceptance.**
+- Full suite (`tests/` + `evals/retrieval/`), 3 runs in a row with nothing else using the test
+  DB: 223 passed ×3 (2 warnings each; 138 s, 113 s, 138 s) at 50c4885.
+- `test_graders` 60/60. `tsc` clean.
+- `evals/cases.yaml` sha256 is unchanged (`aabe8214…07cd3`).
+- `validate`: 0 errors.
+
+**Deviations.**
+- The fixture has a 4th lookup, which needed the dashboard test and the seed docstring updated
+  (see 1d).
+- `npm ci` was run in this worktree's `frontend/` so `tsc` could run. `node_modules` is gitignored.
+- Item 4's fix is in product code (`ingest.py`, plus a new `store.analyze_tables`). No search
+  query or ranking code changed.
+- The prompt said 3 conflict questions; the labels have 2.
+
 ### Slice 7 — Answer-level evals with a local LLM
 - **Goal:** for each test question, retrieve, then have Ollama `qwen3.5:4b` answer with the
   same instructions as the agent prompt. Grade with:
