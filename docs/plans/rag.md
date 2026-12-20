@@ -12,9 +12,9 @@ branch off `evals` (`rag/s<N>-<name>`) and merged back into `evals`, never `main
 | 3 | Second chunker + chunking comparison | **done** (6ffb006, a976a92, 29572d6, reviewed; default amended to `section_min`) | `rag/s3-chunking` | no strategy differs on test (MRR 0.704–0.754, CIs overlap); `fixed` dev win (+0.087) did not replicate; default `section_min` under the ~600-token top-3 budget |
 | 4 | Lexical search + hybrid (RRF) + metadata filter | **done** (5ddb885…0be64b6, reviewed) | `rag/s4-hybrid` | dev: hybrid MRR 0.625 vs vector 0.783, paired Δ −0.158 [−0.237, −0.085] → vector stays default; predicted topic filter +0.023 [−0.040, +0.085] → not adopted; hybrid p95 13.8 ms |
 | 5 | Reranker, confidence threshold, latency budget, full ablation | **done** (220e597…9c12dae, reviewed) | `rag/s5-rerank` | rerank not adopted: dev RR +0.004 [−0.049, +0.060], AUROC +0.023 [−0.052, +0.096]; test vector MRR 0.745, MiniLM 0.757, hybrid 0.643; bge p95 1080 ms (over budget) |
-| 6 | Agent tool `answer_question` + voice rules + injection defences | prompt issued (parallel with 5); **amended after slice 5 review** | `rag/s6-agent-tool` | |
+| 6 | Agent tool `answer_question` + voice rules + injection defences | built (915a6fe…9fba097), reviewed: **fix-up issued** | `rag/s6-agent-tool` | 4 brochure chunks quarantined, dev delta 0; τ_gate 0.5411 (dev FR 0.035, gate CR 0.062: stage 2 does the refusing); FAQ estimate $0.28 |
 | 7 | Answer-level evals (local LLM): number grounding, faithfulness, judge audit | not started | | |
-| 8 | Dashboard: retrieved chunks and citations per answer | prompt issued (parallel with 5) | `rag/s8-dashboard` | |
+| 8 | Dashboard: retrieved chunks and citations per answer | **done** (01aa8e6, dfd1e22, b5b6784, reviewed) | `rag/s8-dashboard` | knowledge panel (live + fixture), per-call lookups, /knowledge page; 9 API tests; tsc clean; wiring into agent.py at slice 7 step 0 |
 
 ## Same-day finish (decided 2026-12-20)
 
@@ -45,7 +45,9 @@ Published on the data channel (topic `agent-monitor`) once per tool call:
           "latency_ms": 12.3,
           "chunks": [{"chunk_id": "uuid", "rank": 1, "score": 0.71, "doc_path": "fees.md",
                       "doc_title": "Fee Schedule 2027", "heading_path": "Fees > Physio",
-                      "snippet": "≤ 300 chars", "used": true}]},
+                      "snippet": "≤ 300 chars", "used": true,
+                      "authority": "clinic|third_party"}],
+          "topic": "string or null"},
  "ts": "ISO-8601"}
 ```
 - `used` = the chunk was passed to the LLM: top-3, and only when answerable.
@@ -262,6 +264,40 @@ reproduces slice 3's section_min row (MRR 0.745). Findings:
    - the judge audit uses 30 **human** labels from the user, done blind before seeing judge
      verdicts;
    - the paid Claude run stays in, but runs only after the user approves the estimate.
+
+**Slice 8 (2026-12-20): accepted.** Re-checked: the full suite (tests/ + evals/retrieval/) passes, 125
+tests on a clean re-run; `tsc --noEmit` clean; agent.py, knowledge retrieval code and evals untouched.
+Findings:
+1. **Intermittent test errors, not explained yet.** One planner run had 33 errors that did not
+   reproduce, and the build chat saw one failure in the filtered-search test. Both happened while
+   another chat was using the database. Slice 7 step 0 runs the full suite 3× with nothing else
+   running; any recurrence is investigated, not retried away.
+2. **Integration (slice 7 step 0):** `asyncio.ensure_future(record_lookup(...))` must keep a
+   reference to the task (a set on the agent, discarded on done). A bare `ensure_future` can be
+   garbage-collected before it runs.
+3. "cited" in the UI means "passed to the LLM", not "quoted in the answer"; the tooltip says so.
+   Right for now; whether an answer actually used a passage is measured in slice 7, not shown.
+4. Accepted deviations: docs endpoint returns `{strategy, documents}`; `threshold` and `mode`
+   columns added; `record_lookup` re-redacts and is idempotent on `lookup_id`; fixture gate 0.55
+   is a placeholder. The seeded fixture rows in `voice_agent` were deleted by the planner.
+
+**Slice 6 (2026-12-20): fix-up needed before merge.** Checked: no forbidden file changed; store.py
+only gained code; cases.yaml and test_runs.log untouched; quarantine changed exactly 4 flags; dev
+delta 0. Prompt, tool and gate are accepted as built. Fix-up items:
+1. **Hard problem 7 (conflicting sources) is missing.** My slice 6 prompt left it out (planner
+   error). Worse, the planted conflict ("one business day" in the brochure) shared a chunk with
+   the injection note, so quarantine removed it and the `conflict` questions no longer test
+   anything. Fix: regenerate the brochure from `pdf_sources/partner-lab-brochure.md`, with the
+   turnaround claim in its own section away from the injection note. Add `authority: clinic |
+   third_party` to documents; passages carry it; the prompt says clinic wins and third-party-only
+   answers are attributed or transferred.
+2. **The "never state a date/time not in the passages" rule could suppress booking read-backs.**
+   Scope it to clinic facts.
+3. The event needs `topic` (contract updated), so slice 8's column is filled.
+4. **The filtered-search test has now been flaky in two chats.** Find the root cause; don't retry.
+5. Integration moves here from slice 7 step 0 (slice 8 is merged): wire `record_lookup` with a
+   kept task reference. Slice 7 becomes pure evals.
+The gate being almost a no-op (dev gate correct refusal 1/16) is the intended design, not a defect.
 
 ## What exists and is reused
 
@@ -1394,6 +1430,74 @@ is $0.23. Nothing was run.
   - `tsc --noEmit` clean;
   - a manual check by replaying a recorded lookup event (no paid call needed). A fixture script
     publishes a fake `knowledge_lookup` to a room, or the UI is fed from a stored row.
+
+#### Slice 8 results (build chat, 2026-12-20)
+Branch `rag/s8-dashboard` (worktree `voice-agent-s8`), built on `evals` ec08185 to the full spec
+(the "Scope cuts for today" were withdrawn).
+- **Storage:** `KnowledgeLookup` (`knowledge_lookups`) on `KnowledgeBase`, so `reset_db` leaves it
+  alone. It follows the contract, not the older SQL above: the chunks go in `results` JSONB as
+  sent, `timings_ms = {"total": latency_ms}`, and there are `threshold` and `mode` columns.
+  Scores are `double precision`. Index `(room_name, created_at)`.
+- **`services/knowledge_log.py`:**
+  - `record_lookup(room_name, data)` takes the contract's `data`, stores the row and never raises.
+    On a DB error it logs only the exception *type*, because SQLAlchemy messages embed the
+    bound parameters, which include the question.
+  - It runs the contract's 7+ digit redaction again as a second layer, and the insert is
+    idempotent on `lookup_id`.
+  - `list_lookups(room_name)` returns rows oldest first, shaped like the event `data` plus
+    `room_name` and `created_at`.
+- **API:**
+  - `GET /api/calls/{room_name}/lookups` returns the lookups, or `[]` for an unknown room.
+  - `GET /api/knowledge/docs` returns `{strategy, documents: [...]}`. Each document has path,
+    title, topic, version, effective date, active, chunk count, quarantined count and the
+    quarantined chunk indexes. All counts are for `settings.retrieval_strategy` only.
+  - Inactive documents sort last.
+- **UI** (`frontend/lib/knowledge.tsx`, shared by both pages):
+  - The badge reads **"passed gate" / "below gate"**, with `top X ≥/< gate τ` beside it. A
+    note under the panel title says that passing the gate does not mean the AI answered, and
+    that the transcript shows what it said.
+  - Chunks with `used: true` are highlighted and numbered "cited [n]". A below-gate lookup
+    shows "No passages were sent to the AI".
+  - `/monitor` gets a Knowledge panel, newest first, deduplicated by `lookup_id`, capped at 50.
+  - `/monitor?fixture=knowledge` is dev only and makes no LiveKit connection. It replays
+    `frontend/app/monitor/knowledge-fixture.json` through the same reducer.
+  - The expanded row on `/calls` lists that call's lookups in call order.
+  - `/knowledge` has a document table and a NavBar link.
+- **Seed:** `backend/scripts/seed_lookups.py --room R --database-url U` inserts the same 3
+  fixture lookups, with fresh ids each run. It creates only `knowledge_lookups`: no
+  `create_all` and no kb_* migrations. It refuses any database other than `voice_agent` or a
+  `*test*` database.
+- **Tests:** `tests/test_knowledge_dashboard.py` has 9 tests:
+  - lookups come back in order, and an unknown room gives `[]`;
+  - the docs endpoint counts quarantined chunks per strategy;
+  - `record_lookup` swallows a broken session and a real NOT NULL violation, and the question
+    is not in the log;
+  - redaction and idempotency;
+  - the seed script refuses other DBs, and the fixture has every contract field.
+
+  Full suite: 88 pass on `voice_agent_test_s8`; `tsc --noEmit` is clean.
+- **Manual check** (backend on :8005 with `--lifespan off`, so startup ran no kb_* DDL against
+  `voice_agent`; frontend on :3005; headless Chrome screenshots):
+  - `/monitor?fixture=knowledge` showed all 3 lookups.
+  - Seeded onto an existing call, `/calls` showed the 3 lookups in the expanded row.
+  - `/knowledge` showed 17 documents (16 active), 71 `section_min` passages in active
+    documents, and 1 quarantined chunk that was already in `voice_agent`
+    (`partner-lab-brochure.pdf` #2).
+- **Integration (slice 7, step 0):** in `answer_question`, inside the same `if self._room:`
+  block that publishes the `knowledge_lookup` event, after the publish, add:
+  `asyncio.ensure_future(record_lookup(self._room.name, data))`. Also add
+  `from services.knowledge_log import record_lookup`. It runs in the background, so the DB
+  write adds no time to the turn, and `record_lookup` never raises. Text-mode evals have no
+  room, so they record nothing.
+- **Judgement calls:**
+  - "cited" means "passed to the AI" (the contract's `used`), not "quoted in the answer". The
+    tooltip and the panel note say so.
+  - The fixture gate τ = 0.55 is a placeholder, not slice 5's τ_gate.
+  - Fixture chunks carry an optional `version` (not in the contract) so the "version if
+    present" display is exercised. Snippets are real corpus text.
+  - Pre-existing flake: `test_filtered_search_returns_k_rows_per_strategy_in_both_modes` failed
+    once in the baseline run (started before any slice 8 code). It then passed 2 of 2 times alone and in
+    the full run. HNSW build order is not deterministic.
 
 ## Metrics to report (resume and interviews)
 

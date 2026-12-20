@@ -3,7 +3,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Dot, usePoll, type CallSession } from "../../lib/ui";
 
-const LINKS = [["/", "Make a call"], ["/monitor", "Monitor"], ["/calls", "Call history"], ["/bookings", "Bookings"], ["/soon", "Coming soon"]];
+const LINKS = [["/", "Make a call"], ["/monitor", "Monitor"], ["/calls", "Call history"], ["/bookings", "Bookings"], ["/knowledge", "Knowledge"], ["/soon", "Coming soon"]];
 
 export default function NavBar() {
   const path = usePathname();

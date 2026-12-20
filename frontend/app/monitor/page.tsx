@@ -1,8 +1,9 @@
 "use client";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useReducer, useRef, useState } from "react";
 import { LiveKitRoom, useDataChannel, useLocalParticipant } from "@livekit/components-react";
-import { fetchToken, BACKEND_URL, MONITOR_TOPIC, decodeMonitorEvent, encodeControlMessage, TAKEOVER_REQUEST, TAKEOVER_END, type TranscriptEntry } from "../../lib/livekit";
+import { fetchToken, BACKEND_URL, MONITOR_TOPIC, decodeMonitorEvent, encodeControlMessage, TAKEOVER_REQUEST, TAKEOVER_END, type MonitorEvent, type TranscriptEntry } from "../../lib/livekit";
 import { Dot, Summary, niceDate, usePoll, type CallSession } from "../../lib/ui";
+import { KnowledgePanel, knowledgeReducer } from "../../lib/knowledge";
 
 const FIELDS = [["name", "Name"], ["reason", "Reason"], ["date", "Date"], ["time_slot", "Time"], ["phone", "Phone"]];
 const FLOW = [["listening", "Listening", "Hears the caller", "ok"], ["thinking", "Thinking", "Decides what to say", "warn"], ["speaking", "Speaking", "Answers the caller", "blue"]];
@@ -24,6 +25,7 @@ function Dashboard({ call, onReset }: { call: CallSession; onReset: () => void }
   const [feed, setFeed] = useState<Feed[]>([{ ts: call.started_at, text: "Call connected", c: "ok" }]);
   const [now, setNow] = useState(() => Date.now());
   const [endedAt, setEndedAt] = useState<number | null>(null);
+  const [lookups, onKnowledge] = useReducer(knowledgeReducer, []);
   const logRef = useRef<HTMLDivElement>(null);
   const seen = useRef<Record<string, string>>({});
   const { localParticipant } = useLocalParticipant();
@@ -40,7 +42,8 @@ function Dashboard({ call, onReset }: { call: CallSession; onReset: () => void }
     const d = e.data as Record<string, any>;
     // Log a value only when it changes, as the agent repeats some events.
     const changed = (k: string, v: string) => seen.current[k] !== v && ((seen.current[k] = v), true);
-    if (e.type === "transcript" && d.final !== false) setTranscript((p) => [...p, { role: d.role, text: d.text, ts: e.ts }]);
+    if (e.type === "knowledge_lookup") onKnowledge(e);
+    else if (e.type === "transcript" && d.final !== false) setTranscript((p) => [...p, { role: d.role, text: d.text, ts: e.ts }]);
     else if (e.type === "agent_state") setAgentState(d.state);
     else if (e.type === "intent") { if (changed("intent", d.intent)) note(e.ts, `Intent detected: ${INTENT[d.intent] ?? d.intent}`, "blue"); }
     else if (e.type === "booking_update") {
@@ -140,6 +143,29 @@ function Dashboard({ call, onReset }: { call: CallSession; onReset: () => void }
           <div className="card"><div className="bar"><h2>Activity</h2></div><div className="feed">{feed.slice(0, 9).map((f, i) => <div key={i}><span className="n m">{new Date(f.ts).toLocaleTimeString("en-GB")}</span><Dot c={f.c}>{f.text}</Dot></div>)}</div></div>
         </div>
       </div>
+
+      <KnowledgePanel lookups={lookups} />
+    </>
+  );
+}
+
+/** Dev only (/monitor?fixture=knowledge): replays recorded knowledge_lookup events through
+ * the same reducer as the live panel. No LiveKit connection is made in this mode. */
+function KnowledgeFixture() {
+  const [lookups, onKnowledge] = useReducer(knowledgeReducer, []);
+  useEffect(() => {
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    let live = true;
+    void import("./knowledge-fixture.json").then(({ default: events }) => {
+      if (!live) return;
+      (events as MonitorEvent[]).forEach((e, i) => timers.push(setTimeout(() => onKnowledge(e), 400 * (i + 1))));
+    });
+    return () => { live = false; timers.forEach(clearTimeout); };
+  }, []);
+  return (
+    <>
+      <div className="head"><div><h1>Live monitor</h1><p className="m">Fixture mode: replaying recorded <code>knowledge_lookup</code> events. Not connected to a call.</p></div></div>
+      <KnowledgePanel lookups={lookups} />
     </>
   );
 }
@@ -148,6 +174,12 @@ export default function MonitorPage() {
   const [conn, setConn] = useState<{ token: string; url: string; call: CallSession } | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [fixture, setFixture] = useState(false);
+
+  // Read the query string after mount (useSearchParams would need a Suspense boundary).
+  useEffect(() => {
+    if (process.env.NODE_ENV !== "production" && new URLSearchParams(window.location.search).get("fixture") === "knowledge") setFixture(true);
+  }, []);
 
   const connect = useCallback(async () => {
     setLoading(true);
@@ -167,6 +199,7 @@ export default function MonitorPage() {
     }
   }, []);
 
+  if (fixture) return <main className="wrap"><KnowledgeFixture /></main>;
   if (conn) return (
     <main className="wrap"><LiveKitRoom token={conn.token} serverUrl={conn.url} connect audio={false} video={false}><Dashboard key={conn.call.id} call={conn.call} onReset={() => setConn(null)} /></LiveKitRoom></main>
   );
