@@ -15,6 +15,7 @@ from sqlalchemy import (
     DateTime,
     ForeignKey,
     Index,
+    Float,
     Integer,
     Text,
     UniqueConstraint,
@@ -120,3 +121,28 @@ class KbIngestRun(KnowledgeBase):
     removed: Mapped[int | None] = mapped_column(Integer)
     chunks_written: Mapped[int | None] = mapped_column(Integer)
     embedding_model: Mapped[str | None] = mapped_column(Text)
+
+
+class KnowledgeLookup(KnowledgeBase):
+    """One `answer_question` tool call: what was retrieved and whether it passed the gate.
+
+    Mirrors the `knowledge_lookup` event's `data` (docs/plans/rag.md, contract). `answerable`
+    means "passed the retrieval gate", not "answered": the LLM decides that from the passages.
+    """
+
+    __tablename__ = "knowledge_lookups"
+    __table_args__ = (Index("knowledge_lookups_room_created", "room_name", "created_at"),)
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    room_name: Mapped[str] = mapped_column(Text, nullable=False)
+    question: Mapped[str] = mapped_column(Text, nullable=False)  # phone-redacted
+    topic: Mapped[str | None] = mapped_column(Text, nullable=True)
+    answerable: Mapped[bool] = mapped_column(Boolean, nullable=False)
+    top_score: Mapped[float | None] = mapped_column(Float, nullable=True)
+    threshold: Mapped[float | None] = mapped_column(Float, nullable=True)
+    mode: Mapped[str | None] = mapped_column(Text, nullable=True)
+    results: Mapped[list] = mapped_column(JSONB, nullable=False, default=list)  # contract `chunks`
+    timings_ms: Mapped[dict] = mapped_column(JSONB, nullable=False, default=dict)  # {"total": ms}
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
