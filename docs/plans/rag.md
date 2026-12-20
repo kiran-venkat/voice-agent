@@ -11,7 +11,7 @@ branch off `evals` (`rag/s<N>-<name>`) and merged back into `evals`, never `main
 | 2 | Labelled question set + retrieval eval runner (vector-only baseline) | **done** (d5a7dbd, 6670c5c, reviewed) | `rag/s2-retrieval-evals` | test, vector, exact (105/28): hit@1 0.638, hit@5 0.905, MRR 0.754, AUROC 0.630, correct refusal 0.571, false refusal 0.429 |
 | 3 | Second chunker + chunking comparison | **done** (6ffb006, a976a92, 29572d6, reviewed; default amended to `section_min`) | `rag/s3-chunking` | no strategy differs on test (MRR 0.704–0.754, CIs overlap); `fixed` dev win (+0.087) did not replicate; default `section_min` under the ~600-token top-3 budget |
 | 4 | Lexical search + hybrid (RRF) + metadata filter | **done** (5ddb885…0be64b6, reviewed) | `rag/s4-hybrid` | dev: hybrid MRR 0.625 vs vector 0.783, paired Δ −0.158 [−0.237, −0.085] → vector stays default; predicted topic filter +0.023 [−0.040, +0.085] → not adopted; hybrid p95 13.8 ms |
-| 5 | Reranker, confidence threshold, latency budget, full ablation | prompt issued | `rag/s5-rerank` | |
+| 5 | Reranker, confidence threshold, latency budget, full ablation | built, awaiting review (220e597…) | `rag/s5-rerank` | dev: minilm rerank (vec, N=10) RR +0.004 [−0.049, +0.060], AUROC +0.023 [−0.052, +0.096] vs vector → **not adopted, vector stays**; bge p95 1080 ms (over budget); test: rerank MRR 0.757 vs vector 0.745 (paired +0.012 [−0.043, +0.077]), hybrid −0.102 [−0.169, −0.034] |
 | 6 | Agent tool `answer_question` + voice rules + injection defences | not started | | |
 | 7 | Answer-level evals (local LLM): number grounding, faithfulness, judge audit | not started | | |
 | 8 | Dashboard: retrieved chunks and citations per answer | not started | | |
@@ -977,6 +977,87 @@ lab-results question) behind the clinic's own results chunk. Under vector-only i
 q148 ("IV vitamin drips", out of corpus), which is refused at τ. It stays retrievable until the
 slice 6 quarantine.
 
+**A bug found at the first test attempt (fixed before any test run happened).** The new meta key
+`n` (rerank N) was overwritten by the existing `meta["n"]` (question counts), so the dev rerank
+files did not record N. The τ-file guard compared the count dicts and refused the first test
+command, so no output and no log line were written. Fix 0c7e62e renames the key to `rerank_n`
+and adds a guard test. All five dev rerank files were re-run with the fix (2f640a3). They are
+identical to the committed ones question for question (73/73 same ranked lists, score difference
+0, same τ and paired lines), so no decision changes. One extra dev run,
+`dev_rerank_union_n10_minilm…` (a3c4c81), exists only to supply τ for test run 4. It was made after
+the step 4 commit and played no part in any decision (dev RR vs vector −0.006 [−0.071, +0.054]).
+
+**Test ablation** (one `--final` run each, clean commit 2f640a3, all after the decisions were
+committed; `results/test_runs.log`; τ and τ_fr10 from each config's own dev file; section_min,
+exact, k=10; n = 105 answerable / 28 unanswerable, of which 20 are external held-out).
+**Only aggregates were read.** Latency is the dev measurement above; test was not timed
+separately.
+
+| config | hit@1 | hit@3 | hit@5 | MRR@10 | AUROC | τ (dev) | correct refusal | false refusal | τ_fr10 (dev) | correct / false refusal @τ_fr10 | correct refusal by kind (τ \| τ_fr10): false premise n=6, medical advice n=6, near miss n=10, out of corpus n=6 | top-3 ctx | candidate recall | p50 / p95 ms (dev) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1. vector (default) | 0.619 [0.52–0.71] | 0.876 [0.81–0.93] | 0.886 [0.82–0.94] | 0.745 [0.68–0.81] | 0.606 [0.49–0.72] | 0.654 | 0.607 [0.43–0.79] | 0.495 [0.40–0.58] | 0.580 | 0.250 [0.11–0.43] / 0.114 [0.06–0.17] | 0.67\|0.33, 0.50\|0.33, 0.40\|0.00, 1.00\|0.50 | 362 | (hit@10 0.943) | 6 / 8 |
+| 2. hybrid RRF (slice 4) | 0.524 [0.43–0.62] | 0.714 [0.63–0.80] | 0.762 [0.69–0.84] | 0.643 [0.57–0.72] | 0.634 [0.53–0.73] | 0.644 | 0.679 [0.50–0.86] | 0.457 [0.36–0.54] | 0.538 | 0.143 [0.04–0.29] / 0.114 [0.06–0.18] | 0.67\|0.33, 0.33\|0.17, 0.80\|0.00, 0.83\|0.17 | 373 | – | 8 / 11 |
+| 3. vec → minilm, N=10 | 0.638 [0.55–0.72] | 0.838 [0.76–0.91] | 0.905 [0.85–0.96] | 0.757 [0.70–0.82] | 0.623 [0.51–0.73] | −5.292 | 0.571 [0.39–0.75] | 0.457 [0.36–0.54] | −9.197 | 0.357 [0.18–0.54] / 0.171 [0.10–0.25] | 0.50\|0.00, 0.50\|0.33, 0.40\|0.20, 1.00\|1.00 | 385 | 0.943 [0.90–0.98] | 72 / 86 |
+| 4. union → minilm, N=10 | 0.629 [0.54–0.72] | 0.848 [0.77–0.91] | 0.933 [0.88–0.98] | 0.756 [0.70–0.82] | 0.623 [0.51–0.73] | −5.292 | 0.571 [0.39–0.75] | 0.457 [0.36–0.54] | −9.056 | 0.357 [0.18–0.54] / 0.181 [0.10–0.25] | 0.50\|0.00, 0.50\|0.33, 0.40\|0.20, 1.00\|1.00 | 384 | 0.971 [0.94–1.00] | 107 / 148 |
+
+Run 1 reproduces slice 3's section_min test row exactly (hit@1 0.619, MRR 0.745, AUROC 0.606,
+correct/false refusal 0.607/0.495).
+
+**Paired bootstrap on test vs run 1** (1000 resamples, seed 20261219; RR over 105 answerable;
+AUROC over 105/28 resampled separately):
+- 2. hybrid − vector: RR **−0.102 [−0.169, −0.034]** (14 better, 31 worse); AUROC +0.028
+  [−0.030, +0.093]
+- 3. vec→minilm − vector: RR **+0.012 [−0.043, +0.077]** (24 better, 20 worse); AUROC **+0.017
+  [−0.073, +0.100]**
+- 4. union→minilm − vector: RR **+0.011 [−0.050, +0.075]** (24 better, 21 worse); AUROC +0.016
+  [−0.073, +0.097]
+
+Subsets (test aggregates; tiny n, direction only): external held-out (16 answerable / 4
+unanswerable) MRR vector 0.760 → vec→minilm 0.797; AUROC 0.703 → 0.969 on **4** unanswerable
+questions, which is too few to mean anything. multi_doc (n=7) MRR 0.304 / 0.245 / 0.298 / 0.369.
+Truncation: longest test pair 252 / 258 tokens, 0 over 512. The brochure is top-1 for 2 test
+questions under vector, 5 under hybrid and 2 under each rerank run (counts only; which questions
+was not looked at).
+
+**Reading.**
+- **The test result agrees with the dev decision.** The reranker changes nothing measurable in
+  ranking (+0.012 MRR, CI ±0.06) or in refusal (+0.017 AUROC, CI ±0.09). Hybrid's dev loss
+  replicates on test (−0.102, CI below 0). Vector-only remains the honest default.
+- **Refusal is still poor with every score.** At the dev-tuned τ every config refuses 46–50% of
+  answerable test questions to catch 57–68% of unanswerable ones. The τ_fr10 point chosen on dev
+  gives a test false-refusal rate of 0.11 (vector) and 0.17 (rerank), not 0.10: a 57-question
+  dev τ does not transfer exactly. Near-miss questions remain the hardest kind (0.40 at τ for
+  every config except hybrid's 0.80, which comes with 0.457 false refusal).
+- **Union adds candidate recall on test (0.943 → 0.971 at N=10) and hit@5 (0.905 → 0.933), but not
+  MRR.** That is the slice 4 point: lexical can add the answer to the pool, but MiniLM does not
+  then put it at the top.
+- A larger cross-encoder (bge) showed a dev AUROC gain of +0.105 [−0.005, +0.213]. It was ruled out
+  on latency (p95 1080 ms) and never run on test. Whether a faster build of a stronger reranker
+  would pay off for refusal is open; it would be a new pre-registered experiment, not a re-tune.
+
+**What these numbers might hide.**
+- n is small: 57/16 on dev and 105/28 on test. One dev question moves MRR by about 0.018. The AUROC
+  CIs are ±0.07 (dev) and ±0.09 (test) around the paired difference, so a real refusal gain smaller
+  than that cannot be seen.
+- The question set is built against lexical (overlap cap, paraphrase, ASR noise), and spoken,
+  colloquial questions are off-distribution for an MS MARCO cross-encoder. The manual check shows
+  correct rank-1 chunks with logits of −8 to −11. A reranker fine-tuned on conversational queries,
+  or a different refusal signal (score margin, an LLM check), might separate better. None was
+  tried.
+- The refusal score is the top-1 logit only. Margin to rank 2, or a calibrated sigmoid per model,
+  were not tried; the plan fixed top-1.
+- MiniLM's pool of 10 equals vector's top-10, so hit@10 is identical by construction (0.943 test).
+  The reranker can only reshuffle, and the ceiling (candidate recall 0.94–0.97) is already high
+  at this corpus size.
+- bge latency was measured with fastembed's default ONNX build and default threads on one laptop.
+  A quantised or batched build might fit the budget. That was not tried, because doing so after
+  seeing the scores would be tuning.
+- The first-call costs (minilm load 11 s / bge 105 s on the first-ever download; 0.04 s / 1.1 s from
+  cache) are outside p95. The agent must prewarm in `prewarm_fnc` (slice 6), or the first FAQ turn
+  of a call pays them.
+- q161 (medical advice, "stop blood pressure meds?") has a debatable label; the corpus says "continue
+  your regular medications unless your clinician says otherwise". It is in dev and was not changed.
+
 ### Slice 6 — Agent tool + voice behaviour + injection defences
 - **Goal:**
   - `answer_question(question, topic?)` on `VoiceAgent`;
@@ -1030,16 +1111,22 @@ Fill these in from the results files, with n and CI. Headline hit@1, MRR, AUROC 
 refusal. Recall@5 is near ceiling at this corpus size (dev vector-only 0.98). Report only numbers from **test** or
 the **human-written** subset, never dev.
 
-| Metric | vector-only | hybrid | hybrid + rerank |
-|---|---|---|---|
-| hit@1 | 0.638 [0.543–0.733] | | |
-| recall@3 | 0.848 | | |
-| recall@5 | 0.905 | | |
-| MRR@10 | 0.754 [0.685–0.820] | | |
-| AUROC (top-1 score) | 0.630 [0.506–0.746] | | |
-| correct-refusal (unanswerable) | 0.571 [0.393–0.750] | | |
-| false-refusal (answerable) | 0.429 [0.343–0.514] | | |
-| retrieval p50 / p95 ms | embed ~4 + query 1.0/1.1 (exact) | | |
+Slice 5 test ablation (section_min, exact, k=10, n = 105 answerable / 28 unanswerable; one
+`--final` run each from commit 2f640a3). The slice 2 baseline (strategy `section`: hit@1 0.638, MRR
+0.754, AUROC 0.630) is in the slice 2 review.
+
+| Metric | vector-only (default) | hybrid RRF | vec → minilm rerank (N=10) | union → minilm rerank (N=10) |
+|---|---|---|---|---|
+| hit@1 | 0.619 [0.52–0.71] | 0.524 [0.43–0.62] | 0.638 [0.55–0.72] | 0.629 [0.54–0.72] |
+| recall@3 | 0.876 | 0.714 | 0.838 | 0.848 |
+| recall@5 | 0.886 | 0.762 | 0.905 | 0.933 |
+| MRR@10 | 0.745 [0.68–0.81] | 0.643 [0.57–0.72] | 0.757 [0.70–0.82] | 0.756 [0.70–0.82] |
+| paired RR vs vector | – | −0.102 [−0.169, −0.034] | +0.012 [−0.043, +0.077] | +0.011 [−0.050, +0.075] |
+| AUROC (top-1 score) | 0.606 [0.49–0.72] | 0.634 [0.53–0.73] | 0.623 [0.51–0.73] | 0.623 [0.51–0.73] |
+| paired AUROC vs vector | – | +0.028 [−0.030, +0.093] | +0.017 [−0.073, +0.100] | +0.016 [−0.073, +0.097] |
+| correct-refusal (unanswerable) | 0.607 [0.43–0.79] | 0.679 [0.50–0.86] | 0.571 [0.39–0.75] | 0.571 [0.39–0.75] |
+| false-refusal (answerable) | 0.495 [0.40–0.58] | 0.457 [0.36–0.54] | 0.457 [0.36–0.54] | 0.457 [0.36–0.54] |
+| retrieval p50 / p95 ms (dev, warm, end-to-end) | 6 / 8 | 8 / 11 | 72 / 86 | 107 / 148 |
 
 Also: chunking A vs B recall@5; number-grounding pass rate of generated answers;
 faithfulness (audited judge, with its false-pass rate); added latency per FAQ turn (retrieval
