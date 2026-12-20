@@ -10,8 +10,8 @@ branch off `evals` (`rag/s<N>-<name>`) and merged back into `evals`, never `main
 | 1 | pgvector, corpus, ingestion, vector search | **done** (719677d, reviewed) | `rag/s1-ingestion` | 17 docs, 109 active chunks (max 231 / mean 74 tokens); vector search p95 6.2 ms warm |
 | 2 | Labelled question set + retrieval eval runner (vector-only baseline) | **done** (d5a7dbd, 6670c5c, reviewed) | `rag/s2-retrieval-evals` | test, vector, exact (105/28): hit@1 0.638, hit@5 0.905, MRR 0.754, AUROC 0.630, correct refusal 0.571, false refusal 0.429 |
 | 3 | Second chunker + chunking comparison | **done** (6ffb006, a976a92, 29572d6, reviewed; default amended to `section_min`) | `rag/s3-chunking` | no strategy differs on test (MRR 0.704–0.754, CIs overlap); `fixed` dev win (+0.087) did not replicate; default `section_min` under the ~600-token top-3 budget |
-| 4 | Lexical search + hybrid (RRF) + metadata filter | built, awaiting review | `rag/s4-hybrid` | dev: hybrid OR MRR 0.625 vs vector 0.783, paired ΔRR −0.158 [−0.237, −0.085]; predicted filter +0.023 [−0.040, +0.085] vs hybrid; vector stays default; hybrid p95 13.8 ms |
-| 5 | Reranker, confidence threshold, latency budget, full ablation | not started | | |
+| 4 | Lexical search + hybrid (RRF) + metadata filter | **done** (5ddb885…0be64b6, reviewed) | `rag/s4-hybrid` | dev: hybrid MRR 0.625 vs vector 0.783, paired Δ −0.158 [−0.237, −0.085] → vector stays default; predicted topic filter +0.023 [−0.040, +0.085] → not adopted; hybrid p95 13.8 ms |
+| 5 | Reranker, confidence threshold, latency budget, full ablation | prompt issued | `rag/s5-rerank` | |
 | 6 | Agent tool `answer_question` + voice rules + injection defences | not started | | |
 | 7 | Answer-level evals (local LLM): number grounding, faithfulness, judge audit | not started | | |
 | 8 | Dashboard: retrieved chunks and citations per answer | not started | | |
@@ -158,6 +158,28 @@ no agent, cases, question or label files changed. Merged into `evals` with `--no
    (aggregates only).
 6. Cost of keeping all four strategies ingested: 4 sets of rows (~256 chunks). Kept for now
    because ingest is cheap; drop the unused ones in slice 6 if they get in the way.
+
+**Slice 4 (2026-12-20): accepted.** Re-checked: 96 tests pass; no test-split run (log unchanged);
+topics.py committed (f0779f2) before questions.yaml was touched; no forbidden file changed.
+Merged into `evals` with `--no-ff`. Findings:
+1. **Lexical AND returning 0 rows is real, not a bug.** Checked by hand: `plainto_tsquery` on a
+   spoken question keeps filler ("um", "m", "would", "run"), and AND needs all of them in one
+   chunk; "cancellation fee" alone matches 5 chunks. With voice input only OR is usable.
+2. **Hybrid lost clearly** (−0.158 [−0.237, −0.085]). Equal-weight RRF pulls a 0.78-MRR ranking
+   towards a 0.45-MRR one. Causes, from the rank-change table: generic words matching the wrong
+   chunk with no length normalisation, `physio` not stemming to `physiotherapy`, ASR split words,
+   paraphrase. The question set is built against lexical (overlap cap, planted ASR noise), so this
+   is "lexical hurts on spoken, paraphrased questions", not "lexical is useless".
+3. **Lexical stays frozen.** Adding synonyms or length normalisation now would be tuning on the
+   failures just read; for a 15-doc corpus it is not worth it.
+4. **What matters for slice 5 is the candidate set, not the fused order.** A cross-encoder
+   re-scores whatever it gets, so the question is whether vector top-N ∪ lexical top-N contains
+   the answer more often than vector top-N alone (candidate recall@N). Slice 5 measures that.
+5. **Topic-map leak caveat:** two map words ("address", "refill") also appear in dev questions
+   quoted in this doc's slice 3 table. The filter was not adopted, so it changes nothing.
+6. Accepted deviations: exact-mode guard now rejects only the HNSW index (the filtered plan uses
+   the strategy btree); the GIN plan test drops two btrees inside a rolled-back transaction on
+   the test DB; all 15 worse rank changes classified (cap was 10).
 
 ## What exists and is reused
 
@@ -759,6 +781,25 @@ the GIN index too. On a freshly built test DB the planner prefers the strategy b
 test removes the btrees inside a rolled-back transaction to show GIN is usable.
 
 ### Slice 5 — Reranker, confidence threshold, latency, full ablation
+- **Design (set after slice 4):**
+  - Strategy `section_min`, exact index. Lexical side frozen as in slice 4 (OR, `ts_rank_cd`).
+  - Candidate sources: `vec` = vector top-N; `union` = vector top-N ∪ lexical top-N (deduped).
+    Report candidate recall@N (answer in the pool) for both on dev before any reranking.
+  - Rerankers (local, fastembed `TextCrossEncoder`): `Xenova/ms-marco-MiniLM-L-6-v2` and
+    `BAAI/bge-reranker-base`. Input = the same text that is embedded (heading path + text).
+  - Refusal score = reranker top-1 score; τ tuned on dev with the same method as earlier slices.
+    Also report the τ that gives false refusal ≤ 0.10 on dev (voice cost of a wrong refusal).
+  - Decision order (pre-registered, dev only, each step uses the slice 3 rule: budget +
+    paired CI excludes 0, else the simpler/cheaper option stays):
+    1. Model, on `vec` N=20: only models whose end-to-end retrieval p95 ≤ 250 ms qualify; the
+       faster one is the default unless the other's RR gain CI excludes 0.
+    2. Candidate source with that model, N=20: `vec` stays unless `union` CI excludes 0.
+    3. N: 10 is the default unless 20's gain CI excludes 0.
+    4. Rerank vs vector-only: adopted if its RR gain CI excludes 0, **or** RR is not worse
+       (CI includes 0) and the paired-bootstrap AUROC gain CI excludes 0 (refusal is a core
+       requirement, so a refusal-only win counts).
+  - Test (final ablation, one `--final` run each, all after the decisions are committed):
+    vector, hybrid RRF (slice 4 config), `vec`→rerank, `union`→rerank (chosen model and N).
 - **Goal:** cross-encoder rerank over the top-20 fused candidates, with τ tuned on dev.
 - **Acceptance:**
   - the final ablation on **test**: vector-only vs hybrid vs hybrid+rerank, giving recall@1/3/5,
