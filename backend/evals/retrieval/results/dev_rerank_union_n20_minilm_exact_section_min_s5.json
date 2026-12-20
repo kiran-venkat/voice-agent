@@ -1,7 +1,7 @@
 {
  "meta": {
-  "started": "2026-12-20T04:42:50.561068+00:00",
-  "git_commit": "988cc9b",
+  "started": "2026-12-20T04:48:56.761496+00:00",
+  "git_commit": "0c7e62e",
   "git_dirty": false,
   "git_dirty_repo": true,
   "split": "dev",
@@ -14,17 +14,7 @@
   "topic_filter_note": "no filter",
   "k_rrf": null,
   "candidates": "union",
-  "n": {
-   "questions": 73,
-   "answerable": 57,
-   "unanswerable": 16,
-   "by_source": {
-    "generated": 73,
-    "external": 0,
-    "human": 0
-   },
-   "multi_fact": 5
-  },
+  "rerank_n": 20,
   "reranker": "minilm",
   "fusion_depth": null,
   "strategy": "section_min",
@@ -40,6 +30,17 @@
   },
   "questions_file_sha256": "bb06e36a4206d2a279b70935fe1467522676b0c4003f8ca3c8309ab16f8928c2",
   "questions_digest": "f6e4a697e5c7a2bf84b32d20d7646d123d0aa53262dafa5e11b927dc54d79455",
+  "n": {
+   "questions": 73,
+   "answerable": 57,
+   "unanswerable": 16,
+   "by_source": {
+    "generated": 73,
+    "external": 0,
+    "human": 0
+   },
+   "multi_fact": 5
+  },
   "metric_notes": {
    "recall@k_hit": "recall@k (hit rate): share of answerable questions answered within the top k: >=1 relevant chunk (evidence_mode any) or every evidence group covered (all)",
    "mrr@10": "1 / answer rank; for evidence_mode all, the rank where the last group is first covered",
@@ -63,10 +64,10 @@
    "groups": 69
   },
   "reranker_model_id": "Xenova/ms-marco-MiniLM-L-6-v2",
-  "reranker_load_seconds": 0.04173066699877381,
-  "reranker_first_call_ms": 1.136,
-  "warmup_seconds": 0.212,
-  "model_load_seconds": 0.03964199998881668
+  "reranker_load_seconds": 0.04171379201579839,
+  "reranker_first_call_ms": 1.168,
+  "warmup_seconds": 0.213,
+  "model_load_seconds": 0.03865491703618318
  },
  "threshold": {
   "tau": -5.292452573776245,
@@ -1919,28 +1920,28 @@
  },
  "latency_ms": {
   "embed": {
-   "p50": 4.873,
-   "p95": 6.804999999999998,
+   "p50": 6.563,
+   "p95": 8.8858,
    "n": 73
   },
   "lexical": {
-   "p50": 2.162,
-   "p95": 3.7069999999999994,
+   "p50": 2.294,
+   "p95": 3.7921999999999993,
    "n": 73
   },
   "rerank": {
-   "p50": 145.315,
-   "p95": 173.6252,
+   "p50": 213.75,
+   "p95": 263.1818,
    "n": 73
   },
   "total": {
-   "p50": 157.303,
-   "p95": 187.368,
+   "p50": 228.09,
+   "p95": 279.0146,
    "n": 73
   },
   "vector": {
-   "p50": 4.923,
-   "p95": 5.607799999999999,
+   "p50": 5.775,
+   "p95": 6.484399999999999,
    "n": 73
   }
  },
@@ -2133,11 +2134,11 @@
    "filter_drops_answer": false,
    "predicted_drops_answer": true,
    "timings_ms": {
-    "embed": 7.165,
-    "vector": 5.152,
-    "lexical": 2.737,
-    "rerank": 170.678,
-    "total": 185.801
+    "embed": 7.781,
+    "vector": 4.77,
+    "lexical": 1.687,
+    "rerank": 172.79,
+    "total": 187.098
    },
    "pool_size": 28,
    "candidate_hit": 1.0,
@@ -2323,11 +2324,11 @@
    "filter_drops_answer": false,
    "predicted_drops_answer": false,
    "timings_ms": {
-    "embed": 5.976,
-    "vector": 5.44,
-    "lexical": 2.513,
-    "rerank": 172.282,
-    "total": 186.276
+    "embed": 5.842,
+    "vector": 5.078,
+    "lexical": 2.556,
+    "rerank": 182.074,
+    "total": 195.615
    },
    "pool_size": 29,
    "candidate_hit": 1.0,
@@ -2514,11 +2515,11 @@
    "filter_drops_answer": false,
    "predicted_drops_answer": false,
    "timings_ms": {
-    "embed": 6.208,
-    "vector": 5.801,
-    "lexical": 2.479,
-    "rerank": 190.884,
-    "total": 205.441
+    "embed": 8.128,
+    "vector": 5.713,
+    "lexical": 2.017,
+    "rerank": 254.409,
+    "total": 270.345
    },
    "pool_size": 35,
    "candidate_hit": 1.0,
@@ -2704,11 +2705,11 @@
    "filter_drops_answer": false,
    "predicted_drops_answer": false,
    "timings_ms": {
-    "embed": 4.642,
-    "vector": 5.369,
-    "lexical": 2.089,
-    "rerank": 145.315,
-    "total": 157.482
+    "embed": 4.924,
+    "vector": 4.206,
+    "lexical": 1.61,
+    "rerank": 247.098,
+    "total": 257.924
    },
    "pool_size": 29,
    "candidate_hit": 1.0,
@@ -2896,11 +2897,11 @@
    "filter_drops_answer": false,
    "predicted_drops_answer": false,
    "timings_ms": {
-    "embed": 7.108,
-    "vector": 5.311,
-    "lexical": 3.383,
-    "rerank": 196.714,
-    "total": 212.585
+    "embed": 8.923,
+    "vector": 5.699,
+    "lexical": 3.895,
+    "rerank": 266.811,
+    "total": 285.432
    },
    "pool_size": 34,
    "candidate_hit": 1.0,
@@ -3089,11 +3090,11 @@
    "filter_drops_answer": false,
    "predicted_drops_answer": false,
    "timings_ms": {
-    "embed": 6.569,
-    "vector": 4.449,
-    "lexical": 4.35,
-    "rerank": 146.981,
-    "total": 162.418
+    "embed": 8.861,
+    "vector": 5.435,
+    "lexical": 3.042,
+    "rerank": 225.802,
+    "total": 243.244
    },
    "pool_size": 28,
    "candidate_hit": 1.0,
@@ -3281,11 +3282,11 @@
    "filter_drops_answer": false,
    "predicted_drops_answer": false,
    "timings_ms": {
-    "embed": 4.884,
-    "vector": 5.035,
-    "lexical": 1.885,
-    "rerank": 147.467,
-    "total": 159.32
+    "embed": 6.743,
+    "vector": 5.246,
+    "lexical": 2.289,
+    "rerank": 214.03,
+    "total": 228.384
    },
    "pool_size": 23,
    "candidate_hit": 1.0,
@@ -3471,11 +3472,11 @@
    "filter_drops_answer": false,
    "predicted_drops_answer": false,
    "timings_ms": {
-    "embed": 6.733,
-    "vector": 4.738,
-    "lexical": 3.769,
-    "rerank": 148.258,
-    "total": 163.564
+    "embed": 8.757,
+    "vector": 6.114,
+    "lexical": 3.842,
+    "rerank": 232.136,
+    "total": 250.96
    },
    "pool_size": 28,
    "candidate_hit": 1.0,
@@ -3663,11 +3664,11 @@
    "filter_drops_answer": false,
    "predicted_drops_answer": true,
    "timings_ms": {
-    "embed": 4.896,
-    "vector": 4.478,
-    "lexical": 1.731,
-    "rerank": 130.258,
-    "total": 141.416
+    "embed": 6.608,
+    "vector": 6.539,
+    "lexical": 1.972,
+    "rerank": 199.729,
+    "total": 214.942
    },
    "pool_size": 22,
    "candidate_hit": 1.0,
@@ -3858,11 +3859,11 @@
    "filter_drops_answer": false,
    "predicted_drops_answer": true,
    "timings_ms": {
-    "embed": 7.594,
-    "vector": 4.469,
-    "lexical": 3.601,
-    "rerank": 173.945,
-    "total": 189.674
+    "embed": 9.929,
+    "vector": 5.275,
+    "lexical": 2.834,
+    "rerank": 257.787,
+    "total": 275.934
    },
    "pool_size": 27,
    "candidate_hit": 1.0,
@@ -4049,11 +4050,11 @@
    "filter_drops_answer": false,
    "predicted_drops_answer": false,
    "timings_ms": {
-    "embed": 5.48,
-    "vector": 4.477,
-    "lexical": 1.934,
-    "rerank": 171.581,
-    "total": 183.538
+    "embed": 7.339,
+    "vector": 6.146,
+    "lexical": 2.946,
+    "rerank": 262.285,
+    "total": 278.835
    },
    "pool_size": 31,
    "candidate_hit": 1.0,
@@ -4241,11 +4242,11 @@
    "filter_drops_answer": false,
    "predicted_drops_answer": false,
    "timings_ms": {
-    "embed": 4.852,
-    "vector": 5.141,
-    "lexical": 1.67,
-    "rerank": 122.419,
-    "total": 134.133
+    "embed": 6.352,
+    "vector": 5.604,
+    "lexical": 2.294,
+    "rerank": 213.75,
+    "total": 228.09
    },
    "pool_size": 26,
    "candidate_hit": 1.0,
@@ -4431,11 +4432,11 @@
    "filter_drops_answer": false,
    "predicted_drops_answer": false,
    "timings_ms": {
-    "embed": 4.652,
-    "vector": 5.118,
-    "lexical": 2.583,
-    "rerank": 154.265,
-    "total": 166.686
+    "embed": 7.409,
+    "vector": 5.337,
+    "lexical": 2.47,
+    "rerank": 225.482,
+    "total": 240.864
    },
    "pool_size": 28,
    "candidate_hit": 1.0,
@@ -4622,11 +4623,11 @@
    "filter_drops_answer": false,
    "predicted_drops_answer": false,
    "timings_ms": {
-    "embed": 6.52,
-    "vector": 4.41,
-    "lexical": 2.687,
-    "rerank": 165.595,
-    "total": 179.278
+    "embed": 6.797,
+    "vector": 5.923,
+    "lexical": 3.253,
+    "rerank": 235.252,
+    "total": 251.324
    },
    "pool_size": 28,
    "candidate_hit": 1.0,
@@ -4812,11 +4813,11 @@
    "filter_drops_answer": false,
    "predicted_drops_answer": false,
    "timings_ms": {
-    "embed": 5.262,
-    "vector": 4.399,
-    "lexical": 3.328,
-    "rerank": 146.905,
-    "total": 159.961
+    "embed": 6.425,
+    "vector": 5.772,
+    "lexical": 3.294,
+    "rerank": 222.502,
+    "total": 238.093
    },
    "pool_size": 30,
    "candidate_hit": 1.0,
@@ -5005,11 +5006,11 @@
    "filter_drops_answer": false,
    "predicted_drops_answer": false,
    "timings_ms": {
-    "embed": 5.764,
-    "vector": 5.165,
-    "lexical": 3.558,
-    "rerank": 149.221,
-    "total": 163.771
+    "embed": 6.828,
+    "vector": 5.863,
+    "lexical": 2.854,
+    "rerank": 218.547,
+    "total": 234.189
    },
    "pool_size": 25,
    "candidate_hit": 1.0,
@@ -5192,11 +5193,11 @@
    "filter_drops_answer": false,
    "predicted_drops_answer": false,
    "timings_ms": {
-    "embed": 5.819,
-    "vector": 5.405,
-    "lexical": 3.112,
-    "rerank": 171.611,
-    "total": 186.015
+    "embed": 16.183,
+    "vector": 5.912,
+    "lexical": 3.516,
+    "rerank": 277.147,
+    "total": 302.886
    },
    "pool_size": 35,
    "candidate_hit": 1.0,
@@ -5379,11 +5380,11 @@
    "filter_drops_answer": false,
    "predicted_drops_answer": false,
    "timings_ms": {
-    "embed": 5.106,
-    "vector": 4.036,
-    "lexical": 2.034,
-    "rerank": 151.529,
-    "total": 162.763
+    "embed": 6.78,
+    "vector": 5.603,
+    "lexical": 1.965,
+    "rerank": 211.74,
+    "total": 226.18
    },
    "pool_size": 29,
    "candidate_hit": 1.0,
@@ -5566,11 +5567,11 @@
    "filter_drops_answer": false,
    "predicted_drops_answer": false,
    "timings_ms": {
-    "embed": 3.638,
-    "vector": 4.761,
-    "lexical": 1.272,
-    "rerank": 95.976,
-    "total": 105.704
+    "embed": 4.599,
+    "vector": 5.62,
+    "lexical": 1.771,
+    "rerank": 145.457,
+    "total": 157.532
    },
    "pool_size": 24,
    "candidate_hit": 1.0,
@@ -5755,11 +5756,11 @@
    "filter_drops_answer": false,
    "predicted_drops_answer": false,
    "timings_ms": {
-    "embed": 4.704,
-    "vector": 4.739,
-    "lexical": 2.043,
-    "rerank": 148.221,
-    "total": 159.773
+    "embed": 6.139,
+    "vector": 6.014,
+    "lexical": 2.541,
+    "rerank": 218.112,
+    "total": 232.908
    },
    "pool_size": 29,
    "candidate_hit": 1.0,
@@ -5944,11 +5945,11 @@
    "filter_drops_answer": false,
    "predicted_drops_answer": false,
    "timings_ms": {
-    "embed": 4.737,
-    "vector": 4.235,
-    "lexical": 2.518,
-    "rerank": 164.378,
-    "total": 175.934
+    "embed": 6.458,
+    "vector": 5.445,
+    "lexical": 2.185,
+    "rerank": 247.116,
+    "total": 261.303
    },
    "pool_size": 28,
    "candidate_hit": 1.0,
@@ -6131,11 +6132,11 @@
    "filter_drops_answer": false,
    "predicted_drops_answer": false,
    "timings_ms": {
-    "embed": 4.987,
-    "vector": 5.04,
-    "lexical": 2.718,
-    "rerank": 174.365,
-    "total": 187.176
+    "embed": 6.794,
+    "vector": 5.775,
+    "lexical": 2.803,
+    "rerank": 255.312,
+    "total": 270.954
    },
    "pool_size": 33,
    "candidate_hit": 1.0,
@@ -6322,11 +6323,11 @@
    "filter_drops_answer": false,
    "predicted_drops_answer": false,
    "timings_ms": {
-    "embed": 4.831,
-    "vector": 5.493,
-    "lexical": 2.499,
-    "rerank": 128.058,
-    "total": 140.944
+    "embed": 7.108,
+    "vector": 5.468,
+    "lexical": 2.033,
+    "rerank": 191.43,
+    "total": 206.136
    },
    "pool_size": 28,
    "candidate_hit": 1.0,
@@ -6513,11 +6514,11 @@
    "filter_drops_answer": false,
    "predicted_drops_answer": false,
    "timings_ms": {
-    "embed": 5.48,
-    "vector": 4.464,
-    "lexical": 3.758,
-    "rerank": 128.02,
-    "total": 141.786
+    "embed": 6.986,
+    "vector": 6.186,
+    "lexical": 3.291,
+    "rerank": 204.176,
+    "total": 220.736
    },
    "pool_size": 25,
    "candidate_hit": 1.0,
@@ -6702,11 +6703,11 @@
    "filter_drops_answer": false,
    "predicted_drops_answer": false,
    "timings_ms": {
-    "embed": 4.617,
-    "vector": 4.846,
-    "lexical": 2.725,
-    "rerank": 140.427,
-    "total": 152.68
+    "embed": 7.364,
+    "vector": 5.193,
+    "lexical": 1.886,
+    "rerank": 218.271,
+    "total": 232.814
    },
    "pool_size": 31,
    "candidate_hit": 1.0,
@@ -6889,11 +6890,11 @@
    "filter_drops_answer": false,
    "predicted_drops_answer": false,
    "timings_ms": {
-    "embed": 4.79,
-    "vector": 5.223,
-    "lexical": 3.453,
-    "rerank": 153.065,
-    "total": 166.597
+    "embed": 6.744,
+    "vector": 5.663,
+    "lexical": 3.874,
+    "rerank": 220.546,
+    "total": 236.931
    },
    "pool_size": 31,
    "candidate_hit": 1.0,
@@ -7082,11 +7083,11 @@
    "filter_drops_answer": false,
    "predicted_drops_answer": false,
    "timings_ms": {
-    "embed": 4.57,
-    "vector": 5.286,
-    "lexical": 2.631,
-    "rerank": 158.794,
-    "total": 171.347
+    "embed": 6.477,
+    "vector": 5.372,
+    "lexical": 2.506,
+    "rerank": 233.605,
+    "total": 248.061
    },
    "pool_size": 29,
    "candidate_hit": 1.0,
@@ -7271,11 +7272,11 @@
    "filter_drops_answer": false,
    "predicted_drops_answer": false,
    "timings_ms": {
-    "embed": 5.347,
-    "vector": 4.962,
-    "lexical": 2.745,
-    "rerank": 140.845,
-    "total": 153.966
+    "embed": 7.034,
+    "vector": 6.448,
+    "lexical": 2.7,
+    "rerank": 235.838,
+    "total": 252.118
    },
    "pool_size": 26,
    "candidate_hit": 1.0,
@@ -7467,11 +7468,11 @@
    "filter_drops_answer": false,
    "predicted_drops_answer": true,
    "timings_ms": {
-    "embed": 6.913,
-    "vector": 5.071,
-    "lexical": 3.829,
-    "rerank": 169.057,
-    "total": 184.937
+    "embed": 10.305,
+    "vector": 4.552,
+    "lexical": 2.551,
+    "rerank": 278.246,
+    "total": 295.803
    },
    "pool_size": 30,
    "candidate_hit": 1.0,
@@ -7656,11 +7657,11 @@
    "filter_drops_answer": false,
    "predicted_drops_answer": false,
    "timings_ms": {
-    "embed": 4.359,
-    "vector": 4.819,
-    "lexical": 1.689,
-    "rerank": 143.183,
-    "total": 154.117
+    "embed": 5.626,
+    "vector": 5.451,
+    "lexical": 2.769,
+    "rerank": 222.894,
+    "total": 236.843
    },
    "pool_size": 32,
    "candidate_hit": 1.0,
@@ -7845,11 +7846,11 @@
    "filter_drops_answer": false,
    "predicted_drops_answer": false,
    "timings_ms": {
-    "embed": 4.537,
-    "vector": 4.785,
-    "lexical": 2.294,
-    "rerank": 170.919,
-    "total": 182.603
+    "embed": 6.563,
+    "vector": 5.902,
+    "lexical": 2.548,
+    "rerank": 256.128,
+    "total": 271.245
    },
    "pool_size": 34,
    "candidate_hit": 1.0,
@@ -8036,11 +8037,11 @@
    "filter_drops_answer": false,
    "predicted_drops_answer": false,
    "timings_ms": {
-    "embed": 4.488,
-    "vector": 5.585,
-    "lexical": 2.544,
-    "rerank": 139.624,
-    "total": 152.304
+    "embed": 5.271,
+    "vector": 6.087,
+    "lexical": 2.681,
+    "rerank": 199.644,
+    "total": 213.849
    },
    "pool_size": 27,
    "candidate_hit": 1.0,
@@ -8225,11 +8226,11 @@
    "filter_drops_answer": false,
    "predicted_drops_answer": false,
    "timings_ms": {
-    "embed": 5.696,
-    "vector": 4.27,
-    "lexical": 2.166,
-    "rerank": 132.462,
-    "total": 144.654
+    "embed": 6.69,
+    "vector": 6.886,
+    "lexical": 1.865,
+    "rerank": 208.777,
+    "total": 224.321
    },
    "pool_size": 29,
    "candidate_hit": 1.0,
@@ -8417,11 +8418,11 @@
    "filter_drops_answer": false,
    "predicted_drops_answer": false,
    "timings_ms": {
-    "embed": 4.45,
-    "vector": 4.923,
-    "lexical": 3.153,
-    "rerank": 145.556,
-    "total": 158.145
+    "embed": 6.757,
+    "vector": 5.83,
+    "lexical": 2.516,
+    "rerank": 213.994,
+    "total": 229.199
    },
    "pool_size": 28,
    "candidate_hit": 1.0,
@@ -8606,11 +8607,11 @@
    "filter_drops_answer": false,
    "predicted_drops_answer": false,
    "timings_ms": {
-    "embed": 5.158,
-    "vector": 4.58,
-    "lexical": 2.017,
-    "rerank": 122.309,
-    "total": 134.126
+    "embed": 5.879,
+    "vector": 5.94,
+    "lexical": 2.328,
+    "rerank": 185.457,
+    "total": 199.7
    },
    "pool_size": 26,
    "candidate_hit": 1.0,
@@ -8793,11 +8794,11 @@
    "filter_drops_answer": false,
    "predicted_drops_answer": false,
    "timings_ms": {
-    "embed": 5.457,
-    "vector": 4.825,
-    "lexical": 2.767,
-    "rerank": 170.547,
-    "total": 183.661
+    "embed": 6.634,
+    "vector": 6.219,
+    "lexical": 3.546,
+    "rerank": 238.019,
+    "total": 254.52
    },
    "pool_size": 31,
    "candidate_hit": 1.0,
@@ -8982,11 +8983,11 @@
    "filter_drops_answer": false,
    "predicted_drops_answer": false,
    "timings_ms": {
-    "embed": 5.244,
-    "vector": 4.653,
-    "lexical": 2.12,
-    "rerank": 154.222,
-    "total": 166.304
+    "embed": 6.852,
+    "vector": 5.507,
+    "lexical": 2.583,
+    "rerank": 239.029,
+    "total": 254.072
    },
    "pool_size": 30,
    "candidate_hit": 1.0,
@@ -9171,11 +9172,11 @@
    "filter_drops_answer": false,
    "predicted_drops_answer": false,
    "timings_ms": {
-    "embed": 4.037,
-    "vector": 4.331,
-    "lexical": 1.508,
-    "rerank": 111.869,
-    "total": 121.789
+    "embed": 6.561,
+    "vector": 5.757,
+    "lexical": 1.962,
+    "rerank": 159.865,
+    "total": 174.214
    },
    "pool_size": 22,
    "candidate_hit": 1.0,
@@ -9364,11 +9365,11 @@
    "filter_drops_answer": false,
    "predicted_drops_answer": false,
    "timings_ms": {
-    "embed": 5.03,
-    "vector": 5.508,
-    "lexical": 3.193,
-    "rerank": 129.379,
-    "total": 143.173
+    "embed": 8.005,
+    "vector": 6.419,
+    "lexical": 3.894,
+    "rerank": 201.471,
+    "total": 219.889
    },
    "pool_size": 28,
    "candidate_hit": 1.0,
@@ -9553,11 +9554,11 @@
    "filter_drops_answer": false,
    "predicted_drops_answer": false,
    "timings_ms": {
-    "embed": 4.99,
-    "vector": 5.471,
-    "lexical": 1.872,
-    "rerank": 123.995,
-    "total": 136.384
+    "embed": 5.26,
+    "vector": 5.629,
+    "lexical": 2.011,
+    "rerank": 180.929,
+    "total": 193.911
    },
    "pool_size": 22,
    "candidate_hit": 1.0,
@@ -9743,11 +9744,11 @@
    "filter_drops_answer": false,
    "predicted_drops_answer": false,
    "timings_ms": {
-    "embed": 3.514,
-    "vector": 4.175,
-    "lexical": 2.908,
-    "rerank": 141.563,
-    "total": 152.226
+    "embed": 4.965,
+    "vector": 5.868,
+    "lexical": 2.272,
+    "rerank": 218.13,
+    "total": 231.337
    },
    "pool_size": 30,
    "candidate_hit": 1.0,
@@ -9932,11 +9933,11 @@
    "filter_drops_answer": false,
    "predicted_drops_answer": false,
    "timings_ms": {
-    "embed": 4.625,
-    "vector": 5.335,
-    "lexical": 1.874,
-    "rerank": 147.446,
-    "total": 159.337
+    "embed": 7.135,
+    "vector": 5.478,
+    "lexical": 2.244,
+    "rerank": 214.296,
+    "total": 229.237
    },
    "pool_size": 26,
    "candidate_hit": 1.0,
@@ -10127,11 +10128,11 @@
    "filter_drops_answer": false,
    "predicted_drops_answer": false,
    "timings_ms": {
-    "embed": 5.296,
-    "vector": 4.0,
-    "lexical": 1.6,
-    "rerank": 161.77,
-    "total": 172.736
+    "embed": 6.34,
+    "vector": 5.813,
+    "lexical": 2.241,
+    "rerank": 252.745,
+    "total": 267.243
    },
    "pool_size": 32,
    "candidate_hit": 1.0,
@@ -10316,11 +10317,11 @@
    "filter_drops_answer": false,
    "predicted_drops_answer": false,
    "timings_ms": {
-    "embed": 3.958,
-    "vector": 5.293,
-    "lexical": 2.226,
-    "rerank": 145.651,
-    "total": 157.186
+    "embed": 6.746,
+    "vector": 5.602,
+    "lexical": 2.022,
+    "rerank": 208.503,
+    "total": 222.964
    },
    "pool_size": 25,
    "candidate_hit": 1.0,
@@ -10507,11 +10508,11 @@
    "filter_drops_answer": false,
    "predicted_drops_answer": false,
    "timings_ms": {
-    "embed": 5.342,
-    "vector": 4.426,
-    "lexical": 3.673,
-    "rerank": 166.772,
-    "total": 180.278
+    "embed": 6.665,
+    "vector": 6.014,
+    "lexical": 3.759,
+    "rerank": 238.925,
+    "total": 255.465
    },
    "pool_size": 30,
    "candidate_hit": 1.0,
@@ -10696,11 +10697,11 @@
    "filter_drops_answer": false,
    "predicted_drops_answer": false,
    "timings_ms": {
-    "embed": 4.643,
-    "vector": 4.165,
-    "lexical": 1.533,
-    "rerank": 105.527,
-    "total": 115.913
+    "embed": 6.035,
+    "vector": 4.979,
+    "lexical": 1.779,
+    "rerank": 150.703,
+    "total": 163.566
    },
    "pool_size": 20,
    "candidate_hit": 1.0,
@@ -10885,11 +10886,11 @@
    "filter_drops_answer": false,
    "predicted_drops_answer": true,
    "timings_ms": {
-    "embed": 4.714,
-    "vector": 4.27,
-    "lexical": 1.804,
-    "rerank": 122.198,
-    "total": 133.039
+    "embed": 5.585,
+    "vector": 5.098,
+    "lexical": 1.468,
+    "rerank": 185.469,
+    "total": 197.699
    },
    "pool_size": 24,
    "candidate_hit": 0.0,
@@ -11072,11 +11073,11 @@
    "filter_drops_answer": false,
    "predicted_drops_answer": false,
    "timings_ms": {
-    "embed": 4.358,
-    "vector": 4.14,
-    "lexical": 1.745,
-    "rerank": 123.635,
-    "total": 133.925
+    "embed": 6.481,
+    "vector": 6.233,
+    "lexical": 1.505,
+    "rerank": 176.847,
+    "total": 191.139
    },
    "pool_size": 23,
    "candidate_hit": 1.0,
@@ -11263,11 +11264,11 @@
    "filter_drops_answer": false,
    "predicted_drops_answer": false,
    "timings_ms": {
-    "embed": 4.846,
-    "vector": 5.57,
-    "lexical": 2.109,
-    "rerank": 154.103,
-    "total": 166.701
+    "embed": 5.002,
+    "vector": 5.738,
+    "lexical": 2.17,
+    "rerank": 236.307,
+    "total": 249.319
    },
    "pool_size": 31,
    "candidate_hit": 1.0,
@@ -11452,11 +11453,11 @@
    "filter_drops_answer": false,
    "predicted_drops_answer": false,
    "timings_ms": {
-    "embed": 3.351,
-    "vector": 4.065,
-    "lexical": 1.945,
-    "rerank": 134.008,
-    "total": 143.428
+    "embed": 4.647,
+    "vector": 6.207,
+    "lexical": 2.059,
+    "rerank": 212.083,
+    "total": 225.085
    },
    "pool_size": 28,
    "candidate_hit": 1.0,
@@ -11652,11 +11653,11 @@
    "filter_drops_answer": false,
    "predicted_drops_answer": false,
    "timings_ms": {
-    "embed": 4.934,
-    "vector": 4.611,
-    "lexical": 1.861,
-    "rerank": 124.217,
-    "total": 135.706
+    "embed": 5.718,
+    "vector": 7.04,
+    "lexical": 1.763,
+    "rerank": 183.237,
+    "total": 197.853
    },
    "pool_size": 25,
    "candidate_hit": 1.0,
@@ -11844,11 +11845,11 @@
    "filter_drops_answer": false,
    "predicted_drops_answer": false,
    "timings_ms": {
-    "embed": 4.873,
-    "vector": 4.788,
-    "lexical": 2.37,
-    "rerank": 144.968,
-    "total": 157.065
+    "embed": 5.83,
+    "vector": 5.535,
+    "lexical": 2.068,
+    "rerank": 212.598,
+    "total": 226.133
    },
    "pool_size": 31,
    "candidate_hit": 1.0,
@@ -12033,11 +12034,11 @@
    "filter_drops_answer": false,
    "predicted_drops_answer": false,
    "timings_ms": {
-    "embed": 4.692,
-    "vector": 5.482,
-    "lexical": 1.751,
-    "rerank": 110.134,
-    "total": 122.128
+    "embed": 5.097,
+    "vector": 6.067,
+    "lexical": 1.745,
+    "rerank": 172.099,
+    "total": 185.087
    },
    "pool_size": 22,
    "candidate_hit": 1.0,
@@ -12225,11 +12226,11 @@
    "filter_drops_answer": false,
    "predicted_drops_answer": false,
    "timings_ms": {
-    "embed": 4.15,
-    "vector": 4.541,
-    "lexical": 1.864,
-    "rerank": 119.151,
-    "total": 129.764
+    "embed": 6.545,
+    "vector": 5.557,
+    "lexical": 1.975,
+    "rerank": 170.396,
+    "total": 184.572
    },
    "pool_size": 24,
    "candidate_hit": 1.0,
@@ -12415,11 +12416,11 @@
    "filter_drops_answer": false,
    "predicted_drops_answer": true,
    "timings_ms": {
-    "embed": 5.327,
-    "vector": 5.07,
-    "lexical": 2.322,
-    "rerank": 144.522,
-    "total": 157.303
+    "embed": 6.192,
+    "vector": 5.789,
+    "lexical": 2.029,
+    "rerank": 197.55,
+    "total": 211.669
    },
    "pool_size": 25,
    "candidate_hit": 1.0,
@@ -12602,11 +12603,11 @@
    "filter_drops_answer": false,
    "predicted_drops_answer": false,
    "timings_ms": {
-    "embed": 4.415,
-    "vector": 5.262,
-    "lexical": 1.845,
-    "rerank": 138.766,
-    "total": 150.354
+    "embed": 4.788,
+    "vector": 5.826,
+    "lexical": 2.828,
+    "rerank": 197.869,
+    "total": 211.422
    },
    "pool_size": 28,
    "candidate_hit": 1.0,
@@ -12796,11 +12797,11 @@
    "filter_drops_answer": false,
    "predicted_drops_answer": true,
    "timings_ms": {
-    "embed": 6.234,
-    "vector": 4.223,
-    "lexical": 1.974,
-    "rerank": 169.838,
-    "total": 182.335
+    "embed": 6.528,
+    "vector": 6.092,
+    "lexical": 2.919,
+    "rerank": 249.152,
+    "total": 264.794
    },
    "pool_size": 31,
    "candidate_hit": 1.0,
@@ -12979,11 +12980,11 @@
    "filter_drops_answer": false,
    "predicted_drops_answer": false,
    "timings_ms": {
-    "embed": 3.99,
-    "vector": 4.254,
-    "lexical": 1.891,
-    "rerank": 142.575,
-    "total": 152.777
+    "embed": 6.039,
+    "vector": 6.259,
+    "lexical": 1.626,
+    "rerank": 212.445,
+    "total": 226.447
    },
    "pool_size": 23,
    "candidate_hit": null,
@@ -13160,11 +13161,11 @@
    "filter_drops_answer": false,
    "predicted_drops_answer": false,
    "timings_ms": {
-    "embed": 3.964,
-    "vector": 4.179,
-    "lexical": 1.87,
-    "rerank": 143.834,
-    "total": 153.908
+    "embed": 6.035,
+    "vector": 5.661,
+    "lexical": 1.823,
+    "rerank": 250.851,
+    "total": 264.474
    },
    "pool_size": 29,
    "candidate_hit": null,
@@ -13344,11 +13345,11 @@
    "filter_drops_answer": false,
    "predicted_drops_answer": false,
    "timings_ms": {
-    "embed": 4.249,
-    "vector": 5.268,
-    "lexical": 1.046,
-    "rerank": 107.591,
-    "total": 118.194
+    "embed": 5.198,
+    "vector": 5.976,
+    "lexical": 1.539,
+    "rerank": 173.63,
+    "total": 186.413
    },
    "pool_size": 20,
    "candidate_hit": null,
@@ -13525,11 +13526,11 @@
    "filter_drops_answer": false,
    "predicted_drops_answer": false,
    "timings_ms": {
-    "embed": 3.933,
-    "vector": 4.169,
-    "lexical": 1.885,
-    "rerank": 145.001,
-    "total": 155.047
+    "embed": 7.644,
+    "vector": 5.888,
+    "lexical": 2.266,
+    "rerank": 221.604,
+    "total": 237.505
    },
    "pool_size": 29,
    "candidate_hit": null,
@@ -13706,11 +13707,11 @@
    "filter_drops_answer": false,
    "predicted_drops_answer": false,
    "timings_ms": {
-    "embed": 3.51,
-    "vector": 3.966,
-    "lexical": 1.587,
-    "rerank": 98.174,
-    "total": 107.284
+    "embed": 5.791,
+    "vector": 5.78,
+    "lexical": 1.929,
+    "rerank": 156.653,
+    "total": 170.235
    },
    "pool_size": 22,
    "candidate_hit": null,
@@ -13890,11 +13891,11 @@
    "filter_drops_answer": false,
    "predicted_drops_answer": false,
    "timings_ms": {
-    "embed": 5.078,
-    "vector": 6.352,
-    "lexical": 1.528,
-    "rerank": 134.637,
-    "total": 147.642
+    "embed": 6.811,
+    "vector": 7.501,
+    "lexical": 1.906,
+    "rerank": 192.058,
+    "total": 208.384
    },
    "pool_size": 21,
    "candidate_hit": null,
@@ -14073,11 +14074,11 @@
    "filter_drops_answer": false,
    "predicted_drops_answer": false,
    "timings_ms": {
-    "embed": 5.271,
-    "vector": 5.236,
-    "lexical": 3.668,
-    "rerank": 173.412,
-    "total": 187.656
+    "embed": 6.618,
+    "vector": 5.546,
+    "lexical": 2.865,
+    "rerank": 243.024,
+    "total": 258.169
    },
    "pool_size": 30,
    "candidate_hit": null,
@@ -14254,11 +14255,11 @@
    "filter_drops_answer": false,
    "predicted_drops_answer": false,
    "timings_ms": {
-    "embed": 4.373,
-    "vector": 5.207,
-    "lexical": 1.454,
-    "rerank": 141.998,
-    "total": 153.092
+    "embed": 6.652,
+    "vector": 5.016,
+    "lexical": 2.315,
+    "rerank": 213.635,
+    "total": 227.71
    },
    "pool_size": 28,
    "candidate_hit": null,
@@ -14437,11 +14438,11 @@
    "filter_drops_answer": false,
    "predicted_drops_answer": false,
    "timings_ms": {
-    "embed": 5.042,
-    "vector": 5.648,
-    "lexical": 2.311,
-    "rerank": 149.484,
-    "total": 162.551
+    "embed": 6.274,
+    "vector": 6.419,
+    "lexical": 2.54,
+    "rerank": 208.549,
+    "total": 223.885
    },
    "pool_size": 26,
    "candidate_hit": null,
@@ -14618,11 +14619,11 @@
    "filter_drops_answer": false,
    "predicted_drops_answer": false,
    "timings_ms": {
-    "embed": 5.315,
-    "vector": 5.642,
-    "lexical": 2.227,
-    "rerank": 152.071,
-    "total": 165.314
+    "embed": 7.531,
+    "vector": 5.345,
+    "lexical": 2.168,
+    "rerank": 212.18,
+    "total": 227.318
    },
    "pool_size": 25,
    "candidate_hit": null,
@@ -14801,11 +14802,11 @@
    "filter_drops_answer": false,
    "predicted_drops_answer": false,
    "timings_ms": {
-    "embed": 5.124,
-    "vector": 4.085,
-    "lexical": 1.173,
-    "rerank": 122.59,
-    "total": 133.02
+    "embed": 6.743,
+    "vector": 6.307,
+    "lexical": 1.828,
+    "rerank": 174.891,
+    "total": 189.852
    },
    "pool_size": 21,
    "candidate_hit": null,
@@ -14982,11 +14983,11 @@
    "filter_drops_answer": false,
    "predicted_drops_answer": false,
    "timings_ms": {
-    "embed": 5.468,
-    "vector": 5.445,
-    "lexical": 2.162,
-    "rerank": 131.763,
-    "total": 144.898
+    "embed": 6.898,
+    "vector": 5.334,
+    "lexical": 2.455,
+    "rerank": 199.76,
+    "total": 214.548
    },
    "pool_size": 27,
    "candidate_hit": null,
@@ -15163,11 +15164,11 @@
    "filter_drops_answer": false,
    "predicted_drops_answer": false,
    "timings_ms": {
-    "embed": 4.194,
-    "vector": 5.367,
-    "lexical": 1.583,
-    "rerank": 166.683,
-    "total": 177.894
+    "embed": 5.976,
+    "vector": 6.024,
+    "lexical": 2.644,
+    "rerank": 264.527,
+    "total": 279.284
    },
    "pool_size": 33,
    "candidate_hit": null,
@@ -15344,11 +15345,11 @@
    "filter_drops_answer": false,
    "predicted_drops_answer": false,
    "timings_ms": {
-    "embed": 4.265,
-    "vector": 4.925,
-    "lexical": 1.963,
-    "rerank": 148.111,
-    "total": 159.329
+    "embed": 5.62,
+    "vector": 5.978,
+    "lexical": 2.423,
+    "rerank": 207.318,
+    "total": 221.45
    },
    "pool_size": 29,
    "candidate_hit": null,
@@ -15529,11 +15530,11 @@
    "filter_drops_answer": false,
    "predicted_drops_answer": false,
    "timings_ms": {
-    "embed": 3.576,
-    "vector": 4.966,
-    "lexical": 2.723,
-    "rerank": 133.44,
-    "total": 144.775
+    "embed": 6.42,
+    "vector": 5.7,
+    "lexical": 2.669,
+    "rerank": 204.413,
+    "total": 219.318
    },
    "pool_size": 27,
    "candidate_hit": null,
@@ -15712,11 +15713,11 @@
    "filter_drops_answer": false,
    "predicted_drops_answer": false,
    "timings_ms": {
-    "embed": 4.498,
-    "vector": 5.162,
-    "lexical": 1.727,
-    "rerank": 123.362,
-    "total": 134.801
+    "embed": 5.704,
+    "vector": 6.412,
+    "lexical": 1.945,
+    "rerank": 197.935,
+    "total": 212.085
    },
    "pool_size": 26,
    "candidate_hit": null,
