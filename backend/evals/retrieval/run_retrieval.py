@@ -1,4 +1,5 @@
-"""Offline retrieval eval: run every question of a split through vector search and score it.
+"""Offline retrieval eval: run every question of a split through vector, lexical (Postgres FTS,
+not BM25) or hybrid (RRF) search, optionally topic-filtered, and score it.
 
     cd backend
     PYTHONPATH=. .venv/bin/python -m evals.retrieval.run_retrieval --split dev --mode vector \\
@@ -44,6 +45,7 @@ from evals.retrieval.labels import (
     HELD_OUT_SOURCES, QUESTIONS_FILE, Question, chunk_is_relevant, group_satisfied, load_questions,
     questions_digest,
 )
+from knowledge.retrieve import FUSION_DEPTH
 
 logger = logging.getLogger(__name__)
 
@@ -192,28 +194,86 @@ def relevant_ids(q: Question, chunks: list) -> set[str]:
     return {str(c.chunk_id) for c in chunks if c.searchable and chunk_is_relevant(q.evidence, c.text_norm)}
 
 
-async def run_questions(questions: list[Question], chunks: list, k: int, index: str,
-                        strategy: str) -> list[dict]:
+def gold_topics(q: Question, chunks: list) -> set[str]:
+    """Topics of the documents holding the question's relevant chunks (computed, not labelled)."""
+    return {c.topic for c in chunks if c.searchable and chunk_is_relevant(q.evidence, c.text_norm)}
+
+
+def filter_drops_answer(q: Question, chunks: list, topics: set[str] | None) -> bool:
+    """True when the topic filter leaves no way to answer: `any` - no relevant chunk inside the
+    topics; `all` - some evidence group has no satisfying chunk inside the topics."""
+    if topics is None or not q.answerable:
+        return False
+    inside = [c for c in chunks if c.searchable and c.topic in topics]
+    covered = [any(group_satisfied(g, c.text_norm) for c in inside) for g in q.evidence]
+    return not any(covered) if q.evidence_mode == "any" else not all(covered)
+
+
+def filter_topics_for(q: Question, chunks: list, topic_filter: str) -> set[str] | None:
+    """The topic set to filter on for this question (None = no filter)."""
+    from knowledge.topics import predict_topics
+
+    if topic_filter == "predicted":
+        return predict_topics(q.question)
+    if topic_filter == "gold":
+        return gold_topics(q, chunks) if q.answerable else None  # upper bound only
+    return None
+
+
+async def search_once(question: str, args: argparse.Namespace, topics: set[str] | None) -> object:
+    """One retrieval in the configured mode; returns a knowledge.retrieve.RankedResult."""
+    from knowledge.retrieve import RankedHit, RankedResult, hybrid_search, lexical_search_timed, \
+        vector_search_index_mode
+
+    if args.mode == "vector":
+        r = await vector_search_index_mode(question, args.k, args.index, args.strategy, topics)
+        hits = [RankedHit(h.chunk_id, h.source_path, h.title, h.heading_path, h.version, h.effective_date,
+                          h.text, i, i, None, h.score, None, None) for i, h in enumerate(r.hits, start=1)]
+        return RankedResult(hits, r.timings_ms, r.access_path)
+    if args.mode == "lexical":
+        return await lexical_search_timed(question, args.k, args.strategy, args.lexical_query, topics)
+    return await hybrid_search(question, args.k, args.strategy, args.lexical_query, topics,
+                               args.k_rrf, index=args.index)
+
+
+def refusal_score(hits: list, mode: str) -> float:
+    """Score the refusal threshold uses: top-1 cosine (vector), cosine of the fused rank-1
+    (hybrid), ts_rank_cd of the top-1 (lexical, not comparable with cosine). 0 if no hits."""
+    if not hits:
+        return 0.0
+    return float(hits[0].lexical_score if mode == "lexical" else hits[0].cosine)
+
+
+async def run_questions(questions: list[Question], chunks: list, args: argparse.Namespace) -> list[dict]:
     """Retrieve for every question (from this strategy's chunks) and build its result row."""
-    from knowledge.retrieve import vector_search_index_mode
+    from knowledge.topics import predict_topics
 
     norm = {str(c.chunk_id): c.text_norm for c in chunks}
     tokens = {str(c.chunk_id): c.token_count for c in chunks}
     rows = []
     for q in questions:
-        result = await vector_search_index_mode(q.question, k, index, strategy)
+        topics = filter_topics_for(q, chunks, args.topic_filter)
+        result = await search_once(q.question, args, topics)
         unknown = [h.chunk_id for h in result.hits if str(h.chunk_id) not in norm]
         if unknown:
-            raise RuntimeError(f"{q.id}: search returned chunks outside strategy {strategy!r}: {unknown}")
+            raise RuntimeError(f"{q.id}: search returned chunks outside strategy {args.strategy!r}: {unknown}")
         rel = relevant_ids(q, chunks) if q.answerable else set()
         group_ranks = m.group_first_ranks(
             [[group_satisfied(g, norm[str(h.chunk_id)]) for h in result.hits] for g in q.evidence])
-        top = [{"rank": i, "chunk_id": str(h.chunk_id), "source_path": h.source_path,
-                "heading_path": h.heading_path, "score": round(h.score, 6),
+        top = [{"rank": h.rank, "chunk_id": str(h.chunk_id), "source_path": h.source_path,
+                "heading_path": h.heading_path,
+                "score": round(refusal_score([h], args.mode), 6),
+                "cosine": None if h.cosine is None else round(h.cosine, 6),
+                "vector_rank": h.vector_rank, "lexical_rank": h.lexical_rank,
+                "lexical_score": None if h.lexical_score is None else round(h.lexical_score, 6),
+                "rrf_score": None if h.rrf_score is None else round(h.rrf_score, 6),
                 "tokens": tokens[str(h.chunk_id)]}
-               for i, h in enumerate(result.hits, start=1)]
-        scores = [h.score for h in result.hits]
+               for h in result.hits]
+        order_key = [h.rrf_score if args.mode == "hybrid" else refusal_score([h], args.mode)
+                     for h in result.hits]
         relevant_ranks = [t["rank"] for t in top if t["chunk_id"] in rel]
+        predicted = predict_topics(q.question)
+        gold = gold_topics(q, chunks) if q.answerable else None
         rows.append({
             "id": q.id, "question": q.question, "source": q.source, "split": q.split,
             "category": q.category, "answerable": q.answerable,
@@ -225,12 +285,48 @@ async def run_questions(questions: list[Question], chunks: list, k: int, index: 
             "group_first_ranks": group_ranks,
             "answer_rank": m.answer_rank(relevant_ranks, group_ranks, q.evidence_mode) if q.answerable else None,
             "context_tokens": {f"top{c}": sum(t["tokens"] for t in top[:c]) for c in CONTEXT_CUTOFFS},
-            "top1_score": scores[0] if scores else 0.0,
-            "scores_sorted": all(a >= b for a, b in zip(scores, scores[1:])),
-            "access_path": result.access_path,
+            "top1_score": refusal_score(result.hits, args.mode),
+            "scores_sorted": all(a >= b for a, b in zip(order_key, order_key[1:])),
+            "access_path": result.access_path or "n/a",
+            "predicted_topics": sorted(predicted) if predicted is not None else None,
+            "gold_topics": sorted(gold) if gold is not None else None,
+            "filter_topics": sorted(topics) if topics is not None else None,
+            "filter_drops_answer": filter_drops_answer(q, chunks, topics),
+            "predicted_drops_answer": filter_drops_answer(q, chunks, predicted),
             "timings_ms": {key: round(v, 3) for key, v in result.timings_ms.items()},
         })
     return rows
+
+
+def topic_stats(rows: list[dict]) -> dict:
+    """How the keyword topic predictor does against computed gold topics (answerable only).
+
+    coverage: share with a prediction (not None). Among covered: keeps_answer = the predicted
+    filter still allows the answer (no evidence group lost); exact = predicted == gold;
+    superset = predicted contains every gold topic. Unanswerable coverage is reported too
+    (a prediction there narrows the search for a question with no answer).
+    """
+    ans = [r for r in rows if r["answerable"]]
+    una = [r for r in rows if not r["answerable"]]
+    covered = [r for r in ans if r["predicted_topics"] is not None]
+
+    def rate(xs: list[float]) -> dict:
+        """Rate with CI."""
+        return m.rate_with_ci(xs)
+
+    return {
+        "n_answerable": len(ans),
+        "coverage_answerable": rate([1.0 if r["predicted_topics"] is not None else 0.0 for r in ans]),
+        "coverage_unanswerable": rate([1.0 if r["predicted_topics"] is not None else 0.0 for r in una]),
+        "keeps_answer_when_covered": rate([0.0 if r["predicted_drops_answer"] else 1.0 for r in covered]),
+        "exact_when_covered": rate([1.0 if set(r["predicted_topics"]) == set(r["gold_topics"]) else 0.0
+                                    for r in covered]),
+        "superset_when_covered": rate([1.0 if set(r["gold_topics"]) <= set(r["predicted_topics"]) else 0.0
+                                       for r in covered]),
+        "mean_predicted_size": float(np.mean([len(r["predicted_topics"]) for r in covered])) if covered else None,
+        "mean_gold_size": float(np.mean([len(r["gold_topics"]) for r in ans])) if ans else None,
+        "drops_answer_ids": [r["id"] for r in covered if r["predicted_drops_answer"]],
+    }
 
 
 def load_dev_tau(path: Path, meta: dict, dev_digest: str) -> float:
@@ -239,8 +335,10 @@ def load_dev_tau(path: Path, meta: dict, dev_digest: str) -> float:
         raise SystemExit(f"Refusing to run: dev results {path} not found (run the dev split first).")
     dev = json.loads(path.read_text())
     dm = dev["meta"]
-    for key in ("mode", "index", "k", "strategy", "embedding_model", "corpus_fingerprint", "chunks_fingerprint"):
-        if dm.get(key) != meta[key]:
+    defaults = {"lexical_query": None, "topic_filter": "none", "k_rrf": None}  # pre-slice-4 files
+    for key in ("mode", "index", "k", "strategy", "embedding_model", "corpus_fingerprint", "chunks_fingerprint",
+                "lexical_query", "topic_filter", "k_rrf"):
+        if dm.get(key, defaults.get(key)) != meta[key]:
             raise SystemExit(f"Refusing to run: {path} has {key}={dm.get(key)!r}, this run has {meta[key]!r}.")
     if dm.get("split") != "dev" or dm.get("questions_digest") != dev_digest:
         raise SystemExit(f"Refusing to run: {path} was not made on the current dev question set.")
@@ -271,6 +369,10 @@ def _check_guards(args: argparse.Namespace, questions: list[Question]) -> None:
         raise SystemExit("Refusing to run: --split test requires --final (test is run once per final config).")
     if args.final and args.split != "test":
         raise SystemExit("--final is only for --split test.")
+    if args.topic_filter == "gold" and args.split != "dev":
+        raise SystemExit("Refusing to run: --topic-filter gold is a dev-only upper bound.")
+    if args.mode == "lexical" and args.index != "exact":
+        raise SystemExit("--index applies to vector search; lexical mode takes --index exact only.")
     if args.split == "test":
         if git_dirty():
             raise SystemExit("Refusing to run: uncommitted changes under backend/ (commit first).")
@@ -304,6 +406,14 @@ async def run(args: argparse.Namespace) -> dict:
         "started": datetime.now(timezone.utc).isoformat(),
         "git_commit": git_commit(), "git_dirty": git_dirty(), "git_dirty_repo": git_dirty_repo(),
         "split": args.split, "final": args.final, "mode": args.mode, "index": args.index, "k": args.k,
+        "lexical_query": args.lexical_query if args.mode != "vector" else None,
+        "topic_filter": args.topic_filter,
+        "topic_filter_note": {"none": "no filter", "predicted": "keyword map (knowledge.topics), no filter "
+                              "when it has no confident prediction",
+                              "gold": "UPPER BOUND ONLY: topics of the docs holding the relevant chunks; "
+                                      "unanswerable questions are not filtered"}[args.topic_filter],
+        "k_rrf": args.k_rrf if args.mode == "hybrid" else None,
+        "fusion_depth": FUSION_DEPTH if args.mode == "hybrid" else None,
         "strategy": args.strategy, "embedding_model": embeddings.model_name(),
         "database": database_name(),
         "corpus_fingerprint": corpus_fp, "active_documents": n_docs,
@@ -326,10 +436,17 @@ async def run(args: argparse.Namespace) -> dict:
             "full_recall": "relevant found in top k / relevant total, over `any` questions with >1 relevant chunk",
             "group_recall": "evidence groups covered in top k / groups, over `all` (multi-fact) questions",
             "sources": SOURCE_LABELS,
-            "refusal": "refuse if top-1 cosine < tau; tau picked on dev by max balanced accuracy",
+            "refusal": {"vector": "refuse if top-1 cosine < tau",
+                        "hybrid": "refuse if cosine of the fused rank-1 chunk < tau (RRF scores are not calibrated)",
+                        "lexical": "refuse if ts_rank_cd of the top-1 < tau (0 if no match); NOT comparable "
+                                   "with cosine AUROC"}[args.mode] + "; tau picked on dev by max balanced accuracy",
+            "lexical": "Postgres full-text search (to_tsvector('english', heading_path || ' ' || text), "
+                       "ts_rank_cd); not BM25",
             "ci95": f"percentile bootstrap, {m.BOOTSTRAP_RESAMPLES} resamples, seed {m.BOOTSTRAP_SEED}",
-            "latency": "embed = query embedding (warm model); query = SQL execute only (excludes "
-                       "connection checkout, SET LOCAL and the EXPLAIN check)",
+            "latency": "vector: embed = query embedding (warm model), query = SQL execute only (excludes "
+                       "connection checkout, SET LOCAL and the EXPLAIN check); lexical/hybrid: per stage incl. "
+                       "connection checkout (hybrid vector stage includes the EXPLAIN check). End-to-end "
+                       "latency is measured separately by evals.retrieval.latency",
             "context_tokens": "sum of the model-tokenizer token counts ([CLS]/[SEP] included) of the "
                               "top-3 / top-5 chunks per question, over all questions of the split",
             "split_groups": "evidence groups of this split's answerable questions that some active "
@@ -345,13 +462,13 @@ async def run(args: argparse.Namespace) -> dict:
                             "groups": sum(len(q.evidence) for q in answerable_qs)}
 
     # Warm-up (not recorded): loads the model and opens a pooled connection.
-    from knowledge.retrieve import vector_search_index_mode
     t0 = time.perf_counter()
-    await vector_search_index_mode("warm up", args.k, args.index, args.strategy)
+    await embeddings.aembed_query("warm up")
+    await search_once("warm up", args, None)
     meta["warmup_seconds"] = round(time.perf_counter() - t0, 3)
     meta["model_load_seconds"] = embeddings.load_seconds
 
-    rows = await run_questions(questions, chunks, args.k, args.index, args.strategy)
+    rows = await run_questions(questions, chunks, args)
 
     pos = [r["top1_score"] for r in rows if r["answerable"]]
     neg = [r["top1_score"] for r in rows if not r["answerable"]]
@@ -369,16 +486,24 @@ async def run(args: argparse.Namespace) -> dict:
     for r in rows:
         r["refused"] = r["top1_score"] < tau
 
-    embed_ms = [r["timings_ms"]["embed"] for r in rows]
-    query_ms = [r["timings_ms"]["query"] for r in rows]
+    stages = sorted({key for r in rows for key in r["timings_ms"]})
+    latency = {}
+    for stage in stages:
+        vals = [r["timings_ms"][stage] for r in rows if stage in r["timings_ms"]]
+        latency[stage] = {"p50": m.percentile(vals, 50), "p95": m.percentile(vals, 95), "n": len(vals)}
+    summary = build_summary(rows, args.k, tau)
+    summary["topic_predictor"] = topic_stats(rows)
+    filtered = [r for r in rows if r["filter_topics"] is not None]
+    summary["topic_filter_applied"] = {
+        "filter": args.topic_filter, "questions_filtered": len(filtered),
+        "answerable_filtered": sum(r["answerable"] for r in filtered),
+        "answer_excluded_by_filter": [r["id"] for r in filtered if r["filter_drops_answer"]],
+    }
     output = {
         "meta": meta,
         "threshold": threshold,
-        "summary": build_summary(rows, args.k, tau),
-        "latency_ms": {
-            "embed": {"p50": m.percentile(embed_ms, 50), "p95": m.percentile(embed_ms, 95), "n": len(embed_ms)},
-            "query": {"p50": m.percentile(query_ms, 50), "p95": m.percentile(query_ms, 95), "n": len(query_ms)},
-        },
+        "summary": summary,
+        "latency_ms": latency,
         "checks": {
             "access_paths": sorted({r["access_path"] for r in rows}),
             "questions_with_unsorted_scores": [r["id"] for r in rows if not r["scores_sorted"]],
@@ -391,7 +516,7 @@ async def run(args: argparse.Namespace) -> dict:
     out.write_text(json.dumps(output, indent=1, default=str) + "\n")
     if args.split == "test":
         line = (f"{meta['started']}\tcommit={meta['git_commit']}\tdirty={meta['git_dirty']}\tsplit=test"
-                f"\tmode={args.mode}\tindex={args.index}\tk={args.k}\tstrategy={args.strategy}"
+                f"\tmode={args.mode}\tlexical={meta['lexical_query']}\ttopic_filter={args.topic_filter}\tk_rrf={meta['k_rrf']}\tindex={args.index}\tk={args.k}\tstrategy={args.strategy}"
                 f"\tcorpus={corpus_fp[:12]}\tout={out.name}\t{headline(output['summary'])}\n")
         with TEST_LOG.open("a") as f:
             f.write(line)
@@ -409,8 +534,9 @@ def log_report(output: dict) -> None:
         return f"{x['value']:.3f} [{x['ci95'][0]:.3f}, {x['ci95'][1]:.3f}] (n={x['n']})"
 
     meta = output["meta"]
-    logger.info("split=%s index=%s k=%d commit=%s dirty=%s access=%s", meta["split"], meta["index"],
-                meta["k"], meta["git_commit"], meta["git_dirty"], output["checks"]["access_paths"])
+    logger.info("split=%s mode=%s lexical=%s topic_filter=%s k_rrf=%s index=%s k=%d commit=%s dirty=%s access=%s",
+                meta["split"], meta["mode"], meta["lexical_query"], meta["topic_filter"], meta["k_rrf"],
+                meta["index"], meta["k"], meta["git_commit"], meta["git_dirty"], output["checks"]["access_paths"])
     for name, sub in [("overall", s["overall"]),
                       *[(f"source={SOURCE_LABELS.get(k, k)}", v) for k, v in s["by_source"].items()]]:
         logger.info("\n[%s]", name)
@@ -422,10 +548,16 @@ def log_report(output: dict) -> None:
         if au:
             logger.info("  %-16s %.3f [%.3f, %.3f] (pos=%d, neg=%d)", "auroc_top1", au["value"], *au["ci95"],
                         au["n_pos"], au["n_neg"])
+    logger.info("\n[by tag] (small n: read as direction only)")
+    for tag, sub in s["by_tag"].items():
+        logger.info("  %-16s n_ans=%-3d hit@1=%s MRR@10=%s", tag, sub["n_answerable"],
+                    fmt(sub.get("recall@1_hit")), fmt(sub.get("mrr@10")))
     logger.info("\ntau=%.4f (%s)", output["threshold"]["tau"], output["threshold"]["picked_on"])
-    lat = output["latency_ms"]
-    logger.info("latency ms: embed p50=%.2f p95=%.2f | query p50=%.2f p95=%.2f",
-                lat["embed"]["p50"], lat["embed"]["p95"], lat["query"]["p50"], lat["query"]["p95"])
+    logger.info("latency ms: %s", " | ".join(f"{k} p50={v['p50']:.2f} p95={v['p95']:.2f}"
+                                             for k, v in output["latency_ms"].items()))
+    logger.info("topic predictor: %s", {k: (v["value"] if isinstance(v, dict) else v)
+                                        for k, v in s["topic_predictor"].items()})
+    logger.info("topic filter applied: %s", s["topic_filter_applied"])
     logger.info("checks: %s", {k: v for k, v in output["checks"].items() if k != "access_paths"})
     ctx = s["context_tokens"]
     logger.info("strategy=%s searchable_chunks=%d split_groups=%s | context tokens top-3 mean=%.0f p95=%.0f, "
@@ -437,7 +569,13 @@ def main() -> None:
     """Parse args and run."""
     parser = argparse.ArgumentParser(description="Offline retrieval eval (no LLM).")
     parser.add_argument("--split", choices=["dev", "test"], required=True)
-    parser.add_argument("--mode", choices=["vector"], default="vector")
+    parser.add_argument("--mode", choices=["vector", "lexical", "hybrid"], default="vector")
+    parser.add_argument("--lexical-query", choices=["and", "or"], default="or",
+                        help="lexical/hybrid: AND or OR of the question's lexemes")
+    parser.add_argument("--topic-filter", choices=["none", "predicted", "gold"], default="none",
+                        help="gold = dev-only UPPER BOUND (topics of the relevant chunks' docs)")
+    parser.add_argument("--k-rrf", type=int, default=60, help="hybrid only; 60 is fixed, other values are "
+                                                              "information only")
     parser.add_argument("--index", choices=["exact", "hnsw"], default="exact")
     parser.add_argument("--k", type=int, default=10)
     from knowledge.chunking import STRATEGIES

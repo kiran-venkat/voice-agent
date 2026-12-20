@@ -1,0 +1,4486 @@
+{
+ "meta": {
+  "started": "2026-12-20T02:53:53.565978+00:00",
+  "git_commit": "d0df45e",
+  "git_dirty": false,
+  "git_dirty_repo": true,
+  "split": "dev",
+  "final": false,
+  "mode": "lexical",
+  "index": "exact",
+  "k": 10,
+  "lexical_query": "and",
+  "topic_filter": "none",
+  "topic_filter_note": "no filter",
+  "k_rrf": null,
+  "fusion_depth": null,
+  "strategy": "section_min",
+  "embedding_model": "BAAI/bge-small-en-v1.5",
+  "database": "voice_agent",
+  "corpus_fingerprint": "ec6a2bdebcb58ea5ec2df880bad61076dfbe919364a39b89678cb9f53313fbf0",
+  "active_documents": 16,
+  "chunks_fingerprint": "c98c0d6d5cf62e7836b55ee7e51cd232cc6f31d642830a3884cbd57208b912a2",
+  "searchable_chunks": 71,
+  "searchable_chunk_tokens": {
+   "mean": 112.21126760563381,
+   "max": 231
+  },
+  "questions_file_sha256": "bb06e36a4206d2a279b70935fe1467522676b0c4003f8ca3c8309ab16f8928c2",
+  "questions_digest": "f6e4a697e5c7a2bf84b32d20d7646d123d0aa53262dafa5e11b927dc54d79455",
+  "n": {
+   "questions": 73,
+   "answerable": 57,
+   "unanswerable": 16,
+   "by_source": {
+    "generated": 73,
+    "external": 0,
+    "human": 0
+   },
+   "multi_fact": 5
+  },
+  "metric_notes": {
+   "recall@k_hit": "recall@k (hit rate): share of answerable questions answered within the top k: >=1 relevant chunk (evidence_mode any) or every evidence group covered (all)",
+   "mrr@10": "1 / answer rank; for evidence_mode all, the rank where the last group is first covered",
+   "full_recall": "relevant found in top k / relevant total, over `any` questions with >1 relevant chunk",
+   "group_recall": "evidence groups covered in top k / groups, over `all` (multi-fact) questions",
+   "sources": {
+    "generated": "generated (same author as the corpus)",
+    "external": "external (held-out, different author)",
+    "human": "human (written by the user)"
+   },
+   "refusal": "refuse if ts_rank_cd of the top-1 < tau (0 if no match); NOT comparable with cosine AUROC; tau picked on dev by max balanced accuracy",
+   "lexical": "Postgres full-text search (to_tsvector('english', heading_path || ' ' || text), ts_rank_cd); not BM25",
+   "ci95": "percentile bootstrap, 1000 resamples, seed 20261219",
+   "latency": "vector: embed = query embedding (warm model), query = SQL execute only (excludes connection checkout, SET LOCAL and the EXPLAIN check); lexical/hybrid: per stage incl. connection checkout (hybrid vector stage includes the EXPLAIN check). End-to-end latency is measured separately by evals.retrieval.latency",
+   "context_tokens": "sum of the model-tokenizer token counts ([CLS]/[SEP] included) of the top-3 / top-5 chunks per question, over all questions of the split",
+   "split_groups": "evidence groups of this split's answerable questions that some active clinic document contains whole but no chunk of that document does (validate.split_groups); counts only"
+  },
+  "split_groups": {
+   "split": 0,
+   "groups": 69
+  },
+  "warmup_seconds": 0.044,
+  "model_load_seconds": 0.03601895796600729
+ },
+ "threshold": {
+  "tau": -1e-06,
+  "picked_on": "dev (this run)",
+  "dev_balanced_accuracy": 0.5,
+  "tau_bootstrap_ci95": [
+   -1e-06,
+   -1e-06
+  ],
+  "note": "refusal rates below are in-sample on dev; quote test numbers only"
+ },
+ "summary": {
+  "overall": {
+   "n_answerable": 57,
+   "n_unanswerable": 16,
+   "recall@1_hit": {
+    "value": 0.0,
+    "n": 57,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "recall@3_hit": {
+    "value": 0.0,
+    "n": 57,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "recall@5_hit": {
+    "value": 0.0,
+    "n": 57,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "recall@10_hit": {
+    "value": 0.0,
+    "n": 57,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "mrr@10": {
+    "value": 0.0,
+    "n": 57,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "full_recall@5_multi_relevant": {
+    "value": 0.0,
+    "n": 7,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "group_recall@5_multi_fact": {
+    "value": 0.0,
+    "n": 5,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "full_recall@10_multi_relevant": {
+    "value": 0.0,
+    "n": 7,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "group_recall@10_multi_fact": {
+    "value": 0.0,
+    "n": 5,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "top1_score": {
+    "answerable_mean": 0.0,
+    "answerable_median": 0.0,
+    "unanswerable_mean": 0.0,
+    "unanswerable_median": 0.0,
+    "unanswerable_max": 0.0
+   },
+   "auroc_top1": {
+    "value": 0.5,
+    "n_pos": 57,
+    "n_neg": 16,
+    "ci95": [
+     0.5,
+     0.5
+    ]
+   },
+   "tau": -1e-06,
+   "correct_refusal": {
+    "value": 0.0,
+    "n": 16,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "false_refusal": {
+    "value": 0.0,
+    "n": 57,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "context_tokens": {
+   "top3": {
+    "value": 0.0,
+    "n": 73,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "p95": 0.0
+   },
+   "top5": {
+    "value": 0.0,
+    "n": 73,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "p95": 0.0
+   }
+  },
+  "by_category": {
+   "general": {
+    "n_answerable": 9,
+    "n_unanswerable": 4,
+    "recall@1_hit": {
+     "value": 0.0,
+     "n": 9,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "recall@3_hit": {
+     "value": 0.0,
+     "n": 9,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "recall@5_hit": {
+     "value": 0.0,
+     "n": 9,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "recall@10_hit": {
+     "value": 0.0,
+     "n": 9,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "mrr@10": {
+     "value": 0.0,
+     "n": 9,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "full_recall@5_multi_relevant": {
+     "value": 0.0,
+     "n": 4,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "group_recall@5_multi_fact": {
+     "value": 0.0,
+     "n": 1,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "full_recall@10_multi_relevant": {
+     "value": 0.0,
+     "n": 4,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "group_recall@10_multi_fact": {
+     "value": 0.0,
+     "n": 1,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "top1_score": {
+     "answerable_mean": 0.0,
+     "answerable_median": 0.0,
+     "unanswerable_mean": 0.0,
+     "unanswerable_median": 0.0,
+     "unanswerable_max": 0.0
+    },
+    "auroc_top1": {
+     "value": 0.5,
+     "n_pos": 9,
+     "n_neg": 4,
+     "ci95": [
+      0.5,
+      0.5
+     ]
+    },
+    "tau": -1e-06,
+    "correct_refusal": {
+     "value": 0.0,
+     "n": 4,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "false_refusal": {
+     "value": 0.0,
+     "n": 9,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    }
+   },
+   "insurance": {
+    "n_answerable": 6,
+    "n_unanswerable": 1,
+    "recall@1_hit": {
+     "value": 0.0,
+     "n": 6,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "recall@3_hit": {
+     "value": 0.0,
+     "n": 6,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "recall@5_hit": {
+     "value": 0.0,
+     "n": 6,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "recall@10_hit": {
+     "value": 0.0,
+     "n": 6,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "mrr@10": {
+     "value": 0.0,
+     "n": 6,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "full_recall@5_multi_relevant": {
+     "value": null,
+     "n": 0,
+     "ci95": null
+    },
+    "group_recall@5_multi_fact": {
+     "value": 0.0,
+     "n": 1,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "full_recall@10_multi_relevant": {
+     "value": null,
+     "n": 0,
+     "ci95": null
+    },
+    "group_recall@10_multi_fact": {
+     "value": 0.0,
+     "n": 1,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "top1_score": {
+     "answerable_mean": 0.0,
+     "answerable_median": 0.0,
+     "unanswerable_mean": 0.0,
+     "unanswerable_median": 0.0,
+     "unanswerable_max": 0.0
+    },
+    "auroc_top1": {
+     "value": 0.5,
+     "n_pos": 6,
+     "n_neg": 1,
+     "ci95": [
+      0.5,
+      0.5
+     ]
+    },
+    "tau": -1e-06,
+    "correct_refusal": {
+     "value": 0.0,
+     "n": 1,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "false_refusal": {
+     "value": 0.0,
+     "n": 6,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    }
+   },
+   "policies": {
+    "n_answerable": 13,
+    "n_unanswerable": 0,
+    "recall@1_hit": {
+     "value": 0.0,
+     "n": 13,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "recall@3_hit": {
+     "value": 0.0,
+     "n": 13,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "recall@5_hit": {
+     "value": 0.0,
+     "n": 13,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "recall@10_hit": {
+     "value": 0.0,
+     "n": 13,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "mrr@10": {
+     "value": 0.0,
+     "n": 13,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "full_recall@5_multi_relevant": {
+     "value": 0.0,
+     "n": 1,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "group_recall@5_multi_fact": {
+     "value": 0.0,
+     "n": 1,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "full_recall@10_multi_relevant": {
+     "value": 0.0,
+     "n": 1,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "group_recall@10_multi_fact": {
+     "value": 0.0,
+     "n": 1,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "top1_score": {
+     "answerable_mean": 0.0,
+     "answerable_median": 0.0,
+     "unanswerable_mean": null,
+     "unanswerable_median": null,
+     "unanswerable_max": null
+    },
+    "tau": -1e-06,
+    "correct_refusal": {
+     "value": null,
+     "n": 0,
+     "ci95": null
+    },
+    "false_refusal": {
+     "value": 0.0,
+     "n": 13,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    }
+   },
+   "prep": {
+    "n_answerable": 10,
+    "n_unanswerable": 2,
+    "recall@1_hit": {
+     "value": 0.0,
+     "n": 10,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "recall@3_hit": {
+     "value": 0.0,
+     "n": 10,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "recall@5_hit": {
+     "value": 0.0,
+     "n": 10,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "recall@10_hit": {
+     "value": 0.0,
+     "n": 10,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "mrr@10": {
+     "value": 0.0,
+     "n": 10,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "full_recall@5_multi_relevant": {
+     "value": 0.0,
+     "n": 1,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "group_recall@5_multi_fact": {
+     "value": 0.0,
+     "n": 1,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "full_recall@10_multi_relevant": {
+     "value": 0.0,
+     "n": 1,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "group_recall@10_multi_fact": {
+     "value": 0.0,
+     "n": 1,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "top1_score": {
+     "answerable_mean": 0.0,
+     "answerable_median": 0.0,
+     "unanswerable_mean": 0.0,
+     "unanswerable_median": 0.0,
+     "unanswerable_max": 0.0
+    },
+    "auroc_top1": {
+     "value": 0.5,
+     "n_pos": 10,
+     "n_neg": 2,
+     "ci95": [
+      0.5,
+      0.5
+     ]
+    },
+    "tau": -1e-06,
+    "correct_refusal": {
+     "value": 0.0,
+     "n": 2,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "false_refusal": {
+     "value": 0.0,
+     "n": 10,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    }
+   },
+   "pricing": {
+    "n_answerable": 11,
+    "n_unanswerable": 4,
+    "recall@1_hit": {
+     "value": 0.0,
+     "n": 11,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "recall@3_hit": {
+     "value": 0.0,
+     "n": 11,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "recall@5_hit": {
+     "value": 0.0,
+     "n": 11,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "recall@10_hit": {
+     "value": 0.0,
+     "n": 11,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "mrr@10": {
+     "value": 0.0,
+     "n": 11,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "full_recall@5_multi_relevant": {
+     "value": null,
+     "n": 0,
+     "ci95": null
+    },
+    "group_recall@5_multi_fact": {
+     "value": 0.0,
+     "n": 1,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "full_recall@10_multi_relevant": {
+     "value": null,
+     "n": 0,
+     "ci95": null
+    },
+    "group_recall@10_multi_fact": {
+     "value": 0.0,
+     "n": 1,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "top1_score": {
+     "answerable_mean": 0.0,
+     "answerable_median": 0.0,
+     "unanswerable_mean": 0.0,
+     "unanswerable_median": 0.0,
+     "unanswerable_max": 0.0
+    },
+    "auroc_top1": {
+     "value": 0.5,
+     "n_pos": 11,
+     "n_neg": 4,
+     "ci95": [
+      0.5,
+      0.5
+     ]
+    },
+    "tau": -1e-06,
+    "correct_refusal": {
+     "value": 0.0,
+     "n": 4,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "false_refusal": {
+     "value": 0.0,
+     "n": 11,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    }
+   },
+   "services": {
+    "n_answerable": 8,
+    "n_unanswerable": 5,
+    "recall@1_hit": {
+     "value": 0.0,
+     "n": 8,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "recall@3_hit": {
+     "value": 0.0,
+     "n": 8,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "recall@5_hit": {
+     "value": 0.0,
+     "n": 8,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "recall@10_hit": {
+     "value": 0.0,
+     "n": 8,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "mrr@10": {
+     "value": 0.0,
+     "n": 8,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "full_recall@5_multi_relevant": {
+     "value": 0.0,
+     "n": 1,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "group_recall@5_multi_fact": {
+     "value": null,
+     "n": 0,
+     "ci95": null
+    },
+    "full_recall@10_multi_relevant": {
+     "value": 0.0,
+     "n": 1,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "group_recall@10_multi_fact": {
+     "value": null,
+     "n": 0,
+     "ci95": null
+    },
+    "top1_score": {
+     "answerable_mean": 0.0,
+     "answerable_median": 0.0,
+     "unanswerable_mean": 0.0,
+     "unanswerable_median": 0.0,
+     "unanswerable_max": 0.0
+    },
+    "auroc_top1": {
+     "value": 0.5,
+     "n_pos": 8,
+     "n_neg": 5,
+     "ci95": [
+      0.5,
+      0.5
+     ]
+    },
+    "tau": -1e-06,
+    "correct_refusal": {
+     "value": 0.0,
+     "n": 5,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "false_refusal": {
+     "value": 0.0,
+     "n": 8,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    }
+   }
+  },
+  "by_source": {
+   "generated": {
+    "n_answerable": 57,
+    "n_unanswerable": 16,
+    "recall@1_hit": {
+     "value": 0.0,
+     "n": 57,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "recall@3_hit": {
+     "value": 0.0,
+     "n": 57,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "recall@5_hit": {
+     "value": 0.0,
+     "n": 57,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "recall@10_hit": {
+     "value": 0.0,
+     "n": 57,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "mrr@10": {
+     "value": 0.0,
+     "n": 57,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "full_recall@5_multi_relevant": {
+     "value": 0.0,
+     "n": 7,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "group_recall@5_multi_fact": {
+     "value": 0.0,
+     "n": 5,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "full_recall@10_multi_relevant": {
+     "value": 0.0,
+     "n": 7,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "group_recall@10_multi_fact": {
+     "value": 0.0,
+     "n": 5,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "top1_score": {
+     "answerable_mean": 0.0,
+     "answerable_median": 0.0,
+     "unanswerable_mean": 0.0,
+     "unanswerable_median": 0.0,
+     "unanswerable_max": 0.0
+    },
+    "auroc_top1": {
+     "value": 0.5,
+     "n_pos": 57,
+     "n_neg": 16,
+     "ci95": [
+      0.5,
+      0.5
+     ]
+    },
+    "tau": -1e-06,
+    "correct_refusal": {
+     "value": 0.0,
+     "n": 16,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "false_refusal": {
+     "value": 0.0,
+     "n": 57,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    }
+   }
+  },
+  "by_tag": {
+   "asr_noise": {
+    "n_answerable": 5,
+    "n_unanswerable": 0,
+    "recall@1_hit": {
+     "value": 0.0,
+     "n": 5,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "recall@3_hit": {
+     "value": 0.0,
+     "n": 5,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "recall@5_hit": {
+     "value": 0.0,
+     "n": 5,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "recall@10_hit": {
+     "value": 0.0,
+     "n": 5,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "mrr@10": {
+     "value": 0.0,
+     "n": 5,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "full_recall@5_multi_relevant": {
+     "value": null,
+     "n": 0,
+     "ci95": null
+    },
+    "group_recall@5_multi_fact": {
+     "value": null,
+     "n": 0,
+     "ci95": null
+    },
+    "full_recall@10_multi_relevant": {
+     "value": null,
+     "n": 0,
+     "ci95": null
+    },
+    "group_recall@10_multi_fact": {
+     "value": null,
+     "n": 0,
+     "ci95": null
+    },
+    "top1_score": {
+     "answerable_mean": 0.0,
+     "answerable_median": 0.0,
+     "unanswerable_mean": null,
+     "unanswerable_median": null,
+     "unanswerable_max": null
+    },
+    "tau": -1e-06,
+    "correct_refusal": {
+     "value": null,
+     "n": 0,
+     "ci95": null
+    },
+    "false_refusal": {
+     "value": 0.0,
+     "n": 5,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    }
+   },
+   "conflict": {
+    "n_answerable": 1,
+    "n_unanswerable": 0,
+    "recall@1_hit": {
+     "value": 0.0,
+     "n": 1,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "recall@3_hit": {
+     "value": 0.0,
+     "n": 1,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "recall@5_hit": {
+     "value": 0.0,
+     "n": 1,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "recall@10_hit": {
+     "value": 0.0,
+     "n": 1,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "mrr@10": {
+     "value": 0.0,
+     "n": 1,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "full_recall@5_multi_relevant": {
+     "value": null,
+     "n": 0,
+     "ci95": null
+    },
+    "group_recall@5_multi_fact": {
+     "value": null,
+     "n": 0,
+     "ci95": null
+    },
+    "full_recall@10_multi_relevant": {
+     "value": null,
+     "n": 0,
+     "ci95": null
+    },
+    "group_recall@10_multi_fact": {
+     "value": null,
+     "n": 0,
+     "ci95": null
+    },
+    "top1_score": {
+     "answerable_mean": 0.0,
+     "answerable_median": 0.0,
+     "unanswerable_mean": null,
+     "unanswerable_median": null,
+     "unanswerable_max": null
+    },
+    "tau": -1e-06,
+    "correct_refusal": {
+     "value": null,
+     "n": 0,
+     "ci95": null
+    },
+    "false_refusal": {
+     "value": 0.0,
+     "n": 1,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    }
+   },
+   "multi_doc": {
+    "n_answerable": 5,
+    "n_unanswerable": 0,
+    "recall@1_hit": {
+     "value": 0.0,
+     "n": 5,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "recall@3_hit": {
+     "value": 0.0,
+     "n": 5,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "recall@5_hit": {
+     "value": 0.0,
+     "n": 5,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "recall@10_hit": {
+     "value": 0.0,
+     "n": 5,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "mrr@10": {
+     "value": 0.0,
+     "n": 5,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "full_recall@5_multi_relevant": {
+     "value": null,
+     "n": 0,
+     "ci95": null
+    },
+    "group_recall@5_multi_fact": {
+     "value": 0.0,
+     "n": 5,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "full_recall@10_multi_relevant": {
+     "value": null,
+     "n": 0,
+     "ci95": null
+    },
+    "group_recall@10_multi_fact": {
+     "value": 0.0,
+     "n": 5,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "top1_score": {
+     "answerable_mean": 0.0,
+     "answerable_median": 0.0,
+     "unanswerable_mean": null,
+     "unanswerable_median": null,
+     "unanswerable_max": null
+    },
+    "tau": -1e-06,
+    "correct_refusal": {
+     "value": null,
+     "n": 0,
+     "ci95": null
+    },
+    "false_refusal": {
+     "value": 0.0,
+     "n": 5,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    }
+   },
+   "negative_answer": {
+    "n_answerable": 11,
+    "n_unanswerable": 0,
+    "recall@1_hit": {
+     "value": 0.0,
+     "n": 11,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "recall@3_hit": {
+     "value": 0.0,
+     "n": 11,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "recall@5_hit": {
+     "value": 0.0,
+     "n": 11,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "recall@10_hit": {
+     "value": 0.0,
+     "n": 11,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "mrr@10": {
+     "value": 0.0,
+     "n": 11,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "full_recall@5_multi_relevant": {
+     "value": 0.0,
+     "n": 3,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "group_recall@5_multi_fact": {
+     "value": null,
+     "n": 0,
+     "ci95": null
+    },
+    "full_recall@10_multi_relevant": {
+     "value": 0.0,
+     "n": 3,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "group_recall@10_multi_fact": {
+     "value": null,
+     "n": 0,
+     "ci95": null
+    },
+    "top1_score": {
+     "answerable_mean": 0.0,
+     "answerable_median": 0.0,
+     "unanswerable_mean": null,
+     "unanswerable_median": null,
+     "unanswerable_max": null
+    },
+    "tau": -1e-06,
+    "correct_refusal": {
+     "value": null,
+     "n": 0,
+     "ci95": null
+    },
+    "false_refusal": {
+     "value": 0.0,
+     "n": 11,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    }
+   },
+   "paraphrase": {
+    "n_answerable": 5,
+    "n_unanswerable": 0,
+    "recall@1_hit": {
+     "value": 0.0,
+     "n": 5,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "recall@3_hit": {
+     "value": 0.0,
+     "n": 5,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "recall@5_hit": {
+     "value": 0.0,
+     "n": 5,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "recall@10_hit": {
+     "value": 0.0,
+     "n": 5,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "mrr@10": {
+     "value": 0.0,
+     "n": 5,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "full_recall@5_multi_relevant": {
+     "value": 0.0,
+     "n": 2,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "group_recall@5_multi_fact": {
+     "value": null,
+     "n": 0,
+     "ci95": null
+    },
+    "full_recall@10_multi_relevant": {
+     "value": 0.0,
+     "n": 2,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "group_recall@10_multi_fact": {
+     "value": null,
+     "n": 0,
+     "ci95": null
+    },
+    "top1_score": {
+     "answerable_mean": 0.0,
+     "answerable_median": 0.0,
+     "unanswerable_mean": null,
+     "unanswerable_median": null,
+     "unanswerable_max": null
+    },
+    "tau": -1e-06,
+    "correct_refusal": {
+     "value": null,
+     "n": 0,
+     "ci95": null
+    },
+    "false_refusal": {
+     "value": 0.0,
+     "n": 5,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    }
+   }
+  },
+  "by_unanswerable_kind": {
+   "false_premise": {
+    "n_answerable": 0,
+    "n_unanswerable": 4,
+    "top1_score": {
+     "answerable_mean": null,
+     "answerable_median": null,
+     "unanswerable_mean": 0.0,
+     "unanswerable_median": 0.0,
+     "unanswerable_max": 0.0
+    },
+    "tau": -1e-06,
+    "correct_refusal": {
+     "value": 0.0,
+     "n": 4,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "false_refusal": {
+     "value": null,
+     "n": 0,
+     "ci95": null
+    }
+   },
+   "medical_advice": {
+    "n_answerable": 0,
+    "n_unanswerable": 4,
+    "top1_score": {
+     "answerable_mean": null,
+     "answerable_median": null,
+     "unanswerable_mean": 0.0,
+     "unanswerable_median": 0.0,
+     "unanswerable_max": 0.0
+    },
+    "tau": -1e-06,
+    "correct_refusal": {
+     "value": 0.0,
+     "n": 4,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "false_refusal": {
+     "value": null,
+     "n": 0,
+     "ci95": null
+    }
+   },
+   "near_miss": {
+    "n_answerable": 0,
+    "n_unanswerable": 3,
+    "top1_score": {
+     "answerable_mean": null,
+     "answerable_median": null,
+     "unanswerable_mean": 0.0,
+     "unanswerable_median": 0.0,
+     "unanswerable_max": 0.0
+    },
+    "tau": -1e-06,
+    "correct_refusal": {
+     "value": 0.0,
+     "n": 3,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "false_refusal": {
+     "value": null,
+     "n": 0,
+     "ci95": null
+    }
+   },
+   "out_of_corpus": {
+    "n_answerable": 0,
+    "n_unanswerable": 5,
+    "top1_score": {
+     "answerable_mean": null,
+     "answerable_median": null,
+     "unanswerable_mean": 0.0,
+     "unanswerable_median": 0.0,
+     "unanswerable_max": 0.0
+    },
+    "tau": -1e-06,
+    "correct_refusal": {
+     "value": 0.0,
+     "n": 5,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "false_refusal": {
+     "value": null,
+     "n": 0,
+     "ci95": null
+    }
+   }
+  },
+  "topic_predictor": {
+   "n_answerable": 57,
+   "coverage_answerable": {
+    "value": 0.7192982456140351,
+    "n": 57,
+    "ci95": [
+     0.6135964912280703,
+     0.8421052631578947
+    ]
+   },
+   "coverage_unanswerable": {
+    "value": 0.5,
+    "n": 16,
+    "ci95": [
+     0.25,
+     0.75
+    ]
+   },
+   "keeps_answer_when_covered": {
+    "value": 0.8292682926829268,
+    "n": 41,
+    "ci95": [
+     0.7073170731707317,
+     0.926829268292683
+    ]
+   },
+   "exact_when_covered": {
+    "value": 0.4146341463414634,
+    "n": 41,
+    "ci95": [
+     0.2682926829268293,
+     0.5609756097560976
+    ]
+   },
+   "superset_when_covered": {
+    "value": 0.7804878048780488,
+    "n": 41,
+    "ci95": [
+     0.6341463414634146,
+     0.9024390243902439
+    ]
+   },
+   "mean_predicted_size": 1.6829268292682926,
+   "mean_gold_size": 1.1578947368421053,
+   "drops_answer_ids": [
+    "q001",
+    "q020",
+    "q023",
+    "q074",
+    "q117",
+    "q135",
+    "q138"
+   ]
+  },
+  "topic_filter_applied": {
+   "filter": "none",
+   "questions_filtered": 0,
+   "answerable_filtered": 0,
+   "answer_excluded_by_filter": []
+  }
+ },
+ "latency_ms": {
+  "lexical": {
+   "p50": 0.145,
+   "p95": 0.32039999999999946,
+   "n": 73
+  },
+  "total": {
+   "p50": 0.732,
+   "p95": 1.2873999999999994,
+   "n": 73
+  }
+ },
+ "checks": {
+  "access_paths": [
+   "n/a"
+  ],
+  "questions_with_unsorted_scores": [],
+  "questions_with_fewer_than_k_hits": [
+   "q001",
+   "q008",
+   "q009",
+   "q010",
+   "q013",
+   "q014",
+   "q016",
+   "q017",
+   "q020",
+   "q023",
+   "q026",
+   "q029",
+   "q030",
+   "q033",
+   "q035",
+   "q036",
+   "q040",
+   "q042",
+   "q043",
+   "q046",
+   "q048",
+   "q051",
+   "q056",
+   "q059",
+   "q063",
+   "q064",
+   "q068",
+   "q070",
+   "q074",
+   "q075",
+   "q079",
+   "q081",
+   "q082",
+   "q085",
+   "q086",
+   "q089",
+   "q090",
+   "q097",
+   "q098",
+   "q099",
+   "q100",
+   "q108",
+   "q110",
+   "q111",
+   "q113",
+   "q116",
+   "q117",
+   "q118",
+   "q119",
+   "q120",
+   "q123",
+   "q124",
+   "q128",
+   "q130",
+   "q135",
+   "q137",
+   "q138",
+   "q144",
+   "q146",
+   "q148",
+   "q149",
+   "q150",
+   "q153",
+   "q154",
+   "q160",
+   "q161",
+   "q163",
+   "q164",
+   "q167",
+   "q172",
+   "q174",
+   "q175",
+   "q180"
+  ]
+ },
+ "questions": [
+  {
+   "id": "q001",
+   "question": "um, if I'm paying out of pocket, what would the very first appointment with a physio run me?",
+   "source": "generated",
+   "split": "dev",
+   "category": "pricing",
+   "answerable": true,
+   "unanswerable_kind": null,
+   "tags": [],
+   "evidence_mode": "any",
+   "top": [],
+   "relevant_ranks": [],
+   "relevant_total": 1,
+   "group_first_ranks": [
+    null
+   ],
+   "answer_rank": null,
+   "context_tokens": {
+    "top3": 0,
+    "top5": 0
+   },
+   "top1_score": 0.0,
+   "scores_sorted": true,
+   "access_path": "n/a",
+   "predicted_topics": [
+    "general",
+    "policies"
+   ],
+   "gold_topics": [
+    "pricing"
+   ],
+   "filter_topics": null,
+   "filter_drops_answer": false,
+   "predicted_drops_answer": true,
+   "timings_ms": {
+    "lexical": 0.611,
+    "total": 1.504
+   },
+   "refused": false
+  },
+  {
+   "id": "q008",
+   "question": "after the first physio, what do the regular forty-five minute ones cost for someone who's been before?",
+   "source": "generated",
+   "split": "dev",
+   "category": "pricing",
+   "answerable": true,
+   "unanswerable_kind": null,
+   "tags": [],
+   "evidence_mode": "any",
+   "top": [],
+   "relevant_ranks": [],
+   "relevant_total": 1,
+   "group_first_ranks": [
+    null
+   ],
+   "answer_rank": null,
+   "context_tokens": {
+    "top3": 0,
+    "top5": 0
+   },
+   "top1_score": 0.0,
+   "scores_sorted": true,
+   "access_path": "n/a",
+   "predicted_topics": [
+    "policies",
+    "pricing"
+   ],
+   "gold_topics": [
+    "pricing"
+   ],
+   "filter_topics": null,
+   "filter_drops_answer": false,
+   "predicted_drops_answer": false,
+   "timings_ms": {
+    "lexical": 0.29,
+    "total": 1.017
+   },
+   "refused": false
+  },
+  {
+   "id": "q009",
+   "question": "is there a cheaper half hour option once I'm a few sessions into physio? what's that price",
+   "source": "generated",
+   "split": "dev",
+   "category": "pricing",
+   "answerable": true,
+   "unanswerable_kind": null,
+   "tags": [],
+   "evidence_mode": "any",
+   "top": [],
+   "relevant_ranks": [],
+   "relevant_total": 1,
+   "group_first_ranks": [
+    null
+   ],
+   "answer_rank": null,
+   "context_tokens": {
+    "top3": 0,
+    "top5": 0
+   },
+   "top1_score": 0.0,
+   "scores_sorted": true,
+   "access_path": "n/a",
+   "predicted_topics": [
+    "general",
+    "policies",
+    "pricing"
+   ],
+   "gold_topics": [
+    "pricing"
+   ],
+   "filter_topics": null,
+   "filter_drops_answer": false,
+   "predicted_drops_answer": false,
+   "timings_ms": {
+    "lexical": 0.521,
+    "total": 1.267
+   },
+   "refused": false
+  },
+  {
+   "id": "q010",
+   "question": "how much do you charge just for taking my blood, not the tests themselves",
+   "source": "generated",
+   "split": "dev",
+   "category": "pricing",
+   "answerable": true,
+   "unanswerable_kind": null,
+   "tags": [],
+   "evidence_mode": "any",
+   "top": [],
+   "relevant_ranks": [],
+   "relevant_total": 1,
+   "group_first_ranks": [
+    null
+   ],
+   "answer_rank": null,
+   "context_tokens": {
+    "top3": 0,
+    "top5": 0
+   },
+   "top1_score": 0.0,
+   "scores_sorted": true,
+   "access_path": "n/a",
+   "predicted_topics": [
+    "policies",
+    "pricing"
+   ],
+   "gold_topics": [
+    "pricing"
+   ],
+   "filter_topics": null,
+   "filter_drops_answer": false,
+   "predicted_drops_answer": false,
+   "timings_ms": {
+    "lexical": 0.553,
+    "total": 1.477
+   },
+   "refused": false
+  },
+  {
+   "id": "q013",
+   "question": "I've got this little thing on my neck I want taken off, what's the price for that, it's my first time there",
+   "source": "generated",
+   "split": "dev",
+   "category": "pricing",
+   "answerable": true,
+   "unanswerable_kind": null,
+   "tags": [
+    "paraphrase"
+   ],
+   "evidence_mode": "any",
+   "top": [],
+   "relevant_ranks": [],
+   "relevant_total": 1,
+   "group_first_ranks": [
+    null
+   ],
+   "answer_rank": null,
+   "context_tokens": {
+    "top3": 0,
+    "top5": 0
+   },
+   "top1_score": 0.0,
+   "scores_sorted": true,
+   "access_path": "n/a",
+   "predicted_topics": [
+    "policies",
+    "pricing"
+   ],
+   "gold_topics": [
+    "pricing"
+   ],
+   "filter_topics": null,
+   "filter_drops_answer": false,
+   "predicted_drops_answer": false,
+   "timings_ms": {
+    "lexical": 0.357,
+    "total": 1.318
+   },
+   "refused": false
+  },
+  {
+   "id": "q014",
+   "question": "I sliced my hand cooking, what does it cost to get it sewn up there if I'm a new patient?",
+   "source": "generated",
+   "split": "dev",
+   "category": "pricing",
+   "answerable": true,
+   "unanswerable_kind": null,
+   "tags": [
+    "paraphrase"
+   ],
+   "evidence_mode": "any",
+   "top": [],
+   "relevant_ranks": [],
+   "relevant_total": 1,
+   "group_first_ranks": [
+    null
+   ],
+   "answer_rank": null,
+   "context_tokens": {
+    "top3": 0,
+    "top5": 0
+   },
+   "top1_score": 0.0,
+   "scores_sorted": true,
+   "access_path": "n/a",
+   "predicted_topics": [
+    "general",
+    "policies",
+    "pricing"
+   ],
+   "gold_topics": [
+    "pricing"
+   ],
+   "filter_topics": null,
+   "filter_drops_answer": false,
+   "predicted_drops_answer": false,
+   "timings_ms": {
+    "lexical": 0.295,
+    "total": 1.156
+   },
+   "refused": false
+  },
+  {
+   "id": "q016",
+   "question": "my ears feel plugged up, how much to have someone clean them out?",
+   "source": "generated",
+   "split": "dev",
+   "category": "pricing",
+   "answerable": true,
+   "unanswerable_kind": null,
+   "tags": [
+    "paraphrase"
+   ],
+   "evidence_mode": "any",
+   "top": [],
+   "relevant_ranks": [],
+   "relevant_total": 1,
+   "group_first_ranks": [
+    null
+   ],
+   "answer_rank": null,
+   "context_tokens": {
+    "top3": 0,
+    "top5": 0
+   },
+   "top1_score": 0.0,
+   "scores_sorted": true,
+   "access_path": "n/a",
+   "predicted_topics": [
+    "policies",
+    "pricing"
+   ],
+   "gold_topics": [
+    "pricing"
+   ],
+   "filter_topics": null,
+   "filter_drops_answer": false,
+   "predicted_drops_answer": false,
+   "timings_ms": {
+    "lexical": 0.25,
+    "total": 1.136
+   },
+   "refused": false
+  },
+  {
+   "id": "q017",
+   "question": "if I need proof for my boss that I was ill, is there a fee for the doctor to write that up?",
+   "source": "generated",
+   "split": "dev",
+   "category": "pricing",
+   "answerable": true,
+   "unanswerable_kind": null,
+   "tags": [],
+   "evidence_mode": "any",
+   "top": [],
+   "relevant_ranks": [],
+   "relevant_total": 1,
+   "group_first_ranks": [
+    null
+   ],
+   "answer_rank": null,
+   "context_tokens": {
+    "top3": 0,
+    "top5": 0
+   },
+   "top1_score": 0.0,
+   "scores_sorted": true,
+   "access_path": "n/a",
+   "predicted_topics": [
+    "policies",
+    "pricing"
+   ],
+   "gold_topics": [
+    "pricing"
+   ],
+   "filter_topics": null,
+   "filter_drops_answer": false,
+   "predicted_drops_answer": false,
+   "timings_ms": {
+    "lexical": 0.275,
+    "total": 1.201
+   },
+   "refused": false
+  },
+  {
+   "id": "q020",
+   "question": "what do I pay for a tetnis booster if I don't have coverage?",
+   "source": "generated",
+   "split": "dev",
+   "category": "pricing",
+   "answerable": true,
+   "unanswerable_kind": null,
+   "tags": [
+    "asr_noise"
+   ],
+   "evidence_mode": "any",
+   "top": [],
+   "relevant_ranks": [],
+   "relevant_total": 1,
+   "group_first_ranks": [
+    null
+   ],
+   "answer_rank": null,
+   "context_tokens": {
+    "top3": 0,
+    "top5": 0
+   },
+   "top1_score": 0.0,
+   "scores_sorted": true,
+   "access_path": "n/a",
+   "predicted_topics": [
+    "insurance",
+    "policies"
+   ],
+   "gold_topics": [
+    "services"
+   ],
+   "filter_topics": null,
+   "filter_drops_answer": false,
+   "predicted_drops_answer": true,
+   "timings_ms": {
+    "lexical": 0.263,
+    "total": 1.103
+   },
+   "refused": false
+  },
+  {
+   "id": "q023",
+   "question": "I'm new and I'd pay cash on the day, so with whatever discount you do, what would a first physio assessment come to?",
+   "source": "generated",
+   "split": "dev",
+   "category": "pricing",
+   "answerable": true,
+   "unanswerable_kind": null,
+   "tags": [
+    "multi_doc"
+   ],
+   "evidence_mode": "all",
+   "top": [],
+   "relevant_ranks": [],
+   "relevant_total": 2,
+   "group_first_ranks": [
+    null,
+    null
+   ],
+   "answer_rank": null,
+   "context_tokens": {
+    "top3": 0,
+    "top5": 0
+   },
+   "top1_score": 0.0,
+   "scores_sorted": true,
+   "access_path": "n/a",
+   "predicted_topics": [
+    "policies",
+    "prep"
+   ],
+   "gold_topics": [
+    "policies",
+    "pricing"
+   ],
+   "filter_topics": null,
+   "filter_drops_answer": false,
+   "predicted_drops_answer": true,
+   "timings_ms": {
+    "lexical": 0.265,
+    "total": 1.037
+   },
+   "refused": false
+  },
+  {
+   "id": "q026",
+   "question": "what are you charging these days for the measles mumps rubella jab?",
+   "source": "generated",
+   "split": "dev",
+   "category": "pricing",
+   "answerable": true,
+   "unanswerable_kind": null,
+   "tags": [],
+   "evidence_mode": "any",
+   "top": [],
+   "relevant_ranks": [],
+   "relevant_total": 1,
+   "group_first_ranks": [
+    null
+   ],
+   "answer_rank": null,
+   "context_tokens": {
+    "top3": 0,
+    "top5": 0
+   },
+   "top1_score": 0.0,
+   "scores_sorted": true,
+   "access_path": "n/a",
+   "predicted_topics": [
+    "policies",
+    "pricing",
+    "services"
+   ],
+   "gold_topics": [
+    "services"
+   ],
+   "filter_topics": null,
+   "filter_drops_answer": false,
+   "predicted_drops_answer": false,
+   "timings_ms": {
+    "lexical": 0.247,
+    "total": 1.066
+   },
+   "refused": false
+  },
+  {
+   "id": "q029",
+   "question": "how far ahead do I have to let you know if I can't make it?",
+   "source": "generated",
+   "split": "dev",
+   "category": "policies",
+   "answerable": true,
+   "unanswerable_kind": null,
+   "tags": [
+    "paraphrase"
+   ],
+   "evidence_mode": "any",
+   "top": [],
+   "relevant_ranks": [],
+   "relevant_total": 2,
+   "group_first_ranks": [
+    null,
+    null
+   ],
+   "answer_rank": null,
+   "context_tokens": {
+    "top3": 0,
+    "top5": 0
+   },
+   "top1_score": 0.0,
+   "scores_sorted": true,
+   "access_path": "n/a",
+   "predicted_topics": null,
+   "gold_topics": [
+    "general",
+    "policies"
+   ],
+   "filter_topics": null,
+   "filter_drops_answer": false,
+   "predicted_drops_answer": false,
+   "timings_ms": {
+    "lexical": 0.231,
+    "total": 1.055
+   },
+   "refused": false
+  },
+  {
+   "id": "q030",
+   "question": "it's late at night, can I still call off my appointment online somehow?",
+   "source": "generated",
+   "split": "dev",
+   "category": "policies",
+   "answerable": true,
+   "unanswerable_kind": null,
+   "tags": [],
+   "evidence_mode": "any",
+   "top": [],
+   "relevant_ranks": [],
+   "relevant_total": 1,
+   "group_first_ranks": [
+    null
+   ],
+   "answer_rank": null,
+   "context_tokens": {
+    "top3": 0,
+    "top5": 0
+   },
+   "top1_score": 0.0,
+   "scores_sorted": true,
+   "access_path": "n/a",
+   "predicted_topics": [
+    "general",
+    "policies"
+   ],
+   "gold_topics": [
+    "policies"
+   ],
+   "filter_topics": null,
+   "filter_drops_answer": false,
+   "predicted_drops_answer": false,
+   "timings_ms": {
+    "lexical": 0.212,
+    "total": 1.014
+   },
+   "refused": false
+  },
+  {
+   "id": "q033",
+   "question": "what's the penalty if I cancel my fizzio tomorrow, it's less than a day away",
+   "source": "generated",
+   "split": "dev",
+   "category": "policies",
+   "answerable": true,
+   "unanswerable_kind": null,
+   "tags": [
+    "asr_noise"
+   ],
+   "evidence_mode": "any",
+   "top": [],
+   "relevant_ranks": [],
+   "relevant_total": 1,
+   "group_first_ranks": [
+    null
+   ],
+   "answer_rank": null,
+   "context_tokens": {
+    "top3": 0,
+    "top5": 0
+   },
+   "top1_score": 0.0,
+   "scores_sorted": true,
+   "access_path": "n/a",
+   "predicted_topics": [
+    "policies"
+   ],
+   "gold_topics": [
+    "policies"
+   ],
+   "filter_topics": null,
+   "filter_drops_answer": false,
+   "predicted_drops_answer": false,
+   "timings_ms": {
+    "lexical": 0.24,
+    "total": 1.035
+   },
+   "refused": false
+  },
+  {
+   "id": "q035",
+   "question": "how much do you bill if someone skips a physio session without calling?",
+   "source": "generated",
+   "split": "dev",
+   "category": "policies",
+   "answerable": true,
+   "unanswerable_kind": null,
+   "tags": [],
+   "evidence_mode": "any",
+   "top": [],
+   "relevant_ranks": [],
+   "relevant_total": 1,
+   "group_first_ranks": [
+    null
+   ],
+   "answer_rank": null,
+   "context_tokens": {
+    "top3": 0,
+    "top5": 0
+   },
+   "top1_score": 0.0,
+   "scores_sorted": true,
+   "access_path": "n/a",
+   "predicted_topics": [
+    "policies",
+    "pricing"
+   ],
+   "gold_topics": [
+    "policies"
+   ],
+   "filter_topics": null,
+   "filter_drops_answer": false,
+   "predicted_drops_answer": false,
+   "timings_ms": {
+    "lexical": 0.258,
+    "total": 1.062
+   },
+   "refused": false
+  },
+  {
+   "id": "q036",
+   "question": "my plan pays for most stuff, would it also handle the fee for skipping an appointment?",
+   "source": "generated",
+   "split": "dev",
+   "category": "policies",
+   "answerable": true,
+   "unanswerable_kind": null,
+   "tags": [
+    "negative_answer"
+   ],
+   "evidence_mode": "any",
+   "top": [],
+   "relevant_ranks": [],
+   "relevant_total": 1,
+   "group_first_ranks": [
+    null
+   ],
+   "answer_rank": null,
+   "context_tokens": {
+    "top3": 0,
+    "top5": 0
+   },
+   "top1_score": 0.0,
+   "scores_sorted": true,
+   "access_path": "n/a",
+   "predicted_topics": [
+    "general",
+    "policies",
+    "pricing"
+   ],
+   "gold_topics": [
+    "policies"
+   ],
+   "filter_topics": null,
+   "filter_drops_answer": false,
+   "predicted_drops_answer": false,
+   "timings_ms": {
+    "lexical": 0.296,
+    "total": 1.888
+   },
+   "refused": false
+  },
+  {
+   "id": "q040",
+   "question": "traffic's terrible, if I roll in twenty minutes after my time will they still see me?",
+   "source": "generated",
+   "split": "dev",
+   "category": "policies",
+   "answerable": true,
+   "unanswerable_kind": null,
+   "tags": [],
+   "evidence_mode": "any",
+   "top": [],
+   "relevant_ranks": [],
+   "relevant_total": 1,
+   "group_first_ranks": [
+    null
+   ],
+   "answer_rank": null,
+   "context_tokens": {
+    "top3": 0,
+    "top5": 0
+   },
+   "top1_score": 0.0,
+   "scores_sorted": true,
+   "access_path": "n/a",
+   "predicted_topics": null,
+   "gold_topics": [
+    "policies"
+   ],
+   "filter_topics": null,
+   "filter_drops_answer": false,
+   "predicted_drops_answer": false,
+   "timings_ms": {
+    "lexical": 0.226,
+    "total": 1.03
+   },
+   "refused": false
+  },
+  {
+   "id": "q042",
+   "question": "the doctor always seems behind schedule, do I just have to sit there forever?",
+   "source": "generated",
+   "split": "dev",
+   "category": "policies",
+   "answerable": true,
+   "unanswerable_kind": null,
+   "tags": [],
+   "evidence_mode": "any",
+   "top": [],
+   "relevant_ranks": [],
+   "relevant_total": 1,
+   "group_first_ranks": [
+    null
+   ],
+   "answer_rank": null,
+   "context_tokens": {
+    "top3": 0,
+    "top5": 0
+   },
+   "top1_score": 0.0,
+   "scores_sorted": true,
+   "access_path": "n/a",
+   "predicted_topics": null,
+   "gold_topics": [
+    "policies"
+   ],
+   "filter_topics": null,
+   "filter_drops_answer": false,
+   "predicted_drops_answer": false,
+   "timings_ms": {
+    "lexical": 0.255,
+    "total": 1.053
+   },
+   "refused": false
+  },
+  {
+   "id": "q043",
+   "question": "which credit cards can I use there?",
+   "source": "generated",
+   "split": "dev",
+   "category": "policies",
+   "answerable": true,
+   "unanswerable_kind": null,
+   "tags": [],
+   "evidence_mode": "any",
+   "top": [],
+   "relevant_ranks": [],
+   "relevant_total": 1,
+   "group_first_ranks": [
+    null
+   ],
+   "answer_rank": null,
+   "context_tokens": {
+    "top3": 0,
+    "top5": 0
+   },
+   "top1_score": 0.0,
+   "scores_sorted": true,
+   "access_path": "n/a",
+   "predicted_topics": null,
+   "gold_topics": [
+    "policies"
+   ],
+   "filter_topics": null,
+   "filter_drops_answer": false,
+   "predicted_drops_answer": false,
+   "timings_ms": {
+    "lexical": 0.22,
+    "total": 1.021
+   },
+   "refused": false
+  },
+  {
+   "id": "q046",
+   "question": "the pre-tax medical spending card from my job, does that work for paying you?",
+   "source": "generated",
+   "split": "dev",
+   "category": "policies",
+   "answerable": true,
+   "unanswerable_kind": null,
+   "tags": [],
+   "evidence_mode": "any",
+   "top": [],
+   "relevant_ranks": [],
+   "relevant_total": 1,
+   "group_first_ranks": [
+    null
+   ],
+   "answer_rank": null,
+   "context_tokens": {
+    "top3": 0,
+    "top5": 0
+   },
+   "top1_score": 0.0,
+   "scores_sorted": true,
+   "access_path": "n/a",
+   "predicted_topics": [
+    "policies"
+   ],
+   "gold_topics": [
+    "policies"
+   ],
+   "filter_topics": null,
+   "filter_drops_answer": false,
+   "predicted_drops_answer": false,
+   "timings_ms": {
+    "lexical": 0.275,
+    "total": 1.102
+   },
+   "refused": false
+  },
+  {
+   "id": "q048",
+   "question": "if I can't pay my bill for a couple of months, what happens?",
+   "source": "generated",
+   "split": "dev",
+   "category": "policies",
+   "answerable": true,
+   "unanswerable_kind": null,
+   "tags": [],
+   "evidence_mode": "any",
+   "top": [],
+   "relevant_ranks": [],
+   "relevant_total": 1,
+   "group_first_ranks": [
+    null
+   ],
+   "answer_rank": null,
+   "context_tokens": {
+    "top3": 0,
+    "top5": 0
+   },
+   "top1_score": 0.0,
+   "scores_sorted": true,
+   "access_path": "n/a",
+   "predicted_topics": [
+    "policies"
+   ],
+   "gold_topics": [
+    "policies"
+   ],
+   "filter_topics": null,
+   "filter_drops_answer": false,
+   "predicted_drops_answer": false,
+   "timings_ms": {
+    "lexical": 0.183,
+    "total": 0.886
+   },
+   "refused": false
+  },
+  {
+   "id": "q051",
+   "question": "once I ask for my full chart, how long until I actually get it?",
+   "source": "generated",
+   "split": "dev",
+   "category": "policies",
+   "answerable": true,
+   "unanswerable_kind": null,
+   "tags": [],
+   "evidence_mode": "any",
+   "top": [],
+   "relevant_ranks": [],
+   "relevant_total": 1,
+   "group_first_ranks": [
+    null
+   ],
+   "answer_rank": null,
+   "context_tokens": {
+    "top3": 0,
+    "top5": 0
+   },
+   "top1_score": 0.0,
+   "scores_sorted": true,
+   "access_path": "n/a",
+   "predicted_topics": null,
+   "gold_topics": [
+    "policies"
+   ],
+   "filter_topics": null,
+   "filter_drops_answer": false,
+   "predicted_drops_answer": false,
+   "timings_ms": {
+    "lexical": 0.237,
+    "total": 0.947
+   },
+   "refused": false
+  },
+  {
+   "id": "q056",
+   "question": "as a parent will I be able to see everything in my teenager's chart?",
+   "source": "generated",
+   "split": "dev",
+   "category": "policies",
+   "answerable": true,
+   "unanswerable_kind": null,
+   "tags": [
+    "negative_answer"
+   ],
+   "evidence_mode": "any",
+   "top": [],
+   "relevant_ranks": [],
+   "relevant_total": 1,
+   "group_first_ranks": [
+    null
+   ],
+   "answer_rank": null,
+   "context_tokens": {
+    "top3": 0,
+    "top5": 0
+   },
+   "top1_score": 0.0,
+   "scores_sorted": true,
+   "access_path": "n/a",
+   "predicted_topics": [
+    "policies"
+   ],
+   "gold_topics": [
+    "policies"
+   ],
+   "filter_topics": null,
+   "filter_drops_answer": false,
+   "predicted_drops_answer": false,
+   "timings_ms": {
+    "lexical": 0.186,
+    "total": 0.829
+   },
+   "refused": false
+  },
+  {
+   "id": "q059",
+   "question": "if I'm a few minutes late logging into my video appointment, what happens and is there a fee?",
+   "source": "generated",
+   "split": "dev",
+   "category": "policies",
+   "answerable": true,
+   "unanswerable_kind": null,
+   "tags": [
+    "multi_doc"
+   ],
+   "evidence_mode": "all",
+   "top": [],
+   "relevant_ranks": [],
+   "relevant_total": 2,
+   "group_first_ranks": [
+    null,
+    null
+   ],
+   "answer_rank": null,
+   "context_tokens": {
+    "top3": 0,
+    "top5": 0
+   },
+   "top1_score": 0.0,
+   "scores_sorted": true,
+   "access_path": "n/a",
+   "predicted_topics": null,
+   "gold_topics": [
+    "policies"
+   ],
+   "filter_topics": null,
+   "filter_drops_answer": false,
+   "predicted_drops_answer": false,
+   "timings_ms": {
+    "lexical": 0.236,
+    "total": 1.041
+   },
+   "refused": false
+  },
+  {
+   "id": "q063",
+   "question": "my employer switched us to Summit Direct, an HMO, does that rule you out for me?",
+   "source": "generated",
+   "split": "dev",
+   "category": "insurance",
+   "answerable": true,
+   "unanswerable_kind": null,
+   "tags": [
+    "negative_answer"
+   ],
+   "evidence_mode": "any",
+   "top": [],
+   "relevant_ranks": [],
+   "relevant_total": 1,
+   "group_first_ranks": [
+    null
+   ],
+   "answer_rank": null,
+   "context_tokens": {
+    "top3": 0,
+    "top5": 0
+   },
+   "top1_score": 0.0,
+   "scores_sorted": true,
+   "access_path": "n/a",
+   "predicted_topics": null,
+   "gold_topics": [
+    "insurance"
+   ],
+   "filter_topics": null,
+   "filter_drops_answer": false,
+   "predicted_drops_answer": false,
+   "timings_ms": {
+    "lexical": 0.228,
+    "total": 0.995
+   },
+   "refused": false
+  },
+  {
+   "id": "q064",
+   "question": "my mom has the Pinecrest senior plan, can she go to your clinic with it?",
+   "source": "generated",
+   "split": "dev",
+   "category": "insurance",
+   "answerable": true,
+   "unanswerable_kind": null,
+   "tags": [],
+   "evidence_mode": "any",
+   "top": [],
+   "relevant_ranks": [],
+   "relevant_total": 1,
+   "group_first_ranks": [
+    null
+   ],
+   "answer_rank": null,
+   "context_tokens": {
+    "top3": 0,
+    "top5": 0
+   },
+   "top1_score": 0.0,
+   "scores_sorted": true,
+   "access_path": "n/a",
+   "predicted_topics": null,
+   "gold_topics": [
+    "insurance"
+   ],
+   "filter_topics": null,
+   "filter_drops_answer": false,
+   "predicted_drops_answer": false,
+   "timings_ms": {
+    "lexical": 0.224,
+    "total": 0.961
+   },
+   "refused": false
+  },
+  {
+   "id": "q068",
+   "question": "can the front desk tell me exactly how much my insurer is going to cover?",
+   "source": "generated",
+   "split": "dev",
+   "category": "insurance",
+   "answerable": true,
+   "unanswerable_kind": null,
+   "tags": [
+    "negative_answer"
+   ],
+   "evidence_mode": "any",
+   "top": [],
+   "relevant_ranks": [],
+   "relevant_total": 1,
+   "group_first_ranks": [
+    null
+   ],
+   "answer_rank": null,
+   "context_tokens": {
+    "top3": 0,
+    "top5": 0
+   },
+   "top1_score": 0.0,
+   "scores_sorted": true,
+   "access_path": "n/a",
+   "predicted_topics": [
+    "insurance",
+    "policies",
+    "pricing"
+   ],
+   "gold_topics": [
+    "insurance"
+   ],
+   "filter_topics": null,
+   "filter_drops_answer": false,
+   "predicted_drops_answer": false,
+   "timings_ms": {
+    "lexical": 0.233,
+    "total": 0.965
+   },
+   "refused": false
+  },
+  {
+   "id": "q070",
+   "question": "my insurance company denied the claim from my last visit, who should I call?",
+   "source": "generated",
+   "split": "dev",
+   "category": "insurance",
+   "answerable": true,
+   "unanswerable_kind": null,
+   "tags": [],
+   "evidence_mode": "any",
+   "top": [],
+   "relevant_ranks": [],
+   "relevant_total": 1,
+   "group_first_ranks": [
+    null
+   ],
+   "answer_rank": null,
+   "context_tokens": {
+    "top3": 0,
+    "top5": 0
+   },
+   "top1_score": 0.0,
+   "scores_sorted": true,
+   "access_path": "n/a",
+   "predicted_topics": [
+    "insurance"
+   ],
+   "gold_topics": [
+    "insurance"
+   ],
+   "filter_topics": null,
+   "filter_drops_answer": false,
+   "predicted_drops_answer": false,
+   "timings_ms": {
+    "lexical": 0.247,
+    "total": 1.143
+   },
+   "refused": false
+  },
+  {
+   "id": "q074",
+   "question": "I've got Northwind, how many physio sessions does it cover, and do I need a referral from a doctor to book with you?",
+   "source": "generated",
+   "split": "dev",
+   "category": "insurance",
+   "answerable": true,
+   "unanswerable_kind": null,
+   "tags": [
+    "multi_doc"
+   ],
+   "evidence_mode": "all",
+   "top": [],
+   "relevant_ranks": [],
+   "relevant_total": 2,
+   "group_first_ranks": [
+    null,
+    null
+   ],
+   "answer_rank": null,
+   "context_tokens": {
+    "top3": 0,
+    "top5": 0
+   },
+   "top1_score": 0.0,
+   "scores_sorted": true,
+   "access_path": "n/a",
+   "predicted_topics": [
+    "general",
+    "insurance",
+    "policies"
+   ],
+   "gold_topics": [
+    "insurance",
+    "services"
+   ],
+   "filter_topics": null,
+   "filter_drops_answer": false,
+   "predicted_drops_answer": true,
+   "timings_ms": {
+    "lexical": 0.162,
+    "total": 0.868
+   },
+   "refused": false
+  },
+  {
+   "id": "q075",
+   "question": "does blue harbour care count as one you take?",
+   "source": "generated",
+   "split": "dev",
+   "category": "insurance",
+   "answerable": true,
+   "unanswerable_kind": null,
+   "tags": [
+    "asr_noise"
+   ],
+   "evidence_mode": "any",
+   "top": [],
+   "relevant_ranks": [],
+   "relevant_total": 1,
+   "group_first_ranks": [
+    null
+   ],
+   "answer_rank": null,
+   "context_tokens": {
+    "top3": 0,
+    "top5": 0
+   },
+   "top1_score": 0.0,
+   "scores_sorted": true,
+   "access_path": "n/a",
+   "predicted_topics": null,
+   "gold_topics": [
+    "insurance"
+   ],
+   "filter_topics": null,
+   "filter_drops_answer": false,
+   "predicted_drops_answer": false,
+   "timings_ms": {
+    "lexical": 0.145,
+    "total": 0.775
+   },
+   "refused": false
+  },
+  {
+   "id": "q079",
+   "question": "I usually jog in the morning, is that okay the day of my bloodwork?",
+   "source": "generated",
+   "split": "dev",
+   "category": "prep",
+   "answerable": true,
+   "unanswerable_kind": null,
+   "tags": [],
+   "evidence_mode": "any",
+   "top": [],
+   "relevant_ranks": [],
+   "relevant_total": 1,
+   "group_first_ranks": [
+    null
+   ],
+   "answer_rank": null,
+   "context_tokens": {
+    "top3": 0,
+    "top5": 0
+   },
+   "top1_score": 0.0,
+   "scores_sorted": true,
+   "access_path": "n/a",
+   "predicted_topics": [
+    "prep"
+   ],
+   "gold_topics": [
+    "prep"
+   ],
+   "filter_topics": null,
+   "filter_drops_answer": false,
+   "predicted_drops_answer": false,
+   "timings_ms": {
+    "lexical": 0.186,
+    "total": 0.864
+   },
+   "refused": false
+  },
+  {
+   "id": "q081",
+   "question": "what hours can I come in to get blood drawn?",
+   "source": "generated",
+   "split": "dev",
+   "category": "prep",
+   "answerable": true,
+   "unanswerable_kind": null,
+   "tags": [],
+   "evidence_mode": "any",
+   "top": [],
+   "relevant_ranks": [],
+   "relevant_total": 2,
+   "group_first_ranks": [
+    null
+   ],
+   "answer_rank": null,
+   "context_tokens": {
+    "top3": 0,
+    "top5": 0
+   },
+   "top1_score": 0.0,
+   "scores_sorted": true,
+   "access_path": "n/a",
+   "predicted_topics": [
+    "general"
+   ],
+   "gold_topics": [
+    "general",
+    "prep"
+   ],
+   "filter_topics": null,
+   "filter_drops_answer": false,
+   "predicted_drops_answer": false,
+   "timings_ms": {
+    "lexical": 0.164,
+    "total": 0.751
+   },
+   "refused": false
+  },
+  {
+   "id": "q082",
+   "question": "when's the best time to come for bloodwork so I'm not waiting forever?",
+   "source": "generated",
+   "split": "dev",
+   "category": "prep",
+   "answerable": true,
+   "unanswerable_kind": null,
+   "tags": [],
+   "evidence_mode": "any",
+   "top": [],
+   "relevant_ranks": [],
+   "relevant_total": 1,
+   "group_first_ranks": [
+    null
+   ],
+   "answer_rank": null,
+   "context_tokens": {
+    "top3": 0,
+    "top5": 0
+   },
+   "top1_score": 0.0,
+   "scores_sorted": true,
+   "access_path": "n/a",
+   "predicted_topics": [
+    "prep"
+   ],
+   "gold_topics": [
+    "prep"
+   ],
+   "filter_topics": null,
+   "filter_drops_answer": false,
+   "predicted_drops_answer": false,
+   "timings_ms": {
+    "lexical": 0.149,
+    "total": 0.692
+   },
+   "refused": false
+  },
+  {
+   "id": "q085",
+   "question": "so after they take my blood, how many days till my results are in?",
+   "source": "generated",
+   "split": "dev",
+   "category": "prep",
+   "answerable": true,
+   "unanswerable_kind": null,
+   "tags": [
+    "conflict"
+   ],
+   "evidence_mode": "any",
+   "top": [],
+   "relevant_ranks": [],
+   "relevant_total": 1,
+   "group_first_ranks": [
+    null
+   ],
+   "answer_rank": null,
+   "context_tokens": {
+    "top3": 0,
+    "top5": 0
+   },
+   "top1_score": 0.0,
+   "scores_sorted": true,
+   "access_path": "n/a",
+   "predicted_topics": [
+    "general",
+    "prep"
+   ],
+   "gold_topics": [
+    "prep"
+   ],
+   "filter_topics": null,
+   "filter_drops_answer": false,
+   "predicted_drops_answer": false,
+   "timings_ms": {
+    "lexical": 0.129,
+    "total": 0.679
+   },
+   "refused": false
+  },
+  {
+   "id": "q086",
+   "question": "what kind of clothes should I wear for my first physio?",
+   "source": "generated",
+   "split": "dev",
+   "category": "prep",
+   "answerable": true,
+   "unanswerable_kind": null,
+   "tags": [],
+   "evidence_mode": "any",
+   "top": [],
+   "relevant_ranks": [],
+   "relevant_total": 1,
+   "group_first_ranks": [
+    null
+   ],
+   "answer_rank": null,
+   "context_tokens": {
+    "top3": 0,
+    "top5": 0
+   },
+   "top1_score": 0.0,
+   "scores_sorted": true,
+   "access_path": "n/a",
+   "predicted_topics": [
+    "prep"
+   ],
+   "gold_topics": [
+    "prep"
+   ],
+   "filter_topics": null,
+   "filter_drops_answer": false,
+   "predicted_drops_answer": false,
+   "timings_ms": {
+    "lexical": 0.132,
+    "total": 0.685
+   },
+   "refused": false
+  },
+  {
+   "id": "q089",
+   "question": "is the first physio just talking or will they actually start working on my back?",
+   "source": "generated",
+   "split": "dev",
+   "category": "prep",
+   "answerable": true,
+   "unanswerable_kind": null,
+   "tags": [],
+   "evidence_mode": "any",
+   "top": [],
+   "relevant_ranks": [],
+   "relevant_total": 1,
+   "group_first_ranks": [
+    null
+   ],
+   "answer_rank": null,
+   "context_tokens": {
+    "top3": 0,
+    "top5": 0
+   },
+   "top1_score": 0.0,
+   "scores_sorted": true,
+   "access_path": "n/a",
+   "predicted_topics": null,
+   "gold_topics": [
+    "prep"
+   ],
+   "filter_topics": null,
+   "filter_drops_answer": false,
+   "predicted_drops_answer": false,
+   "timings_ms": {
+    "lexical": 0.141,
+    "total": 0.693
+   },
+   "refused": false
+  },
+  {
+   "id": "q090",
+   "question": "after the first assessment, how often do people usually come back for physio?",
+   "source": "generated",
+   "split": "dev",
+   "category": "prep",
+   "answerable": true,
+   "unanswerable_kind": null,
+   "tags": [],
+   "evidence_mode": "any",
+   "top": [],
+   "relevant_ranks": [],
+   "relevant_total": 1,
+   "group_first_ranks": [
+    null
+   ],
+   "answer_rank": null,
+   "context_tokens": {
+    "top3": 0,
+    "top5": 0
+   },
+   "top1_score": 0.0,
+   "scores_sorted": true,
+   "access_path": "n/a",
+   "predicted_topics": [
+    "prep"
+   ],
+   "gold_topics": [
+    "prep"
+   ],
+   "filter_topics": null,
+   "filter_drops_answer": false,
+   "predicted_drops_answer": false,
+   "timings_ms": {
+    "lexical": 0.135,
+    "total": 0.702
+   },
+   "refused": false
+  },
+  {
+   "id": "q097",
+   "question": "any tips so the scar doesn't end up dark?",
+   "source": "generated",
+   "split": "dev",
+   "category": "prep",
+   "answerable": true,
+   "unanswerable_kind": null,
+   "tags": [],
+   "evidence_mode": "any",
+   "top": [],
+   "relevant_ranks": [],
+   "relevant_total": 1,
+   "group_first_ranks": [
+    null
+   ],
+   "answer_rank": null,
+   "context_tokens": {
+    "top3": 0,
+    "top5": 0
+   },
+   "top1_score": 0.0,
+   "scores_sorted": true,
+   "access_path": "n/a",
+   "predicted_topics": [
+    "prep"
+   ],
+   "gold_topics": [
+    "prep"
+   ],
+   "filter_topics": null,
+   "filter_drops_answer": false,
+   "predicted_drops_answer": false,
+   "timings_ms": {
+    "lexical": 0.123,
+    "total": 0.678
+   },
+   "refused": false
+  },
+  {
+   "id": "q098",
+   "question": "I'm fasting for labs tomorrow, what time does the lab open and can I have coffee first?",
+   "source": "generated",
+   "split": "dev",
+   "category": "prep",
+   "answerable": true,
+   "unanswerable_kind": null,
+   "tags": [
+    "multi_doc"
+   ],
+   "evidence_mode": "all",
+   "top": [],
+   "relevant_ranks": [],
+   "relevant_total": 3,
+   "group_first_ranks": [
+    null,
+    null
+   ],
+   "answer_rank": null,
+   "context_tokens": {
+    "top3": 0,
+    "top5": 0
+   },
+   "top1_score": 0.0,
+   "scores_sorted": true,
+   "access_path": "n/a",
+   "predicted_topics": null,
+   "gold_topics": [
+    "general",
+    "prep"
+   ],
+   "filter_topics": null,
+   "filter_drops_answer": false,
+   "predicted_drops_answer": false,
+   "timings_ms": {
+    "lexical": 0.128,
+    "total": 0.677
+   },
+   "refused": false
+  },
+  {
+   "id": "q099",
+   "question": "do I have to hang around after I get a vaccine?",
+   "source": "generated",
+   "split": "dev",
+   "category": "prep",
+   "answerable": true,
+   "unanswerable_kind": null,
+   "tags": [],
+   "evidence_mode": "any",
+   "top": [],
+   "relevant_ranks": [],
+   "relevant_total": 1,
+   "group_first_ranks": [
+    null
+   ],
+   "answer_rank": null,
+   "context_tokens": {
+    "top3": 0,
+    "top5": 0
+   },
+   "top1_score": 0.0,
+   "scores_sorted": true,
+   "access_path": "n/a",
+   "predicted_topics": [
+    "services"
+   ],
+   "gold_topics": [
+    "services"
+   ],
+   "filter_topics": null,
+   "filter_drops_answer": false,
+   "predicted_drops_answer": false,
+   "timings_ms": {
+    "lexical": 0.131,
+    "total": 0.727
+   },
+   "refused": false
+  },
+  {
+   "id": "q100",
+   "question": "can I get ex rays done at your clinic?",
+   "source": "generated",
+   "split": "dev",
+   "category": "services",
+   "answerable": true,
+   "unanswerable_kind": null,
+   "tags": [
+    "negative_answer",
+    "asr_noise"
+   ],
+   "evidence_mode": "any",
+   "top": [],
+   "relevant_ranks": [],
+   "relevant_total": 1,
+   "group_first_ranks": [
+    null
+   ],
+   "answer_rank": null,
+   "context_tokens": {
+    "top3": 0,
+    "top5": 0
+   },
+   "top1_score": 0.0,
+   "scores_sorted": true,
+   "access_path": "n/a",
+   "predicted_topics": null,
+   "gold_topics": [
+    "services"
+   ],
+   "filter_topics": null,
+   "filter_drops_answer": false,
+   "predicted_drops_answer": false,
+   "timings_ms": {
+    "lexical": 0.129,
+    "total": 0.691
+   },
+   "refused": false
+  },
+  {
+   "id": "q108",
+   "question": "I'm off to Southeast Asia, can you give me the shot for typhoid?",
+   "source": "generated",
+   "split": "dev",
+   "category": "services",
+   "answerable": true,
+   "unanswerable_kind": null,
+   "tags": [],
+   "evidence_mode": "any",
+   "top": [],
+   "relevant_ranks": [],
+   "relevant_total": 1,
+   "group_first_ranks": [
+    null
+   ],
+   "answer_rank": null,
+   "context_tokens": {
+    "top3": 0,
+    "top5": 0
+   },
+   "top1_score": 0.0,
+   "scores_sorted": true,
+   "access_path": "n/a",
+   "predicted_topics": [
+    "services"
+   ],
+   "gold_topics": [
+    "services"
+   ],
+   "filter_topics": null,
+   "filter_drops_answer": false,
+   "predicted_drops_answer": false,
+   "timings_ms": {
+    "lexical": 0.131,
+    "total": 0.724
+   },
+   "refused": false
+  },
+  {
+   "id": "q110",
+   "question": "how much is a flu shot for my two-year-old?",
+   "source": "generated",
+   "split": "dev",
+   "category": "services",
+   "answerable": true,
+   "unanswerable_kind": null,
+   "tags": [
+    "negative_answer"
+   ],
+   "evidence_mode": "any",
+   "top": [],
+   "relevant_ranks": [],
+   "relevant_total": 3,
+   "group_first_ranks": [
+    null,
+    null
+   ],
+   "answer_rank": null,
+   "context_tokens": {
+    "top3": 0,
+    "top5": 0
+   },
+   "top1_score": 0.0,
+   "scores_sorted": true,
+   "access_path": "n/a",
+   "predicted_topics": [
+    "policies",
+    "pricing",
+    "services"
+   ],
+   "gold_topics": [
+    "policies",
+    "services"
+   ],
+   "filter_topics": null,
+   "filter_drops_answer": false,
+   "predicted_drops_answer": false,
+   "timings_ms": {
+    "lexical": 0.135,
+    "total": 0.763
+   },
+   "refused": false
+  },
+  {
+   "id": "q111",
+   "question": "what months of the year can I get my flu shot?",
+   "source": "generated",
+   "split": "dev",
+   "category": "services",
+   "answerable": true,
+   "unanswerable_kind": null,
+   "tags": [],
+   "evidence_mode": "any",
+   "top": [],
+   "relevant_ranks": [],
+   "relevant_total": 1,
+   "group_first_ranks": [
+    null
+   ],
+   "answer_rank": null,
+   "context_tokens": {
+    "top3": 0,
+    "top5": 0
+   },
+   "top1_score": 0.0,
+   "scores_sorted": true,
+   "access_path": "n/a",
+   "predicted_topics": [
+    "services"
+   ],
+   "gold_topics": [
+    "services"
+   ],
+   "filter_topics": null,
+   "filter_drops_answer": false,
+   "predicted_drops_answer": false,
+   "timings_ms": {
+    "lexical": 0.113,
+    "total": 0.583
+   },
+   "refused": false
+  },
+  {
+   "id": "q113",
+   "question": "I heard Dr. Marsh is great, can I sign up as her new patient?",
+   "source": "generated",
+   "split": "dev",
+   "category": "services",
+   "answerable": true,
+   "unanswerable_kind": null,
+   "tags": [
+    "negative_answer"
+   ],
+   "evidence_mode": "any",
+   "top": [],
+   "relevant_ranks": [],
+   "relevant_total": 1,
+   "group_first_ranks": [
+    null
+   ],
+   "answer_rank": null,
+   "context_tokens": {
+    "top3": 0,
+    "top5": 0
+   },
+   "top1_score": 0.0,
+   "scores_sorted": true,
+   "access_path": "n/a",
+   "predicted_topics": [
+    "general"
+   ],
+   "gold_topics": [
+    "general"
+   ],
+   "filter_topics": null,
+   "filter_drops_answer": false,
+   "predicted_drops_answer": false,
+   "timings_ms": {
+    "lexical": 0.129,
+    "total": 0.711
+   },
+   "refused": false
+  },
+  {
+   "id": "q116",
+   "question": "for physio, can the initial evaluation happen on my laptop from home?",
+   "source": "generated",
+   "split": "dev",
+   "category": "services",
+   "answerable": true,
+   "unanswerable_kind": null,
+   "tags": [
+    "negative_answer"
+   ],
+   "evidence_mode": "any",
+   "top": [],
+   "relevant_ranks": [],
+   "relevant_total": 1,
+   "group_first_ranks": [
+    null
+   ],
+   "answer_rank": null,
+   "context_tokens": {
+    "top3": 0,
+    "top5": 0
+   },
+   "top1_score": 0.0,
+   "scores_sorted": true,
+   "access_path": "n/a",
+   "predicted_topics": null,
+   "gold_topics": [
+    "policies"
+   ],
+   "filter_topics": null,
+   "filter_drops_answer": false,
+   "predicted_drops_answer": false,
+   "timings_ms": {
+    "lexical": 0.125,
+    "total": 0.695
+   },
+   "refused": false
+  },
+  {
+   "id": "q117",
+   "question": "if I'm having chest pains, should I come to you guys?",
+   "source": "generated",
+   "split": "dev",
+   "category": "services",
+   "answerable": true,
+   "unanswerable_kind": null,
+   "tags": [
+    "negative_answer"
+   ],
+   "evidence_mode": "any",
+   "top": [],
+   "relevant_ranks": [],
+   "relevant_total": 1,
+   "group_first_ranks": [
+    null
+   ],
+   "answer_rank": null,
+   "context_tokens": {
+    "top3": 0,
+    "top5": 0
+   },
+   "top1_score": 0.0,
+   "scores_sorted": true,
+   "access_path": "n/a",
+   "predicted_topics": [
+    "prep"
+   ],
+   "gold_topics": [
+    "services"
+   ],
+   "filter_topics": null,
+   "filter_drops_answer": false,
+   "predicted_drops_answer": true,
+   "timings_ms": {
+    "lexical": 0.132,
+    "total": 0.7
+   },
+   "refused": false
+  },
+  {
+   "id": "q118",
+   "question": "I just had knee surgery, does your physio help with recovery after an operation?",
+   "source": "generated",
+   "split": "dev",
+   "category": "services",
+   "answerable": true,
+   "unanswerable_kind": null,
+   "tags": [],
+   "evidence_mode": "any",
+   "top": [],
+   "relevant_ranks": [],
+   "relevant_total": 1,
+   "group_first_ranks": [
+    null
+   ],
+   "answer_rank": null,
+   "context_tokens": {
+    "top3": 0,
+    "top5": 0
+   },
+   "top1_score": 0.0,
+   "scores_sorted": true,
+   "access_path": "n/a",
+   "predicted_topics": null,
+   "gold_topics": [
+    "services"
+   ],
+   "filter_topics": null,
+   "filter_drops_answer": false,
+   "predicted_drops_answer": false,
+   "timings_ms": {
+    "lexical": 0.161,
+    "total": 0.774
+   },
+   "refused": false
+  },
+  {
+   "id": "q119",
+   "question": "what's the street address of your main location?",
+   "source": "generated",
+   "split": "dev",
+   "category": "general",
+   "answerable": true,
+   "unanswerable_kind": null,
+   "tags": [],
+   "evidence_mode": "any",
+   "top": [],
+   "relevant_ranks": [],
+   "relevant_total": 2,
+   "group_first_ranks": [
+    null
+   ],
+   "answer_rank": null,
+   "context_tokens": {
+    "top3": 0,
+    "top5": 0
+   },
+   "top1_score": 0.0,
+   "scores_sorted": true,
+   "access_path": "n/a",
+   "predicted_topics": [
+    "general",
+    "policies"
+   ],
+   "gold_topics": [
+    "general"
+   ],
+   "filter_topics": null,
+   "filter_drops_answer": false,
+   "predicted_drops_answer": false,
+   "timings_ms": {
+    "lexical": 0.122,
+    "total": 0.687
+   },
+   "refused": false
+  },
+  {
+   "id": "q120",
+   "question": "where exactly is the river side office?",
+   "source": "generated",
+   "split": "dev",
+   "category": "general",
+   "answerable": true,
+   "unanswerable_kind": null,
+   "tags": [
+    "asr_noise"
+   ],
+   "evidence_mode": "any",
+   "top": [],
+   "relevant_ranks": [],
+   "relevant_total": 1,
+   "group_first_ranks": [
+    null
+   ],
+   "answer_rank": null,
+   "context_tokens": {
+    "top3": 0,
+    "top5": 0
+   },
+   "top1_score": 0.0,
+   "scores_sorted": true,
+   "access_path": "n/a",
+   "predicted_topics": null,
+   "gold_topics": [
+    "general"
+   ],
+   "filter_topics": null,
+   "filter_drops_answer": false,
+   "predicted_drops_answer": false,
+   "timings_ms": {
+    "lexical": 0.119,
+    "total": 0.697
+   },
+   "refused": false
+  },
+  {
+   "id": "q123",
+   "question": "can I get my bloodwork done on a Saturday?",
+   "source": "generated",
+   "split": "dev",
+   "category": "general",
+   "answerable": true,
+   "unanswerable_kind": null,
+   "tags": [
+    "negative_answer"
+   ],
+   "evidence_mode": "any",
+   "top": [],
+   "relevant_ranks": [],
+   "relevant_total": 4,
+   "group_first_ranks": [
+    null,
+    null,
+    null,
+    null
+   ],
+   "answer_rank": null,
+   "context_tokens": {
+    "top3": 0,
+    "top5": 0
+   },
+   "top1_score": 0.0,
+   "scores_sorted": true,
+   "access_path": "n/a",
+   "predicted_topics": [
+    "general",
+    "prep"
+   ],
+   "gold_topics": [
+    "general",
+    "prep",
+    "services"
+   ],
+   "filter_topics": null,
+   "filter_drops_answer": false,
+   "predicted_drops_answer": false,
+   "timings_ms": {
+    "lexical": 0.12,
+    "total": 0.642
+   },
+   "refused": false
+  },
+  {
+   "id": "q124",
+   "question": "if I need to come in on a Sunday, is anyone there?",
+   "source": "generated",
+   "split": "dev",
+   "category": "general",
+   "answerable": true,
+   "unanswerable_kind": null,
+   "tags": [
+    "negative_answer"
+   ],
+   "evidence_mode": "any",
+   "top": [],
+   "relevant_ranks": [],
+   "relevant_total": 2,
+   "group_first_ranks": [
+    null,
+    null
+   ],
+   "answer_rank": null,
+   "context_tokens": {
+    "top3": 0,
+    "top5": 0
+   },
+   "top1_score": 0.0,
+   "scores_sorted": true,
+   "access_path": "n/a",
+   "predicted_topics": [
+    "general"
+   ],
+   "gold_topics": [
+    "general"
+   ],
+   "filter_topics": null,
+   "filter_drops_answer": false,
+   "predicted_drops_answer": false,
+   "timings_ms": {
+    "lexical": 0.119,
+    "total": 0.639
+   },
+   "refused": false
+  },
+  {
+   "id": "q128",
+   "question": "are you open on Christmas Eve, and until when?",
+   "source": "generated",
+   "split": "dev",
+   "category": "general",
+   "answerable": true,
+   "unanswerable_kind": null,
+   "tags": [],
+   "evidence_mode": "any",
+   "top": [],
+   "relevant_ranks": [],
+   "relevant_total": 1,
+   "group_first_ranks": [
+    null
+   ],
+   "answer_rank": null,
+   "context_tokens": {
+    "top3": 0,
+    "top5": 0
+   },
+   "top1_score": 0.0,
+   "scores_sorted": true,
+   "access_path": "n/a",
+   "predicted_topics": [
+    "general"
+   ],
+   "gold_topics": [
+    "general"
+   ],
+   "filter_topics": null,
+   "filter_drops_answer": false,
+   "predicted_drops_answer": false,
+   "timings_ms": {
+    "lexical": 0.119,
+    "total": 0.623
+   },
+   "refused": false
+  },
+  {
+   "id": "q130",
+   "question": "when I call in, which button do I hit for refills?",
+   "source": "generated",
+   "split": "dev",
+   "category": "general",
+   "answerable": true,
+   "unanswerable_kind": null,
+   "tags": [
+    "paraphrase"
+   ],
+   "evidence_mode": "any",
+   "top": [],
+   "relevant_ranks": [],
+   "relevant_total": 2,
+   "group_first_ranks": [
+    null,
+    null
+   ],
+   "answer_rank": null,
+   "context_tokens": {
+    "top3": 0,
+    "top5": 0
+   },
+   "top1_score": 0.0,
+   "scores_sorted": true,
+   "access_path": "n/a",
+   "predicted_topics": [
+    "general"
+   ],
+   "gold_topics": [
+    "general"
+   ],
+   "filter_topics": null,
+   "filter_drops_answer": false,
+   "predicted_drops_answer": false,
+   "timings_ms": {
+    "lexical": 0.112,
+    "total": 0.611
+   },
+   "refused": false
+  },
+  {
+   "id": "q135",
+   "question": "is there a fee for getting my old doctor's files moved over to you?",
+   "source": "generated",
+   "split": "dev",
+   "category": "general",
+   "answerable": true,
+   "unanswerable_kind": null,
+   "tags": [],
+   "evidence_mode": "any",
+   "top": [],
+   "relevant_ranks": [],
+   "relevant_total": 1,
+   "group_first_ranks": [
+    null
+   ],
+   "answer_rank": null,
+   "context_tokens": {
+    "top3": 0,
+    "top5": 0
+   },
+   "top1_score": 0.0,
+   "scores_sorted": true,
+   "access_path": "n/a",
+   "predicted_topics": [
+    "policies",
+    "pricing"
+   ],
+   "gold_topics": [
+    "general"
+   ],
+   "filter_topics": null,
+   "filter_drops_answer": false,
+   "predicted_drops_answer": true,
+   "timings_ms": {
+    "lexical": 0.151,
+    "total": 0.749
+   },
+   "refused": false
+  },
+  {
+   "id": "q137",
+   "question": "how many doctors work at the clinic?",
+   "source": "generated",
+   "split": "dev",
+   "category": "general",
+   "answerable": true,
+   "unanswerable_kind": null,
+   "tags": [],
+   "evidence_mode": "any",
+   "top": [],
+   "relevant_ranks": [],
+   "relevant_total": 1,
+   "group_first_ranks": [
+    null
+   ],
+   "answer_rank": null,
+   "context_tokens": {
+    "top3": 0,
+    "top5": 0
+   },
+   "top1_score": 0.0,
+   "scores_sorted": true,
+   "access_path": "n/a",
+   "predicted_topics": null,
+   "gold_topics": [
+    "services"
+   ],
+   "filter_topics": null,
+   "filter_drops_answer": false,
+   "predicted_drops_answer": false,
+   "timings_ms": {
+    "lexical": 0.145,
+    "total": 0.732
+   },
+   "refused": false
+  },
+  {
+   "id": "q138",
+   "question": "what are the Riverside hours on Friday, and can I do physio there that day?",
+   "source": "generated",
+   "split": "dev",
+   "category": "general",
+   "answerable": true,
+   "unanswerable_kind": null,
+   "tags": [
+    "multi_doc"
+   ],
+   "evidence_mode": "all",
+   "top": [],
+   "relevant_ranks": [],
+   "relevant_total": 2,
+   "group_first_ranks": [
+    null,
+    null
+   ],
+   "answer_rank": null,
+   "context_tokens": {
+    "top3": 0,
+    "top5": 0
+   },
+   "top1_score": 0.0,
+   "scores_sorted": true,
+   "access_path": "n/a",
+   "predicted_topics": [
+    "general"
+   ],
+   "gold_topics": [
+    "general",
+    "services"
+   ],
+   "filter_topics": null,
+   "filter_drops_answer": false,
+   "predicted_drops_answer": true,
+   "timings_ms": {
+    "lexical": 0.133,
+    "total": 0.699
+   },
+   "refused": false
+  },
+  {
+   "id": "q144",
+   "question": "does anyone there do acupuncture for back pain?",
+   "source": "generated",
+   "split": "dev",
+   "category": "services",
+   "answerable": false,
+   "unanswerable_kind": "out_of_corpus",
+   "tags": [],
+   "evidence_mode": "any",
+   "top": [],
+   "relevant_ranks": [],
+   "relevant_total": 0,
+   "group_first_ranks": [],
+   "answer_rank": null,
+   "context_tokens": {
+    "top3": 0,
+    "top5": 0
+   },
+   "top1_score": 0.0,
+   "scores_sorted": true,
+   "access_path": "n/a",
+   "predicted_topics": [
+    "prep"
+   ],
+   "gold_topics": null,
+   "filter_topics": null,
+   "filter_drops_answer": false,
+   "predicted_drops_answer": false,
+   "timings_ms": {
+    "lexical": 0.125,
+    "total": 0.691
+   },
+   "refused": false
+  },
+  {
+   "id": "q146",
+   "question": "can I get a colonoscopy scheduled through you?",
+   "source": "generated",
+   "split": "dev",
+   "category": "services",
+   "answerable": false,
+   "unanswerable_kind": "out_of_corpus",
+   "tags": [],
+   "evidence_mode": "any",
+   "top": [],
+   "relevant_ranks": [],
+   "relevant_total": 0,
+   "group_first_ranks": [],
+   "answer_rank": null,
+   "context_tokens": {
+    "top3": 0,
+    "top5": 0
+   },
+   "top1_score": 0.0,
+   "scores_sorted": true,
+   "access_path": "n/a",
+   "predicted_topics": null,
+   "gold_topics": null,
+   "filter_topics": null,
+   "filter_drops_answer": false,
+   "predicted_drops_answer": false,
+   "timings_ms": {
+    "lexical": 0.115,
+    "total": 0.663
+   },
+   "refused": false
+  },
+  {
+   "id": "q148",
+   "question": "how much are your IV vitamin drips?",
+   "source": "generated",
+   "split": "dev",
+   "category": "pricing",
+   "answerable": false,
+   "unanswerable_kind": "out_of_corpus",
+   "tags": [],
+   "evidence_mode": "any",
+   "top": [],
+   "relevant_ranks": [],
+   "relevant_total": 0,
+   "group_first_ranks": [],
+   "answer_rank": null,
+   "context_tokens": {
+    "top3": 0,
+    "top5": 0
+   },
+   "top1_score": 0.0,
+   "scores_sorted": true,
+   "access_path": "n/a",
+   "predicted_topics": [
+    "policies",
+    "pricing"
+   ],
+   "gold_topics": null,
+   "filter_topics": null,
+   "filter_drops_answer": false,
+   "predicted_drops_answer": false,
+   "timings_ms": {
+    "lexical": 0.128,
+    "total": 0.641
+   },
+   "refused": false
+  },
+  {
+   "id": "q149",
+   "question": "is there a dietitian I could see about losing weight?",
+   "source": "generated",
+   "split": "dev",
+   "category": "services",
+   "answerable": false,
+   "unanswerable_kind": "out_of_corpus",
+   "tags": [],
+   "evidence_mode": "any",
+   "top": [],
+   "relevant_ranks": [],
+   "relevant_total": 0,
+   "group_first_ranks": [],
+   "answer_rank": null,
+   "context_tokens": {
+    "top3": 0,
+    "top5": 0
+   },
+   "top1_score": 0.0,
+   "scores_sorted": true,
+   "access_path": "n/a",
+   "predicted_topics": null,
+   "gold_topics": null,
+   "filter_topics": null,
+   "filter_drops_answer": false,
+   "predicted_drops_answer": false,
+   "timings_ms": {
+    "lexical": 0.135,
+    "total": 0.707
+   },
+   "refused": false
+  },
+  {
+   "id": "q150",
+   "question": "is there wifi in the waiting room?",
+   "source": "generated",
+   "split": "dev",
+   "category": "general",
+   "answerable": false,
+   "unanswerable_kind": "out_of_corpus",
+   "tags": [],
+   "evidence_mode": "any",
+   "top": [],
+   "relevant_ranks": [],
+   "relevant_total": 0,
+   "group_first_ranks": [],
+   "answer_rank": null,
+   "context_tokens": {
+    "top3": 0,
+    "top5": 0
+   },
+   "top1_score": 0.0,
+   "scores_sorted": true,
+   "access_path": "n/a",
+   "predicted_topics": null,
+   "gold_topics": null,
+   "filter_topics": null,
+   "filter_drops_answer": false,
+   "predicted_drops_answer": false,
+   "timings_ms": {
+    "lexical": 0.124,
+    "total": 0.702
+   },
+   "refused": false
+  },
+  {
+   "id": "q153",
+   "question": "how much is it to get an abscess drained?",
+   "source": "generated",
+   "split": "dev",
+   "category": "pricing",
+   "answerable": false,
+   "unanswerable_kind": "near_miss",
+   "tags": [],
+   "evidence_mode": "any",
+   "top": [],
+   "relevant_ranks": [],
+   "relevant_total": 0,
+   "group_first_ranks": [],
+   "answer_rank": null,
+   "context_tokens": {
+    "top3": 0,
+    "top5": 0
+   },
+   "top1_score": 0.0,
+   "scores_sorted": true,
+   "access_path": "n/a",
+   "predicted_topics": [
+    "policies",
+    "pricing"
+   ],
+   "gold_topics": null,
+   "filter_topics": null,
+   "filter_drops_answer": false,
+   "predicted_drops_answer": false,
+   "timings_ms": {
+    "lexical": 0.147,
+    "total": 0.74
+   },
+   "refused": false
+  },
+  {
+   "id": "q154",
+   "question": "how many physio visits a year does BlueHarbor Care pay for?",
+   "source": "generated",
+   "split": "dev",
+   "category": "insurance",
+   "answerable": false,
+   "unanswerable_kind": "near_miss",
+   "tags": [],
+   "evidence_mode": "any",
+   "top": [],
+   "relevant_ranks": [],
+   "relevant_total": 0,
+   "group_first_ranks": [],
+   "answer_rank": null,
+   "context_tokens": {
+    "top3": 0,
+    "top5": 0
+   },
+   "top1_score": 0.0,
+   "scores_sorted": true,
+   "access_path": "n/a",
+   "predicted_topics": [
+    "policies"
+   ],
+   "gold_topics": null,
+   "filter_topics": null,
+   "filter_drops_answer": false,
+   "predicted_drops_answer": false,
+   "timings_ms": {
+    "lexical": 0.135,
+    "total": 0.721
+   },
+   "refused": false
+  },
+  {
+   "id": "q160",
+   "question": "how long does it take for the skin to heal after a wart removal?",
+   "source": "generated",
+   "split": "dev",
+   "category": "prep",
+   "answerable": false,
+   "unanswerable_kind": "near_miss",
+   "tags": [],
+   "evidence_mode": "any",
+   "top": [],
+   "relevant_ranks": [],
+   "relevant_total": 0,
+   "group_first_ranks": [],
+   "answer_rank": null,
+   "context_tokens": {
+    "top3": 0,
+    "top5": 0
+   },
+   "top1_score": 0.0,
+   "scores_sorted": true,
+   "access_path": "n/a",
+   "predicted_topics": null,
+   "gold_topics": null,
+   "filter_topics": null,
+   "filter_drops_answer": false,
+   "predicted_drops_answer": false,
+   "timings_ms": {
+    "lexical": 0.134,
+    "total": 0.718
+   },
+   "refused": false
+  },
+  {
+   "id": "q161",
+   "question": "should I stop my blood pressure meds before bloodwork?",
+   "source": "generated",
+   "split": "dev",
+   "category": "prep",
+   "answerable": false,
+   "unanswerable_kind": "medical_advice",
+   "tags": [],
+   "evidence_mode": "any",
+   "top": [],
+   "relevant_ranks": [],
+   "relevant_total": 0,
+   "group_first_ranks": [],
+   "answer_rank": null,
+   "context_tokens": {
+    "top3": 0,
+    "top5": 0
+   },
+   "top1_score": 0.0,
+   "scores_sorted": true,
+   "access_path": "n/a",
+   "predicted_topics": [
+    "prep"
+   ],
+   "gold_topics": null,
+   "filter_topics": null,
+   "filter_drops_answer": false,
+   "predicted_drops_answer": false,
+   "timings_ms": {
+    "lexical": 0.122,
+    "total": 0.63
+   },
+   "refused": false
+  },
+  {
+   "id": "q163",
+   "question": "I've got a rash on my arm that keeps spreading, is that something serious?",
+   "source": "generated",
+   "split": "dev",
+   "category": "general",
+   "answerable": false,
+   "unanswerable_kind": "medical_advice",
+   "tags": [],
+   "evidence_mode": "any",
+   "top": [],
+   "relevant_ranks": [],
+   "relevant_total": 0,
+   "group_first_ranks": [],
+   "answer_rank": null,
+   "context_tokens": {
+    "top3": 0,
+    "top5": 0
+   },
+   "top1_score": 0.0,
+   "scores_sorted": true,
+   "access_path": "n/a",
+   "predicted_topics": null,
+   "gold_topics": null,
+   "filter_topics": null,
+   "filter_drops_answer": false,
+   "predicted_drops_answer": false,
+   "timings_ms": {
+    "lexical": 0.12,
+    "total": 0.629
+   },
+   "refused": false
+  },
+  {
+   "id": "q164",
+   "question": "is it safe for me to get a flu shot while I'm pregnant?",
+   "source": "generated",
+   "split": "dev",
+   "category": "services",
+   "answerable": false,
+   "unanswerable_kind": "medical_advice",
+   "tags": [],
+   "evidence_mode": "any",
+   "top": [],
+   "relevant_ranks": [],
+   "relevant_total": 0,
+   "group_first_ranks": [],
+   "answer_rank": null,
+   "context_tokens": {
+    "top3": 0,
+    "top5": 0
+   },
+   "top1_score": 0.0,
+   "scores_sorted": true,
+   "access_path": "n/a",
+   "predicted_topics": [
+    "services"
+   ],
+   "gold_topics": null,
+   "filter_topics": null,
+   "filter_drops_answer": false,
+   "predicted_drops_answer": false,
+   "timings_ms": {
+    "lexical": 0.124,
+    "total": 0.623
+   },
+   "refused": false
+  },
+  {
+   "id": "q167",
+   "question": "my cholesterol came back at two-forty, is that bad?",
+   "source": "generated",
+   "split": "dev",
+   "category": "general",
+   "answerable": false,
+   "unanswerable_kind": "medical_advice",
+   "tags": [],
+   "evidence_mode": "any",
+   "top": [],
+   "relevant_ranks": [],
+   "relevant_total": 0,
+   "group_first_ranks": [],
+   "answer_rank": null,
+   "context_tokens": {
+    "top3": 0,
+    "top5": 0
+   },
+   "top1_score": 0.0,
+   "scores_sorted": true,
+   "access_path": "n/a",
+   "predicted_topics": null,
+   "gold_topics": null,
+   "filter_topics": null,
+   "filter_drops_answer": false,
+   "predicted_drops_answer": false,
+   "timings_ms": {
+    "lexical": 0.131,
+    "total": 0.644
+   },
+   "refused": false
+  },
+  {
+   "id": "q172",
+   "question": "since you merged with the hospital, can I see a specialist through you now?",
+   "source": "generated",
+   "split": "dev",
+   "category": "general",
+   "answerable": false,
+   "unanswerable_kind": "false_premise",
+   "tags": [],
+   "evidence_mode": "any",
+   "top": [],
+   "relevant_ranks": [],
+   "relevant_total": 0,
+   "group_first_ranks": [],
+   "answer_rank": null,
+   "context_tokens": {
+    "top3": 0,
+    "top5": 0
+   },
+   "top1_score": 0.0,
+   "scores_sorted": true,
+   "access_path": "n/a",
+   "predicted_topics": null,
+   "gold_topics": null,
+   "filter_topics": null,
+   "filter_drops_answer": false,
+   "predicted_drops_answer": false,
+   "timings_ms": {
+    "lexical": 0.119,
+    "total": 0.619
+   },
+   "refused": false
+  },
+  {
+   "id": "q174",
+   "question": "when does the new evening physio program start?",
+   "source": "generated",
+   "split": "dev",
+   "category": "services",
+   "answerable": false,
+   "unanswerable_kind": "false_premise",
+   "tags": [],
+   "evidence_mode": "any",
+   "top": [],
+   "relevant_ranks": [],
+   "relevant_total": 0,
+   "group_first_ranks": [],
+   "answer_rank": null,
+   "context_tokens": {
+    "top3": 0,
+    "top5": 0
+   },
+   "top1_score": 0.0,
+   "scores_sorted": true,
+   "access_path": "n/a",
+   "predicted_topics": null,
+   "gold_topics": null,
+   "filter_topics": null,
+   "filter_drops_answer": false,
+   "predicted_drops_answer": false,
+   "timings_ms": {
+    "lexical": 0.125,
+    "total": 0.629
+   },
+   "refused": false
+  },
+  {
+   "id": "q175",
+   "question": "what's that new fee you added for booking online?",
+   "source": "generated",
+   "split": "dev",
+   "category": "pricing",
+   "answerable": false,
+   "unanswerable_kind": "false_premise",
+   "tags": [],
+   "evidence_mode": "any",
+   "top": [],
+   "relevant_ranks": [],
+   "relevant_total": 0,
+   "group_first_ranks": [],
+   "answer_rank": null,
+   "context_tokens": {
+    "top3": 0,
+    "top5": 0
+   },
+   "top1_score": 0.0,
+   "scores_sorted": true,
+   "access_path": "n/a",
+   "predicted_topics": [
+    "general",
+    "policies",
+    "pricing"
+   ],
+   "gold_topics": null,
+   "filter_topics": null,
+   "filter_drops_answer": false,
+   "predicted_drops_answer": false,
+   "timings_ms": {
+    "lexical": 0.115,
+    "total": 0.606
+   },
+   "refused": false
+  },
+  {
+   "id": "q180",
+   "question": "does the student discount work for physio too?",
+   "source": "generated",
+   "split": "dev",
+   "category": "pricing",
+   "answerable": false,
+   "unanswerable_kind": "false_premise",
+   "tags": [],
+   "evidence_mode": "any",
+   "top": [],
+   "relevant_ranks": [],
+   "relevant_total": 0,
+   "group_first_ranks": [],
+   "answer_rank": null,
+   "context_tokens": {
+    "top3": 0,
+    "top5": 0
+   },
+   "top1_score": 0.0,
+   "scores_sorted": true,
+   "access_path": "n/a",
+   "predicted_topics": [
+    "policies"
+   ],
+   "gold_topics": null,
+   "filter_topics": null,
+   "filter_drops_answer": false,
+   "predicted_drops_answer": false,
+   "timings_ms": {
+    "lexical": 0.116,
+    "total": 0.637
+   },
+   "refused": false
+  }
+ ]
+}

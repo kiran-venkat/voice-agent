@@ -32,6 +32,7 @@ class ChunkRow:
     quarantined: bool
     embedding_model: str
     token_count: int = 0
+    topic: str = ""  # kb_documents.topic of the chunk's document
 
     @property
     def searchable(self) -> bool:
@@ -49,7 +50,7 @@ async def load_chunks(strategy: str) -> list[ChunkRow]:
     stmt = (
         select(KbChunk.id, KbDocument.source_path, KbChunk.chunk_index, KbChunk.heading_path,
                KbChunk.text, KbDocument.is_active, KbChunk.quarantined, KbChunk.embedding_model,
-               KbChunk.token_count)
+               KbChunk.token_count, KbDocument.topic)
         .join(KbDocument, KbDocument.id == KbChunk.document_id)
         .where(KbChunk.strategy == strategy)
         .order_by(KbDocument.source_path, KbChunk.chunk_index)
@@ -58,7 +59,7 @@ async def load_chunks(strategy: str) -> list[ChunkRow]:
         await session.execute(text("SET TRANSACTION READ ONLY"))
         rows = (await session.execute(stmt)).all()
     return [
-        ChunkRow(r[0], r[1], r[2], r[3], r[4], normalise(r[4]), r[5], r[6], r[7], r[8]) for r in rows
+        ChunkRow(r[0], r[1], r[2], r[3], r[4], normalise(r[4]), r[5], r[6], r[7], r[8], r[9]) for r in rows
     ]
 
 
