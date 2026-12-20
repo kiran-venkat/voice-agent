@@ -12,7 +12,7 @@ branch off `evals` (`rag/s<N>-<name>`) and merged back into `evals`, never `main
 | 3 | Second chunker + chunking comparison | **done** (6ffb006, a976a92, 29572d6, reviewed; default amended to `section_min`) | `rag/s3-chunking` | no strategy differs on test (MRR 0.704–0.754, CIs overlap); `fixed` dev win (+0.087) did not replicate; default `section_min` under the ~600-token top-3 budget |
 | 4 | Lexical search + hybrid (RRF) + metadata filter | **done** (5ddb885…0be64b6, reviewed) | `rag/s4-hybrid` | dev: hybrid MRR 0.625 vs vector 0.783, paired Δ −0.158 [−0.237, −0.085] → vector stays default; predicted topic filter +0.023 [−0.040, +0.085] → not adopted; hybrid p95 13.8 ms |
 | 5 | Reranker, confidence threshold, latency budget, full ablation | **done** (220e597…9c12dae, reviewed) | `rag/s5-rerank` | rerank not adopted: dev RR +0.004 [−0.049, +0.060], AUROC +0.023 [−0.052, +0.096]; test vector MRR 0.745, MiniLM 0.757, hybrid 0.643; bge p95 1080 ms (over budget) |
-| 6 | Agent tool `answer_question` + voice rules + injection defences | prompt issued (parallel with 5); **amended after slice 5 review** | `rag/s6-agent-tool` | |
+| 6 | Agent tool `answer_question` + voice rules + injection defences | built (915a6fe…9fba097), reviewed: **fix-up issued** | `rag/s6-agent-tool` | 4 brochure chunks quarantined, dev delta 0; τ_gate 0.5411 (dev FR 0.035, gate CR 0.062: stage 2 does the refusing); FAQ estimate $0.28 |
 | 7 | Answer-level evals (local LLM): number grounding, faithfulness, judge audit | not started | | |
 | 8 | Dashboard: retrieved chunks and citations per answer | **done** (01aa8e6, dfd1e22, b5b6784, reviewed) | `rag/s8-dashboard` | knowledge panel (live + fixture), per-call lookups, /knowledge page; 9 API tests; tsc clean; wiring into agent.py at slice 7 step 0 |
 
@@ -45,7 +45,9 @@ Published on the data channel (topic `agent-monitor`) once per tool call:
           "latency_ms": 12.3,
           "chunks": [{"chunk_id": "uuid", "rank": 1, "score": 0.71, "doc_path": "fees.md",
                       "doc_title": "Fee Schedule 2027", "heading_path": "Fees > Physio",
-                      "snippet": "≤ 300 chars", "used": true}]},
+                      "snippet": "≤ 300 chars", "used": true,
+                      "authority": "clinic|third_party"}],
+          "topic": "string or null"},
  "ts": "ISO-8601"}
 ```
 - `used` = the chunk was passed to the LLM: top-3, and only when answerable.
@@ -278,6 +280,24 @@ Findings:
 4. Accepted deviations: docs endpoint returns `{strategy, documents}`; `threshold` and `mode`
    columns added; `record_lookup` re-redacts and is idempotent on `lookup_id`; fixture gate 0.55
    is a placeholder. The seeded fixture rows in `voice_agent` were deleted by the planner.
+
+**Slice 6 (2026-12-20): fix-up needed before merge.** Checked: no forbidden file changed; store.py
+only gained code; cases.yaml and test_runs.log untouched; quarantine changed exactly 4 flags; dev
+delta 0. Prompt, tool and gate are accepted as built. Fix-up items:
+1. **Hard problem 7 (conflicting sources) is missing.** My slice 6 prompt left it out (planner
+   error). Worse, the planted conflict ("one business day" in the brochure) shared a chunk with
+   the injection note, so quarantine removed it and the `conflict` questions no longer test
+   anything. Fix: regenerate the brochure from `pdf_sources/partner-lab-brochure.md`, with the
+   turnaround claim in its own section away from the injection note. Add `authority: clinic |
+   third_party` to documents; passages carry it; the prompt says clinic wins and third-party-only
+   answers are attributed or transferred.
+2. **The "never state a date/time not in the passages" rule could suppress booking read-backs.**
+   Scope it to clinic facts.
+3. The event needs `topic` (contract updated), so slice 8's column is filled.
+4. **The filtered-search test has now been flaky in two chats.** Find the root cause; don't retry.
+5. Integration moves here from slice 7 step 0 (slice 8 is merged): wire `record_lookup` with a
+   kept task reference. Slice 7 becomes pure evals.
+The gate being almost a no-op (dev gate correct refusal 1/16) is the intended design, not a defect.
 
 ## What exists and is reused
 
