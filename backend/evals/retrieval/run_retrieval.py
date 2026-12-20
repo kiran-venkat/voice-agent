@@ -383,10 +383,10 @@ def load_dev_tau(path: Path, meta: dict, dev_digest: str) -> tuple[float, float 
     dev = json.loads(path.read_text())
     dm = dev["meta"]
     # pre-slice-4 / pre-slice-5 files lack these keys
-    defaults = {"lexical_query": None, "topic_filter": "none", "k_rrf": None, "candidates": None, "n": None,
-                "reranker": None}
+    defaults = {"lexical_query": None, "topic_filter": "none", "k_rrf": None, "candidates": None,
+                "rerank_n": None, "reranker": None}
     for key in ("mode", "index", "k", "strategy", "embedding_model", "corpus_fingerprint", "chunks_fingerprint",
-                "lexical_query", "topic_filter", "k_rrf", "candidates", "n", "reranker"):
+                "lexical_query", "topic_filter", "k_rrf", "candidates", "rerank_n", "reranker"):
         if dm.get(key, defaults.get(key)) != meta[key]:
             raise SystemExit(f"Refusing to run: {path} has {key}={dm.get(key)!r}, this run has {meta[key]!r}.")
     if dm.get("split") != "dev" or dm.get("questions_digest") != dev_digest:
@@ -469,7 +469,7 @@ async def run(args: argparse.Namespace) -> dict:
                                       "unanswerable questions are not filtered"}[args.topic_filter],
         "k_rrf": args.k_rrf if args.mode == "hybrid" else None,
         "candidates": args.candidates if args.mode == "rerank" else None,
-        "n": args.n if args.mode == "rerank" else None,
+        "rerank_n": args.n if args.mode == "rerank" else None,  # NOT "n": that key holds question counts
         "reranker": args.reranker if args.mode == "rerank" else None,
         "fusion_depth": FUSION_DEPTH if args.mode == "hybrid" else None,
         "strategy": args.strategy, "embedding_model": embeddings.model_name(),
@@ -599,7 +599,7 @@ async def run(args: argparse.Namespace) -> dict:
     if args.split == "test":
         line = (f"{meta['started']}\tcommit={meta['git_commit']}\tdirty={meta['git_dirty']}\tsplit=test"
                 f"\tmode={args.mode}\tlexical={meta['lexical_query']}\ttopic_filter={args.topic_filter}\tk_rrf={meta['k_rrf']}"
-                f"\tcandidates={meta['candidates']}\tn={meta['n']}\treranker={meta['reranker']}"
+                f"\tcandidates={meta['candidates']}\tn={meta['rerank_n']}\treranker={meta['reranker']}"
                 f"\tindex={args.index}\tk={args.k}\tstrategy={args.strategy}"
                 f"\tcorpus={corpus_fp[:12]}\tout={out.name}\t{headline(output['summary'])}\n")
         with TEST_LOG.open("a") as f:
