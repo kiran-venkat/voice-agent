@@ -623,6 +623,9 @@ context budget are measured together) rather than this chat overriding its own r
      rank-1 cosine; real refusal comes from the reranker in slice 5), per-tag rows.
   6. Nothing is re-tuned after the hybrid numbers are seen (k_rrf, depth, the topic map and the
      lexical form are frozen). Slice 5 runs the full ablation on test whatever this decides.
+- **Lexical form chosen (rule step 2, before any hybrid run): OR.** Dev lexical-only MRR@10:
+  OR 0.447, AND 0.000. AND returned **no rows for any of the 73 dev questions**: every spoken
+  question has at least one lexeme ("much", "see", fillers) that no chunk contains (trap 4).
 
 ### Slice 5 — Reranker, confidence threshold, latency, full ablation
 - **Goal:** cross-encoder rerank over the top-20 fused candidates, with τ tuned on dev.
