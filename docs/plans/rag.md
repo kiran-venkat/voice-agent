@@ -12,9 +12,47 @@ branch off `evals` (`rag/s<N>-<name>`) and merged back into `evals`, never `main
 | 3 | Second chunker + chunking comparison | **done** (6ffb006, a976a92, 29572d6, reviewed; default amended to `section_min`) | `rag/s3-chunking` | no strategy differs on test (MRR 0.704–0.754, CIs overlap); `fixed` dev win (+0.087) did not replicate; default `section_min` under the ~600-token top-3 budget |
 | 4 | Lexical search + hybrid (RRF) + metadata filter | **done** (5ddb885…0be64b6, reviewed) | `rag/s4-hybrid` | dev: hybrid MRR 0.625 vs vector 0.783, paired Δ −0.158 [−0.237, −0.085] → vector stays default; predicted topic filter +0.023 [−0.040, +0.085] → not adopted; hybrid p95 13.8 ms |
 | 5 | Reranker, confidence threshold, latency budget, full ablation | prompt issued | `rag/s5-rerank` | |
-| 6 | Agent tool `answer_question` + voice rules + injection defences | not started | | |
+| 6 | Agent tool `answer_question` + voice rules + injection defences | prompt issued (parallel with 5) | `rag/s6-agent-tool` | |
 | 7 | Answer-level evals (local LLM): number grounding, faithfulness, judge audit | not started | | |
-| 8 | Dashboard: retrieved chunks and citations per answer | not started | | |
+| 8 | Dashboard: retrieved chunks and citations per answer | prompt issued (parallel with 5) | `rag/s8-dashboard` | |
+
+## Same-day finish (decided 2026-12-20)
+
+The user wants slices 5–8 finished today, so 5, 6 and 8 run **in parallel**, and 7 starts once
+5, 6 and 8 are merged.
+- **Isolation:** each parallel slice has its own git worktree, branch and test DB:
+  - s5: main checkout `voice-agent/`, `voice_agent_test`;
+  - s6: `../voice-agent-s6`, `EVAL_DATABASE_URL=…/voice_agent_test_s6`;
+  - s8: `../voice-agent-s8`, `EVAL_DATABASE_URL=…/voice_agent_test_s8`.
+  s6 and s8 never write to the `voice_agent` eval DB (no ingest there), so slice 5's numbers
+  stay stable.
+- **Merge order:** 5 → 6 → 8 → step 0 of slice 7 (integration) → 7. Parallel chats do **not**
+  edit the status table; they write only in their own slice section. The planner updates status.
+- **Integration (slice 7, step 0):** point `knowledge/answer.py`'s retrieval adapter at slice
+  5's final config and τ; wire `record_lookup()` (slice 8) into the tool (slice 6) in one line;
+  run the full test suite.
+- **Scope cuts for today:**
+  - no paid Claude run (cases_faq.yaml is written and `--estimate` works, nothing runs);
+  - the dashboard is minimal (one panel, one endpoint, one table);
+  - the slice 7 judge audit uses 30 labels written by the planner, labelled as such (not human).
+
+### Contract: `knowledge_lookup` event (shared by slices 6, 7 and 8)
+Published on the data channel (topic `agent-monitor`) once per tool call:
+```json
+{"type": "knowledge_lookup",
+ "data": {"lookup_id": "uuid4", "question": "phone-redacted text", "answerable": true,
+          "top_score": 0.71, "threshold": 0.65, "mode": "vector|hybrid|rerank",
+          "latency_ms": 12.3,
+          "chunks": [{"chunk_id": "uuid", "rank": 1, "score": 0.71, "doc_path": "fees.md",
+                      "doc_title": "Fee Schedule 2027", "heading_path": "Fees > Physio",
+                      "snippet": "≤ 300 chars", "used": true}]},
+ "ts": "ISO-8601"}
+```
+- `used` = the chunk was passed to the LLM: top-3, and only when answerable.
+- The question is redacted before it is published or stored: any run of 7 or more digits,
+  allowing spaces and dashes, becomes `[number]`. CLAUDE.md rule: never log phone numbers.
+- `record_lookup(room_name: str, data: dict) -> None` (slice 8, in
+  `backend/services/knowledge_log.py`) persists the same `data` dict.
 
 ## Decisions (from the planning chat)
 
