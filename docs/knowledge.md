@@ -259,3 +259,51 @@ after q180 also go to test: the dev set is frozen at the questions the dev basel
 forces the HNSW index. At this size `enable_seqscan = off` alone is not enough (the planner
 switches to the `strategy` btree), so bitmap scans and explicit sorts are turned off too, and
 EXPLAIN must show `kb_chunks_embedding_hnsw`.
+
+## 10. Lexical search, hybrid (RRF) and the topic filter (slice 4)
+
+All offline and free (no LLM). Results and the decision are in
+[plans/rag.md](plans/rag.md), "Slice 4 results". **Default retrieval is still vector-only**:
+hybrid was worse than vector on dev.
+
+- **Schema.** `kb_chunks.tsv` is a generated, stored column,
+  `to_tsvector('english', coalesce(heading_path,'') || ' ' || text)`, with the GIN index
+  `kb_chunks_tsv_gin`. `create_tables()` adds both to an existing table through the idempotent
+  `KNOWLEDGE_MIGRATIONS` (safe to run twice; `knowledge.ingest` runs it). Ingest never writes
+  `tsv`; Postgres computes it.
+- **Lexical** (`knowledge.retrieve.lexical_search_timed`, `knowledge.store.lexical_search`):
+  Postgres full-text search ranked by `ts_rank_cd`. It is **not BM25**. Two query forms:
+  `and` = `plainto_tsquery('english', :q)`; `or` = the same lexemes joined with `|`, rewritten
+  in SQL from `plainto_tsquery`'s output. User text only reaches SQL as the bind parameter.
+  A stopwords- or punctuation-only question has an empty tsquery and returns no rows.
+  Tokeniser facts: `$160` → `160`; `555-0199` → `555`, `-0199`; `I'm` → `m`; `physio` does not
+  stem to `physiotherapi`; "BlueHarbor" is one lexeme.
+- **Hybrid** (`knowledge.retrieve.hybrid_search`): vector top-20 + lexical top-20, Reciprocal
+  Rank Fusion `sum 1/(60 + rank)`, top-k; ties go to the better vector rank. With no lexical
+  match the result is the vector result. Each hit carries its fused, vector and lexical ranks
+  and its cosine.
+- **Topic filter**: every search takes `topics: set[str] | None`, a hard filter on
+  `kb_documents.topic`. `knowledge.topics.predict_topics(question)` is a keyword map written
+  from the corpus headings; it returns None (no filter) when nothing matches or more than 3
+  topics match.
+
+```bash
+cd backend
+export LIVEKIT_URL=x LIVEKIT_API_KEY=x LIVEKIT_API_SECRET=x DEEPGRAM_API_KEY=x
+PYTHONPATH=. .venv/bin/python -m evals.retrieval.run_retrieval --split dev --strategy section_min \
+    --mode hybrid --lexical-query or --topic-filter predicted --index exact \
+    --out evals/retrieval/results/dev_hybrid_or_predicted_exact_section_min_s4.json
+# --mode vector|lexical|hybrid; --lexical-query and|or; --topic-filter none|predicted|gold
+# (gold = dev-only UPPER BOUND from the labels); --k-rrf (60 fixed; others are information only)
+PYTHONPATH=. .venv/bin/python -m evals.retrieval.compare_runs A.json B.json   # + paired bootstrap RR
+PYTHONPATH=. .venv/bin/python -m evals.retrieval.latency --out evals/retrieval/results/latency_dev_s4.json
+```
+
+Refusal score per mode: vector = top-1 cosine; hybrid = cosine of the fused rank-1 chunk;
+lexical = `ts_rank_cd` of the top-1 (its AUROC is not comparable with the others). Each result
+row also records `predicted_topics`, `gold_topics`, `filter_topics` and
+`filter_drops_answer`, and the summary has `topic_predictor` stats.
+
+`--index exact` now accepts any plan that does not read the HNSW index. With a topic filter the
+planner may read `kb_chunks` through the `strategy` btree (a bitmap heap scan) instead of a
+seqscan; results are still exact.
