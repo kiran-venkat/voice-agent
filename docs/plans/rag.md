@@ -808,6 +808,49 @@ test removes the btrees inside a rolled-back transaction to show GIN is usable.
   - candidate count 10 vs 20 compared;
   - p95 ≤ 250 ms or a written reason why not.
 
+#### Slice 5 results (build chat, 2026-12-20)
+
+**How the build chat reads the decision order (written before any rerank run, at step 0).**
+- "Gain CI excludes 0" means the paired-bootstrap 95% CI of (challenger − default) lies entirely
+  **above** 0, as in the slice 4 rule. A CI entirely below 0 means the challenger is worse, so the
+  default stays.
+- Paired RR: 1000 resamples, seed 20261219, the 57 answerable dev questions, RR@10. Paired AUROC:
+  the same seed, with answerable and unanswerable questions resampled separately (as in the
+  single-run AUROC CI) so every resample has both classes. Each question keeps its pair, and both
+  AUROCs are recomputed on every resample.
+- The budgets checked at every step are mean top-3 context tokens ≤ 600 (dev) and warm
+  end-to-end p95 ≤ 250 ms (dev, `evals.retrieval.latency`).
+- Step 4 compares the chosen rerank config with **vector-only** (the current default, refusal
+  score top-1 cosine), not with hybrid.
+- Reranker input = `kb_chunks.text`, the exact string embedded at ingest. It already starts with
+  `"<title> > <heading path>: "` (section_min merged chunks keep each part's header), so nothing is
+  prepended a second time.
+- Both models output a raw logit (fastembed returns ONNX output column 0, no sigmoid). τ values
+  are therefore in logit units, belong to one model, and are never compared across models.
+
+**Step 0: dev candidate recall before any reranking** (commit 220e597;
+`results/dev_candidate_recall_s5.json`; section_min, exact, n = 57 answerable).
+
+| pool | candidate recall [95% CI] | pool size mean / max | questions missing from the pool |
+|---|---|---|---|
+| vec@10 | 0.965 [0.912–1.000] | 10.0 / 10 | q017, q117 |
+| vec@20 | 0.982 [0.947–1.000] | 20.0 / 20 | q117 |
+| union@10 | 0.982 [0.947–1.000] | 15.5 / 19 | q117 (union adds q017) |
+| union@20 | 0.982 [0.947–1.000] | 27.9 / 35 | q117 (union adds nothing over vec@20) |
+
+Reading: the pools are at the ceiling already. The only question union recovers at N=10 is q017
+("is there a fee for the doctor to write that up?": lexical "fee" + "doctor" finds the sick-note
+fee, as slice 4 saw), and vec@20 already has it. q117 ("chest pains, should I come to you guys?",
+gold = "we do not provide emergency care … call 911") is in no pool: paraphrase with no shared
+word. So union can only help through the reranker's ordering, not through recall. Expect the step 2
+union-vs-vec difference to be small.
+
+Re-runs with the new code: dev vector reproduces `dev_vector_exact_section_min_s4.json` exactly
+(73/73 identical ranked lists, MRR 0.783, τ 0.654). Dev hybrid reproduces slice 4 (MRR 0.625,
+paired RR vs vector −0.158 [−0.237, −0.085]). New for both: τ_fr10, the highest dev τ with dev
+false refusal ≤ 0.10. Vector τ_fr10 = 0.580 gives correct refusal 0.188, false refusal 0.088.
+Hybrid τ_fr10 = 0.538 gives 0.250 / 0.088.
+
 ### Slice 6 — Agent tool + voice behaviour + injection defences
 - **Goal:**
   - `answer_question(question, topic?)` on `VoiceAgent`;

@@ -1,0 +1,113 @@
+{
+ "meta": {
+  "started": "2026-12-20T04:23:24.474775+00:00",
+  "git_commit": "220e597",
+  "git_dirty": false,
+  "split": "dev",
+  "strategy": "section_min",
+  "index": "exact",
+  "lexical_query": "or",
+  "n_answerable": 57,
+  "questions_digest": "f6e4a697e5c7a2bf84b32d20d7646d123d0aa53262dafa5e11b927dc54d79455",
+  "corpus_fingerprint": "ec6a2bdebcb58ea5ec2df880bad61076dfbe919364a39b89678cb9f53313fbf0",
+  "chunks_fingerprint": "c98c0d6d5cf62e7836b55ee7e51cd232cc6f31d642830a3884cbd57208b912a2",
+  "note": "candidate recall = answer in the pool before reranking (every evidence group for evidence_mode all); misses are dev question ids"
+ },
+ "pools": {
+  "vec@10": {
+   "candidate_recall": {
+    "value": 0.9649122807017544,
+    "n": 57,
+    "ci95": [
+     0.9122807017543859,
+     1.0
+    ]
+   },
+   "pool_size_mean": 10.0,
+   "pool_size_max": 10,
+   "misses": [
+    {
+     "id": "q017",
+     "mode": "any",
+     "tags": []
+    },
+    {
+     "id": "q117",
+     "mode": "any",
+     "tags": [
+      "negative_answer"
+     ]
+    }
+   ]
+  },
+  "vec@20": {
+   "candidate_recall": {
+    "value": 0.9824561403508771,
+    "n": 57,
+    "ci95": [
+     0.9473684210526315,
+     1.0
+    ]
+   },
+   "pool_size_mean": 20.0,
+   "pool_size_max": 20,
+   "misses": [
+    {
+     "id": "q117",
+     "mode": "any",
+     "tags": [
+      "negative_answer"
+     ]
+    }
+   ]
+  },
+  "union@10": {
+   "candidate_recall": {
+    "value": 0.9824561403508771,
+    "n": 57,
+    "ci95": [
+     0.9473684210526315,
+     1.0
+    ]
+   },
+   "pool_size_mean": 15.526315789473685,
+   "pool_size_max": 19,
+   "misses": [
+    {
+     "id": "q117",
+     "mode": "any",
+     "tags": [
+      "negative_answer"
+     ]
+    }
+   ],
+   "only_union_has_answer": [
+    "q017"
+   ],
+   "only_vec_has_answer": []
+  },
+  "union@20": {
+   "candidate_recall": {
+    "value": 0.9824561403508771,
+    "n": 57,
+    "ci95": [
+     0.9473684210526315,
+     1.0
+    ]
+   },
+   "pool_size_mean": 27.94736842105263,
+   "pool_size_max": 35,
+   "misses": [
+    {
+     "id": "q117",
+     "mode": "any",
+     "tags": [
+      "negative_answer"
+     ]
+    }
+   ],
+   "only_union_has_answer": [],
+   "only_vec_has_answer": []
+  }
+ }
+}
