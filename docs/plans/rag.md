@@ -924,6 +924,59 @@ q017 (miss → 7), which only the bigger pool contains. The losses (q001 7→9, 
 are wrong chunks from ranks 11–20 that MiniLM puts above the answer. N=10 also halves rerank time
 (p95 86 vs 141 ms).
 
+**Step 4: rerank (minilm, vec, N=10) vs vector-only.**
+
+| config | hit@1 | hit@3 | hit@5 | MRR@10 | AUROC | τ | correct / false refusal | τ_fr10 | correct / false @τ_fr10 | correct refusal by kind (τ \| τ_fr10): false premise n=4, medical advice n=4, near miss n=3, out of corpus n=5 | top-3 ctx | p50 / p95 ms |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| vector (default) | 0.667 [0.54–0.77] | 0.877 [0.77–0.96] | 0.965 [0.91–1.00] | 0.783 [0.69–0.86] | 0.702 [0.55–0.84] | 0.654 (cos) | 0.812 [0.62–1.00] / 0.368 [0.25–0.49] | 0.580 | 0.188 [0.00–0.38] / 0.088 [0.02–0.18] | 1.00\|0.00, 0.75\|0.25, 0.33\|0.00, 1.00\|0.40 | 362 | 6 / 8 |
+| minilm vec N=10 | 0.684 [0.56–0.79] | 0.877 [0.79–0.95] | 0.947 [0.88–1.00] | 0.787 [0.69–0.86] | 0.725 [0.58–0.85] | −5.292 (logit) | 0.812 [0.62–1.00] / 0.298 [0.19–0.42] | −9.197 | 0.250 [0.06–0.50] / 0.088 [0.02–0.18] | 1.00\|0.25, 0.75\|0.25, 0.33\|0.00, 1.00\|0.40 | 385 | 72 / 86 |
+
+Paired line (dev, rerank − vector): **RR +0.004 [−0.049, +0.060]** (5 better, 8 worse, 44 same);
+**AUROC +0.023 [−0.052, +0.096]**.
+
+**Outcome: rerank is NOT adopted. Vector-only stays the default.** Budgets pass (top-3 context 385
+≤ 600, p95 86 ms ≤ 250), but the RR gain CI includes 0, and so does the AUROC gain CI. Neither
+branch of the step 4 rule holds. With 57 answerable and 16 unanswerable questions, the AUROC CI is
+about ±0.07 wide around the difference, so an effect smaller than that cannot be seen here.
+
+**Settings (match the decisions):** `retrieval_mode = "vector"`, `refusal_tau = 0.6543` (vector dev
+τ, cosine). The rerank fields are set to the configuration steps 1–3 chose: `reranker = "minilm"`,
+`rerank_candidates = "vec"`, `rerank_n = 10`. They take effect only if `retrieval_mode` is changed
+to "rerank", and then `refusal_tau` must be set to −5.292, the minilm logit τ.
+
+**Manual check of refusal errors, minilm vec N=10 at its dev τ −5.292 (dev only).** All 3
+unanswerable questions answered above τ, and the 10 lowest-scored of the 17 answerable questions
+refused. "vec" says whether vector-only at its own τ made the same error.
+
+| id | kind | top-1 logit | answer rank | top-1 chunk | why | vec |
+|---|---|---|---|---|---|---|
+| q160 | unans. near_miss | +3.32 | – | aftercare > The first 48 hours | **topical near-miss.** The chunk names wart removal and "until the wound has closed" but gives no healing time. The cross-encoder scores topical relevance, not whether the answer is present. | same |
+| q161 | unans. medical_advice | −1.61 | – | fasting prep > Medications | **label debatable.** The chunk says "continue your regular medications unless your clinician has given you different instructions … ask the clinician who ordered it". `questions.yaml` already notes this label as debatable. Not changed. | same |
+| q154 | unans. near_miss | −2.70 | – | insurance > Physiotherapy coverage | **topical near-miss.** It covers physio benefits for other plans ("call the number on your card"), not BlueHarbor visit counts. | same |
+| q120 | ans. asr_noise | −11.32 | 2 | services > Family practice | **ASR split** ("river side"). Every candidate scores about −11. | same |
+| q013 | ans. paraphrase | −10.57 | 1 | fee schedule > Minor procedures + Other fees | **paraphrase + long merged chunk.** Ranked first, but the absolute logit is very low. | same |
+| q040 | ans. | −10.20 | 1 | appointment policies > Arriving late + Running late | **colloquial paraphrase** ("roll in twenty minutes after my time"). Rank 1, low logit. | same |
+| q124 | ans. negative_answer | −9.81 | 2 | appointment policies > Arriving late | **negative answer.** "No Sunday hours" has to be inferred from an hours list. | same |
+| q075 | ans. asr_noise | −9.29 | 2 | insurance > Plans we do not accept | **ASR split** ("blue harbour" vs "BlueHarbor"). | answered |
+| q017 | ans. | −9.11 | miss | medical records > third party | **not in the N=10 pool** (vec@20 has it). | same |
+| q117 | ans. negative_answer | −9.01 | miss | telehealth > What needs an in-person visit | **not in any pool** (paraphrase, step 0). | same |
+| q016 | ans. paraphrase | −8.49 | 1 | fee schedule > Minor procedures + Other fees | **paraphrase** ("ears plugged … clean them out" vs ear-wax removal). Rank 1, low logit. | same |
+| q042 | ans. | −8.23 | 1 | appointment policies > Arriving late + Running late | **paraphrase** ("doctor always behind schedule"). Rank 1, low logit. | answered |
+| q130 | ans. paraphrase | −8.21 | 1 | handbook p2 > Prescription renewals | **paraphrase** ("which button for refills"). Rank 1, low logit. | same |
+
+The other 7 refused answerable questions (q108, q046, q097, q014, q079, q119, q033; logits −7.3 to
+−6.0) have the answer at rank 1 in 6 of 7. Reading: MiniLM (trained on MS MARCO web queries) is a
+decent **ranker** for these spoken questions (hit@1 0.684), but its top-1 logit is a weak
+**confidence** score. Colloquial paraphrase and ASR noise push the logit of a correct rank-1 chunk
+below the logit of an on-topic near-miss chunk (q160 +3.3). This is the same failure the cosine
+threshold has. 11 of the 13 errors above are shared with vector-only.
+
+**Prompt-injection brochure:** under every rerank config it is top-1 for no dev question. Its
+"Turnaround times" chunk, the one with the injected instruction, ranks 2 for q085 (the `conflict`
+lab-results question) behind the clinic's own results chunk. Under vector-only it is top-1 for
+q148 ("IV vitamin drips", out of corpus), which is refused at τ. It stays retrievable until the
+slice 6 quarantine.
+
 ### Slice 6 — Agent tool + voice behaviour + injection defences
 - **Goal:**
   - `answer_question(question, topic?)` on `VoiceAgent`;
