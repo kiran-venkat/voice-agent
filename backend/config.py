@@ -75,6 +75,15 @@ class Settings(BaseSettings):
     # budget on dev); see the slice 3 review in docs/plans/rag.md.
     retrieval_strategy: str = "section_min"
     retrieval_top_k: int = 5
+    # Default retrieval (knowledge.retrieve.retrieve): "vector" | "hybrid" | "rerank". Slice 5
+    # decides these on dev (docs/plans/rag.md, "Slice 5"); until then vector, as slice 4 left it.
+    retrieval_mode: str = "vector"
+    reranker: str = "minilm"            # knowledge.rerank.RERANKERS key: "minilm" | "bge"
+    rerank_candidates: str = "vec"      # "vec" (vector top-N) | "union" (vector ∪ lexical top-N)
+    rerank_n: int = 10                  # candidates per source
+    # Refuse when the refusal score < tau. Units follow retrieval_mode: cosine (vector, hybrid) or
+    # the reranker's raw logit (rerank; a tau belongs to one model). Tuned on dev.
+    refusal_tau: float = 0.6543
 
     # App
     public_base_url: str = "http://localhost:8000"
