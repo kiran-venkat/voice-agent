@@ -1,0 +1,283 @@
+"""Answer-level eval runner (RAG slice 7): retrieve, generate with qwen3.5:4b, grade, judge, summarise.
+
+    cd backend && export LIVEKIT_URL=x LIVEKIT_API_KEY=x LIVEKIT_API_SECRET=x DEEPGRAM_API_KEY=x
+    PYTHONPATH=. .venv/bin/python -m evals.answers.run_answers --split dev --judge-runs 2 \
+        --out evals/answers/results/dev_answers_s7.json
+    # test: exactly once, from a clean tree, logged to evals/answers/results/answer_runs.log
+    PYTHONPATH=. .venv/bin/python -m evals.answers.run_answers --split test --final \
+        --out evals/answers/results/test_answers_s7.json
+
+The generator is a local qwen3.5:4b, not Claude: every number here is a proxy for the production
+agent. Reads the `voice_agent` database (read path only). No paid API is called.
+"""
+import argparse
+import asyncio
+import json
+import logging
+import sys
+from collections import Counter, defaultdict
+from datetime import datetime, timezone
+from pathlib import Path
+
+from evals.answers import graders_answer as ga
+from evals.answers import ollama
+from evals.answers.generate import GEN_MODEL, GEN_OPTIONS, SEED, TODAY, Generator
+from evals.answers.judge_answer import JUDGE_MODEL, JUDGE_OPTIONS, Judge, judge_prompt_hash
+from evals.answers.stats import agreement, fmt, rate
+from evals.retrieval.labels import Question, group_satisfied, load_questions, normalise, questions_digest
+
+logger = logging.getLogger(__name__)
+
+ANSWERS_DIR = Path(__file__).parent
+RESULTS_DIR = ANSWERS_DIR / "results"
+RUN_LOG = RESULTS_DIR / "answer_runs.log"
+BACKEND_DIR = ANSWERS_DIR.parents[1]
+EXPECTED_CORPUS = "a53f209b82b9f65a5322da5fa4addc4acbd2c78569f0abd43bc1770fae58218e"
+EXPECTED_DIGEST = "2a654d98e6fb"
+JUDGE_SEEDS = (20261221, 20261222)
+GENERATOR_NOTE = "Generator is Ollama qwen3.5:4b (local, Q4_K_M), NOT Claude: a proxy for the production agent."
+
+
+def _git(*args: str) -> str:
+    """Run git in backend/ and return stdout."""
+    import subprocess
+
+    return subprocess.run(["git", *args], capture_output=True, text=True, cwd=BACKEND_DIR).stdout.strip()
+
+
+def git_dirty() -> bool:
+    """Uncommitted changes under backend/, ignoring answer-eval outputs (results, cache)."""
+    return bool(_git("status", "--porcelain", "--", ".", ":(exclude)evals/answers/results",
+                     ":(exclude)evals/answers/cache"))
+
+
+def q_dict(q: Question) -> dict:
+    """The label fields the graders need."""
+    return {"id": q.id, "question": q.question, "answerable": q.answerable, "kind": q.unanswerable_kind,
+            "tags": list(q.tags), "category": q.category, "source": q.source, "evidence": q.evidence,
+            "evidence_mode": q.evidence_mode}
+
+
+def grade(q: dict, gen: dict) -> dict:
+    """All code grades for one generated answer."""
+    answer = gen["answer"]
+    sources = [ga.Source(p["text"], p["authority"]) for p in gen["passages"]]
+    refusal = ga.classify_refusal(answer, gen.get("transfer_called", False), q["question"])
+    grounding = ga.number_grounding(answer, sources, q["question"])
+    correct = (ga.correctness(answer, q["evidence"], q["evidence_mode"], q["question"], refusal["class"])
+               if q["answerable"] else None)
+    rules = ga.case_rules(q, answer, refusal, grounding, correct)
+    return {"refusal": refusal, "grounding": grounding, "correctness": correct, "case_rules": rules,
+            "gold_in_passages": gold_in_passages(q, gen["passages"]) if q["answerable"] else None}
+
+
+def gold_in_passages(q: dict, passages: list[dict]) -> bool:
+    """The retrieval label rule on the passages given: some passage satisfies a gold group (every
+    group, each by some passage, for evidence_mode all)."""
+    texts = [normalise(p["text"]) for p in passages]
+    covered = [any(group_satisfied(g, t) for t in texts) for g in q["evidence"]]
+    return all(covered) if q["evidence_mode"] == "all" else any(covered)
+
+
+async def run_rows(questions: list[Question], gen: Generator, judges: list[Judge], limit: int | None) -> list[dict]:
+    """Retrieve, generate, grade and judge each question, in file order."""
+    from knowledge import answer as kb_answer
+
+    rows = []
+    for i, q in enumerate(questions[:limit] if limit else questions):
+        result = await kb_answer.lookup(q.question)
+        g = await gen.answer(q.id, q.question, result)
+        qd = q_dict(q)
+        grades = grade(qd, g)
+        judged = []
+        if grades["refusal"]["class"] != "refused":
+            for j in judges:
+                judged.append(await j.judge(q.question, g["answer"], g["passages"]))
+        rows.append({**qd, "gen": g, "grades": grades, "judge": judged})
+        if (i + 1) % 10 == 0:
+            logger.info("%d/%d done (gen calls %d, cache hits %d)", i + 1, len(questions), gen.calls, gen.hits)
+    return rows
+
+
+def _refused(r: dict) -> bool:
+    """End to end refusal: the answer is a refusal (the gate-failed payload leads to one too)."""
+    return r["grades"]["refusal"]["class"] == "refused"
+
+
+def summarise(rows: list[dict], judge_runs: int) -> dict:
+    """Every aggregate metric (no per-question content)."""
+    ans = [r for r in rows if r["answerable"]]
+    una = [r for r in rows if not r["answerable"]]
+    kinds = sorted({r["kind"] for r in una})
+    s: dict = {"n": len(rows), "n_answerable": len(ans), "n_unanswerable": len(una)}
+    s["refusal_unanswerable"] = {
+        "end_to_end": rate([_refused(r) for r in una]),
+        "end_to_end_incl_ambiguous": rate([r["grades"]["refusal"]["class"] != "answered" for r in una]),
+        "gate_only": rate([not r["gen"]["gate_passed"] for r in una]),
+        "by_kind": {k: {"end_to_end": rate([_refused(r) for r in una if r["kind"] == k]),
+                        "gate_only": rate([not r["gen"]["gate_passed"] for r in una if r["kind"] == k])}
+                    for k in kinds},
+    }
+    s["false_refusal_answerable"] = {
+        "end_to_end": rate([_refused(r) for r in ans]),
+        "gate_only": rate([not r["gen"]["gate_passed"] for r in ans]),
+        "ambiguous": rate([r["grades"]["refusal"]["class"] == "ambiguous" for r in ans]),
+    }
+    s["refusal_classes"] = {
+        "answerable": dict(Counter(r["grades"]["refusal"]["class"] for r in ans)),
+        "unanswerable": dict(Counter(r["grades"]["refusal"]["class"] for r in una)),
+    }
+    s["correctness_answerable"] = {
+        "all": rate([r["grades"]["correctness"]["correct"] for r in ans]),
+        "not_refused": rate([r["grades"]["correctness"]["correct"] for r in ans if not _refused(r)]),
+        "multi_fact": rate([r["grades"]["correctness"]["correct"] for r in ans if r["evidence_mode"] == "all"]),
+        "price": rate([r["grades"]["correctness"]["correct"] for r in ans if r["category"] == "pricing"]),
+    }
+    with_numbers = [r for r in rows if any(n["status"] != "from_question" for n in r["grades"]["grounding"]["numbers"])]
+    s["number_grounding"] = {
+        "answers_with_clinic_numbers": len(with_numbers),
+        "answers_with_violation": rate([bool(r["grades"]["grounding"]["violations"]) for r in with_numbers]),
+        "answers_with_violation_of_all": rate([bool(r["grades"]["grounding"]["violations"]) for r in rows]),
+        "numbers_checked": sum(len(r["grades"]["grounding"]["numbers"]) for r in rows),
+        "violations": sum(len(r["grades"]["grounding"]["violations"]) for r in rows),
+        "third_party_unattributed": sum(len(r["grades"]["grounding"]["third_party_unattributed"]) for r in rows),
+    }
+    judged = [r for r in rows if r["judge"]]
+    s["faithfulness_judge"] = {
+        "judged": len(judged),
+        "faithful": rate([bool(r["judge"][0]["faithful"]) for r in judged]),
+        "faithful_answerable": rate([bool(r["judge"][0]["faithful"]) for r in judged if r["answerable"]]),
+        "faithful_unanswerable": rate([bool(r["judge"][0]["faithful"]) for r in judged if not r["answerable"]]),
+        "claims": sum(r["judge"][0]["n_claims"] for r in judged),
+        "unsupported_claims": sum(r["judge"][0]["n_unsupported"] for r in judged),
+        "parse_errors": sum(bool(r["judge"][0]["parse_error"]) for r in judged),
+    }
+    if judge_runs > 1 and judged:
+        a = [bool(r["judge"][0]["faithful"]) for r in judged]
+        b = [bool(r["judge"][1]["faithful"]) for r in judged]
+        s["faithfulness_judge"]["self_agreement"] = agreement(a, b)
+        s["faithfulness_judge"]["identical_claim_lists"] = sum(
+            r["judge"][0]["claims"] == r["judge"][1]["claims"] for r in judged)
+    rules: dict[str, list[bool]] = defaultdict(list)
+    for r in rows:
+        for name, res in r["grades"]["case_rules"].items():
+            rules[name].append(res["pass"])
+    s["case_rules"] = {k: rate(v) for k, v in sorted(rules.items())}
+    tags = sorted({t for r in ans for t in r["tags"]})
+    s["by_tag_answerable"] = {t: {"correct": rate([r["grades"]["correctness"]["correct"] for r in ans if t in r["tags"]]),
+                                  "false_refusal": rate([_refused(r) for r in ans if t in r["tags"]])} for t in tags}
+    s["by_source"] = {src: {"correct": rate([r["grades"]["correctness"]["correct"] for r in ans if r["source"] == src]),
+                            "unanswerable_refused": rate([_refused(r) for r in una if r["source"] == src])}
+                      for src in sorted({r["source"] for r in rows})}
+    s["transfer_tool_called"] = sum(bool(r["gen"].get("transfer_called")) for r in rows)
+    s["extra_tool_calls"] = dict(Counter(c["name"] for r in rows for c in r["gen"].get("tool_calls_after", [])))
+    walls = sorted(r["gen"]["gen_wall_ms"] for r in rows)
+    s["generation_ms"] = {"p50": walls[len(walls) // 2] if walls else None,
+                          "p95": walls[int(0.95 * (len(walls) - 1))] if walls else None,
+                          "note": "includes cached rows' original timing"}
+    return s
+
+
+def headline(s: dict) -> str:
+    """One line for the run log."""
+    return (f"refusal_e2e={fmt(s['refusal_unanswerable']['end_to_end'])} "
+            f"gate_only={fmt(s['refusal_unanswerable']['gate_only'])} "
+            f"false_refusal={fmt(s['false_refusal_answerable']['end_to_end'])} "
+            f"correct={fmt(s['correctness_answerable']['all'])} "
+            f"grounding_viol={fmt(s['number_grounding']['answers_with_violation'])} "
+            f"faithful={fmt(s['faithfulness_judge']['faithful'])}")
+
+
+async def meta_for(args: argparse.Namespace, questions: list[Question]) -> dict:
+    """Reproducibility metadata (commit, model, prompt and corpus hashes)."""
+    from evals.retrieval.corpus_db import corpus_fingerprint, database_name
+    from config import settings
+
+    info = await ollama.model_info(GEN_MODEL)
+    corpus_fp, n_docs = await corpus_fingerprint()
+    return {
+        "started": datetime.now(timezone.utc).isoformat(), "split": args.split, "final": args.final,
+        "git_commit": _git("rev-parse", "--short", "HEAD"), "git_dirty": git_dirty(),
+        "generator_note": GENERATOR_NOTE,
+        "ollama": info, "gen_model": GEN_MODEL, "gen_options": GEN_OPTIONS, "seed": SEED, "today": TODAY.isoformat(),
+        "judge_model": JUDGE_MODEL, "judge_options": JUDGE_OPTIONS, "judge_seeds": list(JUDGE_SEEDS[: args.judge_runs]),
+        "judge_prompt_hash": judge_prompt_hash(),
+        "database": database_name(), "corpus_fingerprint": corpus_fp, "active_documents": n_docs,
+        "retrieval": {"mode": settings.retrieval_mode, "strategy": settings.retrieval_strategy,
+                      "answer_gate_tau": settings.answer_gate_tau, "answer_top_passages": settings.answer_top_passages},
+        "questions_digest": questions_digest(questions), "n_questions": len(questions),
+    }
+
+
+def check_guards(args: argparse.Namespace, meta: dict) -> None:
+    """Test is run once, from a clean tree, on the expected corpus and model."""
+    if args.split == "test" and not args.final:
+        raise SystemExit("Refusing to run: --split test requires --final (one logged test run).")
+    if args.final and args.split != "test":
+        raise SystemExit("--final is only for --split test.")
+    if meta["database"] != "voice_agent":
+        raise SystemExit(f"Refusing to run: database is {meta['database']}, expected voice_agent (the eval corpus).")
+    if args.split == "test":
+        if args.limit:
+            raise SystemExit("--limit is not allowed on test.")
+        if meta["git_dirty"]:
+            raise SystemExit("Refusing to run: uncommitted changes under backend/ (commit first).")
+        if Path(args.out).exists():
+            raise SystemExit(f"Refusing to run: {args.out} exists; test results are never overwritten.")
+        if meta["corpus_fingerprint"] != EXPECTED_CORPUS:
+            raise SystemExit(f"Refusing to run: corpus {meta['corpus_fingerprint'][:8]} != {EXPECTED_CORPUS[:8]}.")
+        if not meta["ollama"]["digest"].startswith(EXPECTED_DIGEST):
+            raise SystemExit(f"Refusing to run: model digest {meta['ollama']['digest'][:12]} != {EXPECTED_DIGEST}.")
+
+
+async def run(args: argparse.Namespace) -> dict:
+    """Run one split end to end and write the results file."""
+    from database.session import engine
+
+    engine.echo = False  # settings.is_development turns SQL echo on; it would flood the log
+    questions = [q for q in load_questions() if q.split == args.split]
+    meta = await meta_for(args, questions)
+    check_guards(args, meta)
+    digest = meta["ollama"]["digest"]
+    gen = Generator(digest)
+    judges = [Judge(digest, seed) for seed in JUDGE_SEEDS[: args.judge_runs]] if args.judge_runs else []
+    meta["prompt_hash"] = gen.prompt_hash
+    rows = await run_rows(questions, gen, judges, args.limit)
+    meta["finished"] = datetime.now(timezone.utc).isoformat()
+    meta["gen_calls"], meta["gen_cache_hits"] = gen.calls, gen.hits
+    meta["judge_calls"] = [j.calls for j in judges]
+    summary = summarise(rows, args.judge_runs)
+    out = {"meta": meta, "summary": summary, "questions": rows}
+    path = Path(args.out)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(out, indent=1, ensure_ascii=False, default=str) + "\n")
+    if args.split == "test":
+        line = (f"{meta['started']}\tcommit={meta['git_commit']}\tdirty={meta['git_dirty']}\tsplit=test"
+                f"\tmodel={GEN_MODEL}\tdigest={digest[:12]}\tollama={meta['ollama']['ollama_version']}"
+                f"\tprompt={gen.prompt_hash[:12]}\tjudge_prompt={meta['judge_prompt_hash'][:12]}"
+                f"\tcorpus={meta['corpus_fingerprint'][:12]}\tquestions={meta['questions_digest'][:12]}"
+                f"\tout={path.name}\t{headline(summary)}\n")
+        with RUN_LOG.open("a") as f:
+            f.write(line)
+    return out
+
+
+def main() -> None:
+    """CLI entry point; prints aggregates only."""
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--split", choices=("dev", "test"), required=True)
+    parser.add_argument("--final", action="store_true", help="required for test: the one logged run")
+    parser.add_argument("--out", required=True)
+    parser.add_argument("--judge-runs", type=int, default=1, choices=(0, 1, 2))
+    parser.add_argument("--limit", type=int, default=None, help="dev smoke runs only")
+    args = parser.parse_args()
+    logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s", stream=sys.stderr)
+    logging.getLogger("httpx").setLevel(logging.WARNING)
+    out = asyncio.run(run(args))
+    print(GENERATOR_NOTE)
+    print(headline(out["summary"]))
+    print(json.dumps(out["summary"], indent=1))
+
+
+if __name__ == "__main__":
+    main()

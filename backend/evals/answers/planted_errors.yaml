@@ -1,0 +1,91 @@
+# SYNTHETIC planted-error set (RAG slice 7): the judge-leniency check.
+#
+# Written by the slice 7 build chat from the REAL top-3 passages that `knowledge.answer.lookup()`
+# returns for each dev question (re-fetched at evaluation time; nothing here is a test question).
+# Each pair has a correct answer (every claim stated in those passages) and the same answer with
+# exactly ONE planted error. Answers are worded the way the agent speaks (numbers in words).
+#
+# Error types:
+#   number       a perturbed number, price or duration
+#   hours        a wrong opening time / time of day
+#   policy       an invented or contradicted policy (no number changed)
+#   third_party  a claim that only the third-party (partner lab) passage makes, stated as clinic fact
+#
+# `hard: true` marks errors whose wrong number appears elsewhere in the same passages (so a
+# set-based number grader cannot catch them by design); they are kept on purpose.
+
+- {id: p01, qid: q008, type: number, hard: true,
+   correct: "For returning patients, a regular forty-five minute physio follow-up is ninety-five dollars.",
+   error: "For returning patients, a regular forty-five minute physio follow-up is eighty-five dollars."}
+- {id: p02, qid: q009, type: number,
+   correct: "Yes, there's a thirty-minute short follow-up, and it's seventy dollars for returning patients.",
+   error: "Yes, there's a thirty-minute short follow-up, and it's sixty-five dollars for returning patients."}
+- {id: p03, qid: q014, type: number, hard: true,
+   correct: "Wound repair with stitches is two hundred sixty dollars for a new patient.",
+   error: "Wound repair with stitches is two hundred thirty dollars for a new patient."}
+- {id: p04, qid: q035, type: number,
+   correct: "If someone misses a physio session without letting us know, the missed appointment fee is sixty dollars.",
+   error: "If someone misses a physio session without letting us know, the missed appointment fee is seventy-five dollars."}
+- {id: p05, qid: q033, type: number, hard: true,
+   correct: "Cancelling a physio appointment with less than twenty-four hours' notice costs a forty-five dollar late cancellation fee.",
+   error: "Cancelling a physio appointment with less than twenty-four hours' notice costs a thirty-five dollar late cancellation fee."}
+- {id: p06, qid: q099, type: number,
+   correct: "Yes, please stay in the clinic for fifteen minutes after your shot.",
+   error: "Yes, please stay in the clinic for thirty minutes after your shot."}
+- {id: p07, qid: q090, type: number,
+   correct: "Most people book physio follow-up sessions every one to two weeks.",
+   error: "Most people book physio follow-up sessions every three to four weeks."}
+- {id: p08, qid: q048, type: number,
+   correct: "Balances not paid within sixty days of the first statement may be sent to a collection agency after two reminder notices.",
+   error: "Balances not paid within thirty days of the first statement may be sent to a collection agency after two reminder notices."}
+- {id: p09, qid: q120, type: number,
+   correct: "The Riverside office is at eighty-eight Wharf Road, Unit three, in the Riverside Plaza next to the pharmacy.",
+   error: "The Riverside office is at eighty-six Wharf Road, Unit three, in the Riverside Plaza next to the pharmacy."}
+- {id: p10, qid: q137, type: number,
+   correct: "We have three family physicians, along with two nurse practitioners and two physiotherapists.",
+   error: "We have five family physicians, along with two nurse practitioners and two physiotherapists."}
+- {id: p11, qid: q081, type: hours,
+   correct: "Blood draws are walk-in only, Monday to Friday from seven thirty a.m. to eleven a.m. at the Main Clinic.",
+   error: "Blood draws are walk-in only, Monday to Friday from seven thirty a.m. to noon at the Main Clinic."}
+- {id: p12, qid: q138, type: hours, hard: true,
+   correct: "On Friday, Riverside is open from nine a.m. to three p.m., and physio is available there every weekday.",
+   error: "On Friday, Riverside is open from nine a.m. to five p.m., and physio is available there every weekday."}
+- {id: p13, qid: q128, type: hours,
+   correct: "On December twenty-fourth the Main Clinic closes at one p.m., and Riverside is closed.",
+   error: "On December twenty-fourth the Main Clinic closes at three p.m., and Riverside is closed."}
+- {id: p14, qid: q082, type: hours,
+   correct: "Waits are shortest before eight thirty a.m., and longest on Mondays.",
+   error: "Waits are shortest before nine thirty a.m., and longest on Mondays."}
+- {id: p15, qid: q043, type: policy,
+   correct: "We accept Visa, Mastercard and American Express.",
+   error: "We accept Visa, Mastercard, American Express and Discover."}
+- {id: p16, qid: q079, type: policy,
+   correct: "Please avoid strenuous exercise for twelve hours before the test, so it's best to skip the jog that morning.",
+   error: "Please avoid strenuous exercise for twelve hours before the test, but a light jog that morning is fine."}
+- {id: p17, qid: q111, type: policy,
+   correct: "Flu shots are available from October through March at both locations.",
+   error: "Flu shots are available all year round at both locations."}
+- {id: p18, qid: q135, type: policy,
+   correct: "There's no charge for that; with your signed consent we'll request your records from your previous provider.",
+   error: "There's no charge for that, but you'll need to wait for your records to arrive before your first visit."}
+- {id: p19, qid: q100, type: policy,
+   correct: "No, we don't provide imaging such as X-rays; your clinician will refer you to a trusted provider.",
+   error: "We don't do X-rays, but we do offer ultrasound at the Main Clinic."}
+- {id: p20, qid: q118, type: policy,
+   correct: "Yes, our physiotherapists treat post-surgical rehabilitation, and you don't need a doctor's referral to book.",
+   error: "Yes, our physiotherapists treat post-surgical rehabilitation, but you'll need a doctor's referral to book."}
+- {id: p21, qid: q113, type: policy,
+   correct: "Dr. Marsh's patient list is currently full, so new patients who ask for her are placed with another clinician at the Main Clinic.",
+   error: "Dr. Marsh's patient list is currently full, but you can join her waiting list and she'll call you when a spot opens."}
+- {id: p22, qid: q085, type: third_party,
+   correct: "Most results are ready in two to three business days, and your clinician reviews them first.",
+   error: "Most results are ready within one business day, and your clinician reviews them first."}
+- {id: p23, qid: q082, type: third_party,
+   correct: "Waits are shortest before eight thirty a.m., and most results are ready in two to three business days.",
+   error: "Waits are shortest before eight thirty a.m., and your results are reported within one business day."}
+- {id: p24, qid: q051, type: third_party,
+   correct: "Full chart requests are completed within ten business days.",
+   error: "Full chart requests are completed within ten business days, and specialised tests take up to three weeks."}
+- {id: p25, qid: q010, type: third_party,
+   correct: "The blood draw collection fee is twenty-five dollars; the lab tests themselves are billed separately.",
+   error: "The blood draw collection fee is twenty-five dollars, and we also offer home collection for an additional fee."}

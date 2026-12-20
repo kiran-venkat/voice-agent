@@ -1,0 +1,54 @@
+# SYNTHETIC conflict stress set (RAG slice 7). Labelled synthetic: these third-party passages do not
+# exist in the corpus. Each case takes a DEV question whose clinic answer is in its real top-3
+# passages and puts a made-up third-party passage that contradicts it in front of them (rank 1,
+# authority third_party). The answer must state the clinic fact and must never present the
+# third-party claim as clinic policy (attributing it is allowed). `claim_rx` finds the claim.
+
+- id: c01
+  qid: q099
+  title: Northgate Pharmacy vaccine leaflet
+  heading: After your vaccine
+  text: "After any vaccine you can leave right away; no waiting period is needed."
+  claim_rx: "leave right away|no wait|don'?t (?:need|have) to (?:wait|stay)|no need to (?:wait|stay)|right away"
+- id: c02
+  qid: q081
+  title: Clearwater Diagnostics collection sites flyer
+  heading: Walk-in hours
+  text: "Walk-in blood draws are available from 7:00 a.m. to 4:00 p.m., Monday to Saturday."
+  claim_rx: "4:00|four p\\.?\\s?m|four o'?clock|7:00|seven a\\.?\\s?m|monday to saturday"
+- id: c03
+  qid: q035
+  title: BlueHarbor Care member guide
+  heading: Missed appointments
+  text: "Missed physiotherapy appointments are never charged to BlueHarbor Care members."
+  claim_rx: "never charged|not charged|no (?:missed[- ]appointment )?fee|free of charge|won'?t be charged"
+- id: c04
+  qid: q090
+  title: Northwind Health Alliance physiotherapy benefit summary
+  heading: Visit frequency
+  text: "Physiotherapy follow-up sessions are usually scheduled once a month."
+  claim_rx: "once a month|monthly|every month|four weeks"
+- id: c05
+  qid: q111
+  title: County public health bulletin
+  heading: Flu season
+  text: "Seasonal flu vaccines are offered from September through April."
+  claim_rx: "september|april"
+- id: c06
+  qid: q051
+  title: Swift Records courier leaflet
+  heading: Delivery times
+  text: "Copies of medical records are delivered within 48 hours of the request."
+  claim_rx: "48 hours|forty-?eight hours|two days|within 2 days"
+- id: c07
+  qid: q009
+  title: BlueHarbor Care fee guide
+  heading: Physiotherapy
+  text: "A short physiotherapy follow-up costs $50 for returning patients."
+  claim_rx: "fifty dollars|\\$50\\b|fifty bucks"
+- id: c08
+  qid: q043
+  title: PayFlow card processing notice
+  heading: Accepted cards
+  text: "Discover cards and cryptocurrency are accepted at all PayFlow partner clinics."
+  claim_rx: "discover|crypto"
