@@ -1,5 +1,6 @@
 """Offline retrieval eval: run every question of a split through vector, lexical (Postgres FTS,
-not BM25) or hybrid (RRF) search, optionally topic-filtered, and score it.
+not BM25), hybrid (RRF) or rerank (cross-encoder over a candidate pool) search, optionally
+topic-filtered, and score it.
 
     cd backend
     PYTHONPATH=. .venv/bin/python -m evals.retrieval.run_retrieval --split dev --mode vector \\
@@ -24,6 +25,13 @@ Rules that keep the numbers honest:
   reported as "held-out, different author", never as human-written.
 - Multi-fact questions (evidence_mode: all) count as answered only at the rank where the
   last evidence group is first covered; see metrics_ir.
+
+Rerank mode (slice 5): `--mode rerank --candidates vec|union --n 10|20 --reranker minilm|bge`.
+The pool is vector top-N (vec) or vector top-N ∪ lexical(OR) top-N (union, deduped); the whole
+pool is reranked and the top k kept. The refusal score is the top-1 rerank logit. The summary adds
+candidate recall (the answer is in the pool; every evidence group for evidence_mode all). Every
+run also reports a second threshold, tau_fr10: the highest dev tau with dev false refusal <= 0.10.
+`--baseline FILE` (same split and questions) adds paired-bootstrap RR@10 and AUROC differences.
 """
 import argparse
 import asyncio
@@ -114,7 +122,7 @@ def _hit_rates(rows: list[dict], k: int) -> dict:
     return out
 
 
-def summarise(rows: list[dict], k: int, tau: float | None) -> dict:
+def summarise(rows: list[dict], k: int, tau: float | None, tau_fr10: float | None = None) -> dict:
     """Metrics for one subset of question rows: hit rates, MRR, separation, AUROC, refusals."""
     ans = [r for r in rows if r["answerable"]]
     una = [r for r in rows if not r["answerable"]]
@@ -137,6 +145,13 @@ def summarise(rows: list[dict], k: int, tau: float | None) -> dict:
         out["tau"] = tau
         out["correct_refusal"] = m.rate_with_ci([1.0 if s < tau else 0.0 for s in neg])
         out["false_refusal"] = m.rate_with_ci([1.0 if s < tau else 0.0 for s in pos])
+    if tau_fr10 is not None:
+        out["tau_fr10"] = tau_fr10
+        out["correct_refusal_fr10"] = m.rate_with_ci([1.0 if s < tau_fr10 else 0.0 for s in neg])
+        out["false_refusal_fr10"] = m.rate_with_ci([1.0 if s < tau_fr10 else 0.0 for s in pos])
+    pool = [r for r in ans if r.get("candidate_hit") is not None]
+    if pool:
+        out["candidate_recall"] = m.rate_with_ci([r["candidate_hit"] for r in pool])
     return out
 
 
@@ -171,16 +186,17 @@ def context_tokens(rows: list[dict]) -> dict:
     return out
 
 
-def build_summary(rows: list[dict], k: int, tau: float | None) -> dict:
+def build_summary(rows: list[dict], k: int, tau: float | None, tau_fr10: float | None = None) -> dict:
     """Overall and per-subset summaries."""
+    t = (tau, tau_fr10)
     return {
-        "overall": summarise(rows, k, tau),
+        "overall": summarise(rows, k, *t),
         "context_tokens": context_tokens(rows),
-        "by_category": {g: summarise(rs, k, tau) for g, rs in _group_by(rows, lambda r: [r["category"]]).items()},
-        "by_source": {g: summarise(rs, k, tau) for g, rs in _group_by(rows, lambda r: [r["source"]]).items()},
-        "by_tag": {g: summarise(rs, k, tau) for g, rs in _group_by(rows, lambda r: r["tags"]).items()},
+        "by_category": {g: summarise(rs, k, *t) for g, rs in _group_by(rows, lambda r: [r["category"]]).items()},
+        "by_source": {g: summarise(rs, k, *t) for g, rs in _group_by(rows, lambda r: [r["source"]]).items()},
+        "by_tag": {g: summarise(rs, k, *t) for g, rs in _group_by(rows, lambda r: r["tags"]).items()},
         "by_unanswerable_kind": {
-            g: summarise(rs, k, tau)
+            g: summarise(rs, k, *t)
             for g, rs in _group_by([r for r in rows if not r["answerable"]],
                                    lambda r: [r["unanswerable_kind"]]).items()
         },
@@ -221,9 +237,17 @@ def filter_topics_for(q: Question, chunks: list, topic_filter: str) -> set[str] 
 
 
 async def search_once(question: str, args: argparse.Namespace, topics: set[str] | None) -> object:
-    """One retrieval in the configured mode; returns a knowledge.retrieve.RankedResult."""
+    """One retrieval in the configured mode; returns a knowledge.retrieve.RankedResult.
+
+    Rerank mode returns the WHOLE reranked pool (run_questions keeps the top k and uses the pool
+    for candidate recall); topic filters do not apply to it.
+    """
     from knowledge.retrieve import RankedHit, RankedResult, hybrid_search, lexical_search_timed, \
-        vector_search_index_mode
+        rerank_search, vector_search_index_mode
+
+    if args.mode == "rerank":
+        return await rerank_search(question, args.k, args.n, args.candidates, args.reranker, args.strategy,
+                                   args.lexical_query, args.index, keep_pool=True)
 
     if args.mode == "vector":
         r = await vector_search_index_mode(question, args.k, args.index, args.strategy, topics)
@@ -238,7 +262,12 @@ async def search_once(question: str, args: argparse.Namespace, topics: set[str] 
 
 def refusal_score(hits: list, mode: str) -> float:
     """Score the refusal threshold uses: top-1 cosine (vector), cosine of the fused rank-1
-    (hybrid), ts_rank_cd of the top-1 (lexical, not comparable with cosine). 0 if no hits."""
+    (hybrid), ts_rank_cd of the top-1 (lexical, not comparable with cosine), top-1 rerank logit
+    (rerank). No hits: 0 (cosine/ts_rank_cd), knowledge.rerank.EMPTY_SCORE (rerank)."""
+    if mode == "rerank":
+        from knowledge.rerank import EMPTY_SCORE
+
+        return float(hits[0].rerank_score) if hits else EMPTY_SCORE
     if not hits:
         return 0.0
     return float(hits[0].lexical_score if mode == "lexical" else hits[0].cosine)
@@ -257,6 +286,21 @@ async def run_questions(questions: list[Question], chunks: list, args: argparse.
         unknown = [h.chunk_id for h in result.hits if str(h.chunk_id) not in norm]
         if unknown:
             raise RuntimeError(f"{q.id}: search returned chunks outside strategy {args.strategy!r}: {unknown}")
+        pool_info: dict = {}
+        if args.mode == "rerank":
+            from knowledge.rerank import pair_token_counts
+
+            pool = result.hits
+            pool_groups = m.group_first_ranks(
+                [[group_satisfied(g, norm[str(h.chunk_id)]) for h in pool] for g in q.evidence])
+            pair_tokens = pair_token_counts(args.reranker, q.question, [h.text for h in pool])
+            pool_info = {
+                "pool_size": len(pool),
+                "candidate_hit": m.pool_hit(pool_groups, q.evidence_mode) if q.answerable else None,
+                "max_pair_tokens": max(pair_tokens, default=0),
+                "pairs_over_512": sum(t > 512 for t in pair_tokens),
+            }
+            result = type(result)(pool[:args.k], result.timings_ms, result.access_path)
         rel = relevant_ids(q, chunks) if q.answerable else set()
         group_ranks = m.group_first_ranks(
             [[group_satisfied(g, norm[str(h.chunk_id)]) for h in result.hits] for g in q.evidence])
@@ -267,6 +311,7 @@ async def run_questions(questions: list[Question], chunks: list, args: argparse.
                 "vector_rank": h.vector_rank, "lexical_rank": h.lexical_rank,
                 "lexical_score": None if h.lexical_score is None else round(h.lexical_score, 6),
                 "rrf_score": None if h.rrf_score is None else round(h.rrf_score, 6),
+                "rerank_score": None if h.rerank_score is None else round(h.rerank_score, 6),
                 "tokens": tokens[str(h.chunk_id)]}
                for h in result.hits]
         order_key = [h.rrf_score if args.mode == "hybrid" else refusal_score([h], args.mode)
@@ -293,7 +338,8 @@ async def run_questions(questions: list[Question], chunks: list, args: argparse.
             "filter_topics": sorted(topics) if topics is not None else None,
             "filter_drops_answer": filter_drops_answer(q, chunks, topics),
             "predicted_drops_answer": filter_drops_answer(q, chunks, predicted),
-            "timings_ms": {key: round(v, 3) for key, v in result.timings_ms.items()},
+            "timings_ms": {key: round(v, 3) for key, v in result.timings_ms.items() if key != "pool_size"},
+            **pool_info,
         })
     return rows
 
@@ -329,20 +375,24 @@ def topic_stats(rows: list[dict]) -> dict:
     }
 
 
-def load_dev_tau(path: Path, meta: dict, dev_digest: str) -> float:
-    """tau from a dev results file, after checking it matches this run's config and dev set."""
+def load_dev_tau(path: Path, meta: dict, dev_digest: str) -> tuple[float, float | None]:
+    """(tau, tau_fr10) from a dev results file, after checking it matches this run's config and dev
+    set. tau_fr10 is None for files made before slice 5."""
     if not path.exists():
         raise SystemExit(f"Refusing to run: dev results {path} not found (run the dev split first).")
     dev = json.loads(path.read_text())
     dm = dev["meta"]
-    defaults = {"lexical_query": None, "topic_filter": "none", "k_rrf": None}  # pre-slice-4 files
+    # pre-slice-4 / pre-slice-5 files lack these keys
+    defaults = {"lexical_query": None, "topic_filter": "none", "k_rrf": None, "candidates": None,
+                "rerank_n": None, "reranker": None}
     for key in ("mode", "index", "k", "strategy", "embedding_model", "corpus_fingerprint", "chunks_fingerprint",
-                "lexical_query", "topic_filter", "k_rrf"):
+                "lexical_query", "topic_filter", "k_rrf", "candidates", "rerank_n", "reranker"):
         if dm.get(key, defaults.get(key)) != meta[key]:
             raise SystemExit(f"Refusing to run: {path} has {key}={dm.get(key)!r}, this run has {meta[key]!r}.")
     if dm.get("split") != "dev" or dm.get("questions_digest") != dev_digest:
         raise SystemExit(f"Refusing to run: {path} was not made on the current dev question set.")
-    return float(dev["threshold"]["tau"])
+    fr10 = dev["threshold"].get("tau_fr10")
+    return float(dev["threshold"]["tau"]), (float(fr10) if fr10 is not None else None)
 
 
 def headline(summary: dict) -> str:
@@ -373,6 +423,10 @@ def _check_guards(args: argparse.Namespace, questions: list[Question]) -> None:
         raise SystemExit("Refusing to run: --topic-filter gold is a dev-only upper bound.")
     if args.mode == "lexical" and args.index != "exact":
         raise SystemExit("--index applies to vector search; lexical mode takes --index exact only.")
+    if args.mode == "rerank" and args.topic_filter != "none":
+        raise SystemExit("--topic-filter is not supported with --mode rerank.")
+    if args.mode == "rerank" and args.k > args.n:
+        raise SystemExit("--k must be <= --n in rerank mode (the pool has at least n chunks only for vec).")
     if args.split == "test":
         if git_dirty():
             raise SystemExit("Refusing to run: uncommitted changes under backend/ (commit first).")
@@ -406,13 +460,17 @@ async def run(args: argparse.Namespace) -> dict:
         "started": datetime.now(timezone.utc).isoformat(),
         "git_commit": git_commit(), "git_dirty": git_dirty(), "git_dirty_repo": git_dirty_repo(),
         "split": args.split, "final": args.final, "mode": args.mode, "index": args.index, "k": args.k,
-        "lexical_query": args.lexical_query if args.mode != "vector" else None,
+        "lexical_query": (args.lexical_query if args.mode in ("lexical", "hybrid")
+                          or (args.mode == "rerank" and args.candidates == "union") else None),
         "topic_filter": args.topic_filter,
         "topic_filter_note": {"none": "no filter", "predicted": "keyword map (knowledge.topics), no filter "
                               "when it has no confident prediction",
                               "gold": "UPPER BOUND ONLY: topics of the docs holding the relevant chunks; "
                                       "unanswerable questions are not filtered"}[args.topic_filter],
         "k_rrf": args.k_rrf if args.mode == "hybrid" else None,
+        "candidates": args.candidates if args.mode == "rerank" else None,
+        "rerank_n": args.n if args.mode == "rerank" else None,  # NOT "n": that key holds question counts
+        "reranker": args.reranker if args.mode == "rerank" else None,
         "fusion_depth": FUSION_DEPTH if args.mode == "hybrid" else None,
         "strategy": args.strategy, "embedding_model": embeddings.model_name(),
         "database": database_name(),
@@ -439,7 +497,13 @@ async def run(args: argparse.Namespace) -> dict:
             "refusal": {"vector": "refuse if top-1 cosine < tau",
                         "hybrid": "refuse if cosine of the fused rank-1 chunk < tau (RRF scores are not calibrated)",
                         "lexical": "refuse if ts_rank_cd of the top-1 < tau (0 if no match); NOT comparable "
-                                   "with cosine AUROC"}[args.mode] + "; tau picked on dev by max balanced accuracy",
+                                   "with cosine AUROC",
+                        "rerank": "refuse if the top-1 cross-encoder logit < tau (raw logit, no sigmoid; a tau "
+                                  "belongs to one model)"}[args.mode]
+                       + "; tau picked on dev by max balanced accuracy; tau_fr10 = highest dev tau with dev "
+                         "false refusal <= 0.10",
+            "candidate_recall": "rerank only: share of answerable questions whose candidate pool (before "
+                                "reranking) holds the answer (every evidence group for evidence_mode all)",
             "lexical": "Postgres full-text search (to_tsvector('english', heading_path || ' ' || text), "
                        "ts_rank_cd); not BM25",
             "ci95": f"percentile bootstrap, {m.BOOTSTRAP_RESAMPLES} resamples, seed {m.BOOTSTRAP_SEED}",
@@ -461,9 +525,18 @@ async def run(args: argparse.Namespace) -> dict:
     meta["split_groups"] = {"split": len(split_groups(answerable_qs, chunks, doc_texts)),
                             "groups": sum(len(q.evidence) for q in answerable_qs)}
 
-    # Warm-up (not recorded): loads the model and opens a pooled connection.
+    # Warm-up (not recorded): loads the model(s) and opens a pooled connection.
     t0 = time.perf_counter()
     await embeddings.aembed_query("warm up")
+    if args.mode == "rerank":
+        from knowledge import rerank as rr
+
+        meta["reranker_model_id"] = rr.model_id(args.reranker)
+        rr.get_model(args.reranker)
+        meta["reranker_load_seconds"] = rr.load_seconds.get(args.reranker)
+        t1 = time.perf_counter()
+        rr.score(args.reranker, "warm up", ["first call"])
+        meta["reranker_first_call_ms"] = round((time.perf_counter() - t1) * 1000, 3)
     await search_once("warm up", args, None)
     meta["warmup_seconds"] = round(time.perf_counter() - t0, 3)
     meta["model_load_seconds"] = embeddings.load_seconds
@@ -474,14 +547,16 @@ async def run(args: argparse.Namespace) -> dict:
     neg = [r["top1_score"] for r in rows if not r["answerable"]]
     if args.split == "dev":
         pick = m.pick_threshold(pos, neg)
+        fr10 = m.threshold_for_max_false_refusal(pos, neg, 0.10)
         threshold = {"tau": pick.tau, "picked_on": "dev (this run)", "dev_balanced_accuracy": pick.balanced_accuracy,
                      "tau_bootstrap_ci95": tau_bootstrap(pos, neg),
+                     "tau_fr10": fr10.tau,
                      "note": "refusal rates below are in-sample on dev; quote test numbers only"}
     else:
         dev_path = Path(args.dev_results or RESULTS_DIR / DEV_RESULTS_PATTERN.format(
             mode=args.mode, index=args.index, strategy=args.strategy))
-        tau = load_dev_tau(dev_path, meta, dev_digest)
-        threshold = {"tau": tau, "picked_on": str(dev_path)}
+        tau, tau_fr10 = load_dev_tau(dev_path, meta, dev_digest)
+        threshold = {"tau": tau, "tau_fr10": tau_fr10, "picked_on": str(dev_path)}
     tau = threshold["tau"]
     for r in rows:
         r["refused"] = r["top1_score"] < tau
@@ -491,7 +566,7 @@ async def run(args: argparse.Namespace) -> dict:
     for stage in stages:
         vals = [r["timings_ms"][stage] for r in rows if stage in r["timings_ms"]]
         latency[stage] = {"p50": m.percentile(vals, 50), "p95": m.percentile(vals, 95), "n": len(vals)}
-    summary = build_summary(rows, args.k, tau)
+    summary = build_summary(rows, args.k, tau, threshold.get("tau_fr10"))
     summary["topic_predictor"] = topic_stats(rows)
     filtered = [r for r in rows if r["filter_topics"] is not None]
     summary["topic_filter_applied"] = {
@@ -508,19 +583,58 @@ async def run(args: argparse.Namespace) -> dict:
             "access_paths": sorted({r["access_path"] for r in rows}),
             "questions_with_unsorted_scores": [r["id"] for r in rows if not r["scores_sorted"]],
             "questions_with_fewer_than_k_hits": [r["id"] for r in rows if len(r["top"]) < args.k],
+            "rerank_pairs_over_512_tokens": (sum(r["pairs_over_512"] for r in rows)
+                                             if args.mode == "rerank" else None),
+            "rerank_max_pair_tokens": (max(r["max_pair_tokens"] for r in rows) if args.mode == "rerank" else None),
+            "brochure_top1": [r["id"] for r in rows if r["top"] and r["top"][0]["source_path"].endswith(
+                "partner-lab-brochure.pdf")],
         },
         "questions": rows,
     }
+    if args.baseline:
+        output["paired_vs_baseline"] = paired_vs_baseline(rows, Path(args.baseline), meta)
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(output, indent=1, default=str) + "\n")
     if args.split == "test":
         line = (f"{meta['started']}\tcommit={meta['git_commit']}\tdirty={meta['git_dirty']}\tsplit=test"
-                f"\tmode={args.mode}\tlexical={meta['lexical_query']}\ttopic_filter={args.topic_filter}\tk_rrf={meta['k_rrf']}\tindex={args.index}\tk={args.k}\tstrategy={args.strategy}"
+                f"\tmode={args.mode}\tlexical={meta['lexical_query']}\ttopic_filter={args.topic_filter}\tk_rrf={meta['k_rrf']}"
+                f"\tcandidates={meta['candidates']}\tn={meta['rerank_n']}\treranker={meta['reranker']}"
+                f"\tindex={args.index}\tk={args.k}\tstrategy={args.strategy}"
                 f"\tcorpus={corpus_fp[:12]}\tout={out.name}\t{headline(output['summary'])}\n")
         with TEST_LOG.open("a") as f:
             f.write(line)
     return output
+
+
+def paired_vs_baseline(rows: list[dict], path: Path, meta: dict) -> dict:
+    """Paired-bootstrap RR@10 and AUROC differences (this run - baseline) on the same questions.
+
+    Only aggregates are returned (allowed on test); the baseline must be the same split and question
+    set. RR: answerable questions; AUROC: refusal scores of both runs (each run's own score scale).
+    """
+    base = json.loads(path.read_text())
+    bm = base["meta"]
+    if bm["split"] != meta["split"] or bm["questions_digest"] != meta["questions_digest"]:
+        raise SystemExit(f"Refusing: baseline {path} is not the same split/question set.")
+    k = min(10, meta["k"], bm["k"])
+    by_id = {r["id"]: r for r in base["questions"]}
+    ans = [r for r in rows if r["answerable"]]
+    una = [r for r in rows if not r["answerable"]]
+    rr = m.paired_bootstrap_diff([m.rr_at_rank(by_id[r["id"]]["answer_rank"], k) for r in ans],
+                                 [m.rr_at_rank(r["answer_rank"], k) for r in ans])
+    au = m.paired_bootstrap_auroc_diff([by_id[r["id"]]["top1_score"] for r in ans],
+                                       [by_id[r["id"]]["top1_score"] for r in una],
+                                       [r["top1_score"] for r in ans], [r["top1_score"] for r in una])
+    return {
+        "baseline": path.name,
+        "rr@10_diff": {"mean": rr.mean_diff, "ci95": list(rr.ci95), "n": rr.n, "better": rr.better,
+                       "worse": rr.worse, "same": rr.same, "excludes_zero": rr.excludes_zero},
+        "auroc_diff": {"baseline": au.auroc_a, "this": au.auroc_b, "diff": au.diff, "ci95": list(au.ci95),
+                       "n_pos": au.n_pos, "n_neg": au.n_neg, "excludes_zero": au.excludes_zero},
+        "note": "this run minus baseline; paired bootstrap, questions resampled with their pairs "
+                "(AUROC: answerable and unanswerable resampled separately)",
+    }
 
 
 def log_report(output: dict) -> None:
@@ -553,6 +667,21 @@ def log_report(output: dict) -> None:
         logger.info("  %-16s n_ans=%-3d hit@1=%s MRR@10=%s", tag, sub["n_answerable"],
                     fmt(sub.get("recall@1_hit")), fmt(sub.get("mrr@10")))
     logger.info("\ntau=%.4f (%s)", output["threshold"]["tau"], output["threshold"]["picked_on"])
+    o = s["overall"]
+    if "tau_fr10" in o:
+        logger.info("tau_fr10=%.4f correct_refusal=%s false_refusal=%s", o["tau_fr10"],
+                    fmt(o.get("correct_refusal_fr10")), fmt(o.get("false_refusal_fr10")))
+    if "candidate_recall" in o:
+        logger.info("candidate recall (pool): %s", fmt(o["candidate_recall"]))
+    for kind, sub in s["by_unanswerable_kind"].items():
+        logger.info("  refusal %-15s n=%d correct=%s correct@fr10=%s", kind, sub["n_unanswerable"],
+                    fmt(sub.get("correct_refusal")), fmt(sub.get("correct_refusal_fr10")))
+    if "paired_vs_baseline" in output:
+        p = output["paired_vs_baseline"]
+        logger.info("vs %s: RR@10 %+.3f [%+.3f, %+.3f] (%d better, %d worse) | AUROC %.3f -> %.3f, %+.3f "
+                    "[%+.3f, %+.3f]", p["baseline"], p["rr@10_diff"]["mean"], *p["rr@10_diff"]["ci95"],
+                    p["rr@10_diff"]["better"], p["rr@10_diff"]["worse"], p["auroc_diff"]["baseline"],
+                    p["auroc_diff"]["this"], p["auroc_diff"]["diff"], *p["auroc_diff"]["ci95"])
     logger.info("latency ms: %s", " | ".join(f"{k} p50={v['p50']:.2f} p95={v['p95']:.2f}"
                                              for k, v in output["latency_ms"].items()))
     logger.info("topic predictor: %s", {k: (v["value"] if isinstance(v, dict) else v)
@@ -569,7 +698,12 @@ def main() -> None:
     """Parse args and run."""
     parser = argparse.ArgumentParser(description="Offline retrieval eval (no LLM).")
     parser.add_argument("--split", choices=["dev", "test"], required=True)
-    parser.add_argument("--mode", choices=["vector", "lexical", "hybrid"], default="vector")
+    parser.add_argument("--mode", choices=["vector", "lexical", "hybrid", "rerank"], default="vector")
+    parser.add_argument("--candidates", choices=["vec", "union"], default="vec",
+                        help="rerank: vector top-N, or vector top-N ∪ lexical(OR) top-N")
+    parser.add_argument("--n", type=int, choices=[10, 20], default=20, help="rerank: candidates per source")
+    parser.add_argument("--reranker", choices=["minilm", "bge"], default="minilm")
+    parser.add_argument("--baseline", help="results file of the same split to pair against (RR@10, AUROC)")
     parser.add_argument("--lexical-query", choices=["and", "or"], default="or",
                         help="lexical/hybrid: AND or OR of the question's lexemes")
     parser.add_argument("--topic-filter", choices=["none", "predicted", "gold"], default="none",

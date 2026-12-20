@@ -75,6 +75,18 @@ class Settings(BaseSettings):
     # budget on dev); see the slice 3 review in docs/plans/rag.md.
     retrieval_strategy: str = "section_min"
     retrieval_top_k: int = 5
+    # Default retrieval (knowledge.retrieve.retrieve): "vector" | "hybrid" | "rerank". Slice 5's
+    # pre-registered dev decision kept "vector": minilm rerank (vec, N=10) had RR +0.004 [-0.049,
+    # +0.060] and AUROC +0.023 [-0.052, +0.096] vs vector, neither CI above 0 (docs/plans/rag.md).
+    # The rerank fields below hold the config steps 1-3 chose; with retrieval_mode="rerank" set
+    # refusal_tau to -5.292 (minilm dev logit tau).
+    retrieval_mode: str = "vector"
+    reranker: str = "minilm"            # knowledge.rerank.RERANKERS key: "minilm" | "bge"
+    rerank_candidates: str = "vec"      # "vec" (vector top-N) | "union" (vector ∪ lexical top-N)
+    rerank_n: int = 10                  # candidates per source
+    # Refuse when the refusal score < tau. Units follow retrieval_mode: cosine (vector, hybrid) or
+    # the reranker's raw logit (rerank; a tau belongs to one model). Tuned on dev.
+    refusal_tau: float = 0.6543
 
     # App
     public_base_url: str = "http://localhost:8000"

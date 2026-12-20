@@ -201,3 +201,71 @@ def paired_bootstrap_diff(a: Sequence[float], b: Sequence[float], resamples: int
     lo, hi = bootstrap_ci(list(d), np.mean, resamples, seed)
     return PairedDiff(float(d.mean()), (lo, hi), int(d.size), int((d > 0).sum()), int((d < 0).sum()),
                       int((d == 0).sum()))
+
+
+# ---- slice 5: candidate recall, constrained threshold, paired AUROC ----------------------------
+
+def pool_hit(group_ranks: Sequence[int | None], mode: str) -> float:
+    """1.0 if a candidate pool can answer the question: some evidence group is covered (`any`), or
+    every group is covered (`all`). `group_ranks` are first ranks within the pool (None = absent)."""
+    if mode == "any":
+        return 1.0 if any(r is not None for r in group_ranks) else 0.0
+    if mode == "all":
+        return 1.0 if group_ranks and all(r is not None for r in group_ranks) else 0.0
+    raise ValueError(f"unknown evidence mode {mode!r}")
+
+
+def threshold_for_max_false_refusal(answerable_top1: Sequence[float], unanswerable_top1: Sequence[float],
+                                    max_false_refusal: float = 0.10) -> RefusalRates:
+    """The highest tau whose false-refusal rate is <= max_false_refusal (so the most unanswerable
+    questions are refused within that limit). Same candidate taus as pick_threshold."""
+    if not answerable_top1 or not unanswerable_top1:
+        raise ValueError("threshold picking needs answerable and unanswerable questions")
+    scores = sorted(set(answerable_top1) | set(unanswerable_top1))
+    candidates = ([scores[0] - 1e-6]
+                  + [(a + b) / 2 for a, b in zip(scores, scores[1:])]
+                  + [scores[-1] + 1e-6])
+    ok = [refusal_rates(answerable_top1, unanswerable_top1, t) for t in candidates]
+    ok = [r for r in ok if r.false_refusal is not None and r.false_refusal <= max_false_refusal + 1e-12]
+    return max(ok, key=lambda r: r.tau)  # the lowest candidate always refuses nothing, so ok is non-empty
+
+
+@dataclass(frozen=True)
+class PairedAurocDiff:
+    """AUROC(b) - AUROC(a) on the same questions, with a paired bootstrap 95% CI."""
+
+    auroc_a: float
+    auroc_b: float
+    diff: float
+    ci95: tuple[float, float]
+    n_pos: int
+    n_neg: int
+
+    @property
+    def excludes_zero(self) -> bool:
+        """True when the 95% CI lies entirely above or below 0."""
+        return self.ci95[0] > 0 or self.ci95[1] < 0
+
+
+def paired_bootstrap_auroc_diff(pos_a: Sequence[float], neg_a: Sequence[float], pos_b: Sequence[float],
+                                neg_b: Sequence[float], resamples: int = BOOTSTRAP_RESAMPLES,
+                                seed: int = BOOTSTRAP_SEED) -> PairedAurocDiff:
+    """Paired bootstrap of AUROC(b) - AUROC(a).
+
+    pos_a[i] and pos_b[i] are the two runs' refusal scores for the same answerable question i (neg
+    likewise for unanswerable ones). Each resample draws answerable and unanswerable questions with
+    replacement (separately, as the single-run AUROC CI does, so every resample has both classes),
+    keeps each question's pair, and recomputes both AUROCs on it.
+    """
+    pa, na, pb, nb = (np.asarray(x, dtype=float) for x in (pos_a, neg_a, pos_b, neg_b))
+    if pa.shape != pb.shape or na.shape != nb.shape or pa.size == 0 or na.size == 0:
+        raise ValueError("paired AUROC needs equal-length, non-empty positive and negative lists")
+    rng = np.random.default_rng(seed)
+    diffs = []
+    for _ in range(resamples):
+        ip = rng.integers(0, pa.size, pa.size)
+        ineg = rng.integers(0, na.size, na.size)
+        diffs.append(auroc(pb[ip], nb[ineg]) - auroc(pa[ip], na[ineg]))
+    lo, hi = np.percentile(diffs, [2.5, 97.5])
+    a, b = auroc(pa, na), auroc(pb, nb)
+    return PairedAurocDiff(a, b, b - a, (float(lo), float(hi)), int(pa.size), int(na.size))
