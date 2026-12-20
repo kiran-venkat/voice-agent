@@ -10,7 +10,7 @@ branch off `evals` (`rag/s<N>-<name>`) and merged back into `evals`, never `main
 | 1 | pgvector, corpus, ingestion, vector search | **done** (719677d, reviewed) | `rag/s1-ingestion` | 17 docs, 109 active chunks (max 231 / mean 74 tokens); vector search p95 6.2 ms warm |
 | 2 | Labelled question set + retrieval eval runner (vector-only baseline) | **done** (d5a7dbd, 6670c5c, reviewed) | `rag/s2-retrieval-evals` | test, vector, exact (105/28): hit@1 0.638, hit@5 0.905, MRR 0.754, AUROC 0.630, correct refusal 0.571, false refusal 0.429 |
 | 3 | Second chunker + chunking comparison | **done** (6ffb006, a976a92, 29572d6, reviewed; default amended to `section_min`) | `rag/s3-chunking` | no strategy differs on test (MRR 0.704–0.754, CIs overlap); `fixed` dev win (+0.087) did not replicate; default `section_min` under the ~600-token top-3 budget |
-| 4 | Lexical search + hybrid (RRF) + metadata filter | prompt issued | `rag/s4-hybrid` | |
+| 4 | Lexical search + hybrid (RRF) + metadata filter | in progress (rule pre-registered) | `rag/s4-hybrid` | |
 | 5 | Reranker, confidence threshold, latency budget, full ablation | not started | | |
 | 6 | Agent tool `answer_question` + voice rules + injection defences | not started | | |
 | 7 | Answer-level evals (local LLM): number grounding, faithfulness, judge audit | not started | | |
@@ -598,6 +598,31 @@ context budget are measured together) rather than this chat overriding its own r
   - AND vs OR lexical query compared;
   - the filter's effect measured with *predicted* topics (from a keyword map), not gold topics,
     so the filter isn't flattered by perfect topic labels.
+- **Decision rule (pre-registered 2026-12-20 by the build chat, committed before any slice-4
+  lexical or hybrid dev run; it applies the slice 3 review rule, item 4):**
+  1. Runs: `run_retrieval --split dev --strategy section_min --index exact --k 10`. Baseline =
+     `--mode vector` (step 0, reproduces the slice 3 row). No test runs in slice 4.
+  2. **Lexical form:** lexical-only AND and OR are both run; the form with the higher dev MRR@10
+     (point estimate) is used for every hybrid run. If they are equal to 3 decimals, OR (the
+     plan's design). The choice is written into this doc and committed before the first hybrid
+     run.
+  3. **Hybrid vs vector:** hybrid (RRF k=60, depth 20, the chosen form, no topic filter) becomes
+     the default only if **both** hold on dev:
+     (a) budgets: mean top-3 context tokens ≤ 600 (architecture sketch), and warm end-to-end
+     retrieval p95 ≤ 250 ms (embedding included, `evals.retrieval.latency`, all dev questions);
+     (b) the paired-bootstrap 95% CI (1000 resamples, seed 20261219, answerable dev questions)
+     of per-question RR@10(hybrid) − RR@10(vector) lies entirely **above** 0.
+     Otherwise vector stays the default.
+  4. **Predicted topic filter:** hybrid + predicted filter becomes the default only if hybrid
+     became the default in step 3 **and** the same two conditions hold for it against hybrid
+     without the filter. If hybrid did not become the default, the filter is not adopted either
+     (reported for information only).
+  5. Information only, never part of the decision: lexical-only rows, hybrid with the **gold**
+     topic filter (an upper bound: gold topics come from the labels), hybrid with k_rrf=10, the
+     forced-HNSW identity run, AUROC and refusal rates (the hybrid refusal score is the fused
+     rank-1 cosine; real refusal comes from the reranker in slice 5), per-tag rows.
+  6. Nothing is re-tuned after the hybrid numbers are seen (k_rrf, depth, the topic map and the
+     lexical form are frozen). Slice 5 runs the full ablation on test whatever this decides.
 
 ### Slice 5 — Reranker, confidence threshold, latency, full ablation
 - **Goal:** cross-encoder rerank over the top-20 fused candidates, with τ tuned on dev.
