@@ -231,3 +231,56 @@ def test_paired_bootstrap_diff_counts_and_ci() -> None:
     assert up.excludes_zero
     with pytest.raises(ValueError):
         m.paired_bootstrap_diff([1.0], [1.0, 0.0])
+
+
+# ---- slice 5 ---------------------------------------------------------------------------------
+
+def test_pool_hit_any_and_all() -> None:
+    """any: one covered group is enough; all: every group must be covered."""
+    assert m.pool_hit([None, 4], "any") == 1.0
+    assert m.pool_hit([None, None], "any") == 0.0
+    assert m.pool_hit([2, None], "all") == 0.0
+    assert m.pool_hit([2, 9], "all") == 1.0
+    with pytest.raises(ValueError):
+        m.pool_hit([1], "some")
+
+
+def test_candidate_recall_on_hand_made_pools() -> None:
+    """Three questions over hand-made pools: recall = 2/3 (the multi-fact one misses a group)."""
+    from evals.retrieval.candidate_recall import pool_covers
+
+    pool = [labels.normalise(t) for t in ["Physio initial assessment: $160.", "Parking is free.",
+                                          "Lab hours: 7 am to 3 pm."]]
+    q1 = pool_covers([["physio initial assessment", "$160"]], "any", pool)  # in pool
+    q2 = pool_covers([["lab hours", "7 am"], ["self-pay discount"]], "all", pool)  # second group absent
+    q3 = pool_covers([["self-pay discount"], ["parking is free"]], "any", pool)  # alternative group
+    assert (q1, q2, q3) == (1.0, 0.0, 1.0)
+    assert np.mean([q1, q2, q3]) == pytest.approx(2 / 3)
+    assert pool_covers([["physio"]], "any", []) == 0.0
+
+
+def test_threshold_for_max_false_refusal() -> None:
+    """Highest tau with false refusal <= 0.10: with 10 answerable, one may be refused."""
+    pos = [0.1, 0.5, 0.6, 0.7, 0.8, 0.85, 0.9, 0.92, 0.95, 0.99]
+    neg = [0.05, 0.2, 0.55, 0.65]
+    r = m.threshold_for_max_false_refusal(pos, neg, 0.10)
+    assert r.false_refusal == pytest.approx(0.1)
+    assert r.tau == pytest.approx(0.35)  # midpoint 0.2..0.5: refuses 0.1 (ans) and 0.05, 0.2 (unans)
+    assert r.correct_refusal == pytest.approx(0.5)
+    r0 = m.threshold_for_max_false_refusal(pos, neg, 0.0)
+    assert r0.false_refusal == 0.0 and r0.tau == pytest.approx(0.075)
+
+
+def test_paired_auroc_diff_toy() -> None:
+    """Identical runs: diff 0 and CI [0, 0]; a perfect run vs a random-ish one: positive diff."""
+    pos_a, neg_a = [0.6, 0.4, 0.7, 0.5], [0.55, 0.45, 0.3]
+    same = m.paired_bootstrap_auroc_diff(pos_a, neg_a, pos_a, neg_a, resamples=200)
+    assert same.diff == 0.0 and same.ci95 == (0.0, 0.0) and not same.excludes_zero
+    pos_b, neg_b = [5.0, 4.0, 6.0, 4.5], [-1.0, -2.0, 0.0]  # another scale: AUROC is rank-based
+    d = m.paired_bootstrap_auroc_diff(pos_a, neg_a, pos_b, neg_b, resamples=500)
+    assert d.auroc_b == 1.0
+    assert d.auroc_a == pytest.approx(m.auroc(pos_a, neg_a))
+    assert d.diff == pytest.approx(1.0 - d.auroc_a)
+    assert d.ci95[0] >= 0.0 and d.ci95[1] <= 1.0
+    with pytest.raises(ValueError):
+        m.paired_bootstrap_auroc_diff(pos_a, neg_a, pos_b[:2], neg_b)

@@ -3,8 +3,10 @@
 - vector: cosine over pgvector (slice 1).
 - lexical: Postgres full-text search, ts_rank_cd over OR'd (or AND'd) lexemes (slice 4). Not BM25.
 - hybrid: vector top-20 + lexical top-20 fused by Reciprocal Rank Fusion (k=60) (slice 4).
+- rerank: a candidate pool (vector top-N, or vector top-N ∪ lexical top-N) re-ordered by a local
+  cross-encoder (slice 5); the refusal score is the top-1 rerank logit.
 Any of them can take a hard topic filter (a set of kb_documents.topic values).
-There is no reranker or confidence threshold yet; whatever ranks first comes back.
+`retrieve()` runs the configured default (settings.retrieval_mode) and applies the refusal tau.
 """
 import time
 import uuid
@@ -12,7 +14,7 @@ from dataclasses import dataclass, field
 from datetime import date
 
 from config import settings
-from knowledge import embeddings, store
+from knowledge import embeddings, rerank, store
 
 
 @dataclass(frozen=True)
@@ -140,6 +142,7 @@ class RankedHit:
     cosine: float | None  # cosine similarity with the question (None in lexical-only mode)
     lexical_score: float | None  # ts_rank_cd, when the chunk was in the lexical list
     rrf_score: float | None  # hybrid only
+    rerank_score: float | None = None  # rerank mode only: cross-encoder logit
 
 
 @dataclass(frozen=True)
@@ -200,3 +203,110 @@ async def hybrid_search(question: str, k: int = 10, strategy: str | None = None,
     timings = {"embed": (t1 - t0) * 1000, "vector": (t2 - t1) * 1000, "lexical": (t3 - t2) * 1000,
                "fuse": (t4 - t3) * 1000, "total": (t4 - t0) * 1000}
     return RankedResult(hits, timings, access)
+
+
+# ---- candidate pools and reranking (slice 5) --------------------------------------------------
+
+CANDIDATE_SOURCES = ("vec", "union")
+
+
+async def candidate_pool(question: str, n: int, source: str = "vec", strategy: str | None = None,
+                         form: str = "or", index: str | None = None,
+                         query_vec: list[float] | None = None) -> tuple[list[RankedHit], dict[str, float], str | None]:
+    """The rerank candidates: vector top-n ('vec'), or vector top-n then the lexical top-n chunks
+    not already in it ('union', deduped by chunk id, so 0..2n chunks). No reranking here.
+
+    Each hit's `rank` is its position in the pool, `vector_rank` its rank in the vector top-n, and
+    `lexical_rank` its rank in the lexical top-n (union only; None in 'vec', where lexical is not
+    run). Returns (hits, timings ms, vector access path). index: None = production query,
+    'exact' / 'hnsw' = the EXPLAIN-checked eval variant.
+    """
+    if source not in CANDIDATE_SOURCES:
+        raise ValueError(f"candidate source must be one of {CANDIDATE_SOURCES}")
+    strategy = strategy or settings.retrieval_strategy
+    timings: dict[str, float] = {}
+    t0 = time.perf_counter()
+    if query_vec is None:
+        query_vec = await embeddings.aembed_query(question)
+    t1 = time.perf_counter()
+    timings["embed"] = (t1 - t0) * 1000
+    if index is None:
+        vrows, access = await store.vector_search(query_vec, n, strategy), None
+    else:
+        vrows, access, _ = await store.vector_search_index_mode(query_vec, n, strategy, index, None)
+    t2 = time.perf_counter()
+    timings["vector"] = (t2 - t1) * 1000
+    lrows: list = []
+    if source == "union":
+        lrows, _ = await store.lexical_search(question, n, strategy, form, query_vec, None)
+        timings["lexical"] = (time.perf_counter() - t2) * 1000
+    l_rank = {r.chunk_id: i for i, r in enumerate(lrows, start=1)}
+    l_score = {r.chunk_id: r.score for r in lrows}
+    vec_hits = [RankedHit(r.chunk_id, r.source_path, r.title, r.heading_path, r.version, r.effective_date,
+                          r.text, 0, i, l_rank.get(r.chunk_id), r.score, l_score.get(r.chunk_id), None)
+                for i, r in enumerate(vrows, start=1)]
+    lex_hits = [RankedHit(r.chunk_id, r.source_path, r.title, r.heading_path, r.version, r.effective_date,
+                          r.text, 0, None, i, r.cosine, r.score, None)
+                for i, r in enumerate(lrows, start=1)]
+    pool = rerank.dedupe_union(vec_hits, lex_hits, key=lambda h: h.chunk_id)
+    hits = [RankedHit(h.chunk_id, h.source_path, h.title, h.heading_path, h.version, h.effective_date, h.text,
+                      pos, h.vector_rank, h.lexical_rank, h.cosine, h.lexical_score, None)
+            for pos, h in enumerate(pool, start=1)]
+    return hits, timings, access
+
+
+async def rerank_search(question: str, k: int = 10, n: int = 10, source: str = "vec", reranker: str = "minilm",
+                        strategy: str | None = None, form: str = "or", index: str | None = None,
+                        keep_pool: bool = False) -> RankedResult:
+    """Candidate pool (see candidate_pool) re-ordered by the cross-encoder; top-k (or the whole
+    pool with keep_pool). Hits carry rerank_score (logit), cosine, vector and lexical ranks.
+    An empty pool gives no hits (the caller refuses). Timings: embed, vector, [lexical], rerank, total.
+    """
+    t0 = time.perf_counter()
+    pool, timings, access = await candidate_pool(question, n, source, strategy, form, index)
+    t1 = time.perf_counter()
+    ordered = await rerank.rerank(reranker, question, pool)
+    t2 = time.perf_counter()
+    hits = [RankedHit(h.chunk_id, h.source_path, h.title, h.heading_path, h.version, h.effective_date, h.text,
+                      r.rank, h.vector_rank, h.lexical_rank, h.cosine, h.lexical_score, None, r.rerank_score)
+            for r in ordered for h in [r.candidate]]  # type: ignore[list-item]
+    timings.update({"rerank": (t2 - t1) * 1000, "total": (t2 - t0) * 1000, "pool_size": float(len(pool))})
+    return RankedResult(hits if keep_pool else hits[:k], timings, access)
+
+
+@dataclass(frozen=True)
+class Retrieval:
+    """What the agent tool gets: the hits (empty when refused), the refusal decision and its score."""
+
+    answerable: bool
+    top_score: float | None
+    hits: list[RankedHit]
+    all_hits: list[RankedHit]  # the ranked hits before the refusal decision, for logging/dashboard
+    timings_ms: dict[str, float]
+
+
+async def retrieve(question: str, k: int | None = None) -> Retrieval:
+    """The configured default retrieval (settings.retrieval_mode) plus the refusal threshold.
+
+    Refusal score: vector = top-1 cosine; hybrid = cosine of the fused rank-1; rerank = top-1 rerank
+    logit. settings.refusal_tau is in that score's units (tuned on dev for the configured mode).
+    """
+    k = k or settings.retrieval_top_k
+    mode = settings.retrieval_mode
+    if mode == "rerank":
+        res = await rerank_search(question, k, settings.rerank_n, settings.rerank_candidates,
+                                  settings.reranker)
+        score = res.hits[0].rerank_score if res.hits else None
+    elif mode == "hybrid":
+        res = await hybrid_search(question, k)
+        score = res.hits[0].cosine if res.hits else None
+    elif mode == "vector":
+        vres = await vector_search_timed(question, k)
+        res = RankedResult([RankedHit(h.chunk_id, h.source_path, h.title, h.heading_path, h.version,
+                                      h.effective_date, h.text, i, i, None, h.score, None, None)
+                            for i, h in enumerate(vres.hits, start=1)], vres.timings_ms)
+        score = res.hits[0].cosine if res.hits else None
+    else:
+        raise ValueError(f"unknown retrieval_mode {mode!r}")
+    ok = score is not None and score >= settings.refusal_tau
+    return Retrieval(ok, score, res.hits if ok else [], res.hits, res.timings_ms)
