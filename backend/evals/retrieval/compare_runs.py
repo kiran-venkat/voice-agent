@@ -8,6 +8,7 @@
   by >= --min-change (a miss within k counts as rank k+1), with each side's top 3.
 - Paired bootstrap of the per-question RR@10 difference (B - A) over answerable questions:
   mean, 95% CI, better/worse/same counts (the slice-4 decision rule uses this).
+- Paired bootstrap of the AUROC difference (B - A) of the two runs' refusal scores (slice 5).
 
 Refuses test-split files: per-question test results are not looked at (rag.md, slice 2 fix-up).
 """
@@ -78,6 +79,18 @@ def paired_rr(a: dict, b: dict) -> "m.PairedDiff":
     return m.paired_bootstrap_diff(rr_a, rr_b)
 
 
+def paired_auroc(a: dict, b: dict) -> "m.PairedAurocDiff":
+    """Paired bootstrap of AUROC(B) - AUROC(A) of the top-1 refusal scores, same questions."""
+    qb = {r["id"]: r for r in b["questions"]}
+    if set(qb) != {r["id"] for r in a["questions"]}:
+        raise SystemExit("The two files cover different questions.")
+    ans = [r for r in a["questions"] if r["answerable"]]
+    una = [r for r in a["questions"] if not r["answerable"]]
+    return m.paired_bootstrap_auroc_diff([r["top1_score"] for r in ans], [r["top1_score"] for r in una],
+                                         [qb[r["id"]]["top1_score"] for r in ans],
+                                         [qb[r["id"]]["top1_score"] for r in una])
+
+
 def _fmt_top(top: list[dict]) -> str:
     """Compact top-3: source > heading (tokens) score."""
     return " | ".join(f"{t['source_path']}>{t['heading_path'] or '-'} ({t.get('tokens', '?')}t, {t['score']:.3f})"
@@ -101,6 +114,9 @@ def main() -> None:
     p = paired_rr(a, b)
     logger.info("paired bootstrap RR@10 (B - A): %+.3f [%+.3f, %+.3f] n=%d better=%d worse=%d same=%d "
                 "excludes0=%s", p.mean_diff, *p.ci95, p.n, p.better, p.worse, p.same, p.excludes_zero)
+    au = paired_auroc(a, b)
+    logger.info("paired bootstrap AUROC (B - A): %.3f -> %.3f, %+.3f [%+.3f, %+.3f] excludes0=%s",
+                au.auroc_a, au.auroc_b, au.diff, *au.ci95, au.excludes_zero)
     changes = rank_changes(a, b, args.min_change)
     logger.info("answerable questions with |rank change| >= %d: %d (miss = rank > %d)",
                 args.min_change, len(changes), ma["k"])
