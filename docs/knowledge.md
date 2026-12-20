@@ -307,3 +307,44 @@ row also records `predicted_topics`, `gold_topics`, `filter_topics` and
 `--index exact` now accepts any plan that does not read the HNSW index. With a topic filter the
 planner may read `kb_chunks` through the `strategy` btree (a bitmap heap scan) instead of a
 seqscan; results are still exact.
+
+## 11. Reranking, refusal threshold and the slice 5 ablation
+
+All offline and free. The two models are downloaded once from Hugging Face by fastembed into
+`EMBEDDING_CACHE_DIR`. Results and decisions are in [plans/rag.md](plans/rag.md), "Slice 5
+results". **The default is still vector-only:** reranking did not beat it on dev (or on test).
+
+- **Reranker** (`knowledge/rerank.py`): fastembed `TextCrossEncoder`. Keys: `minilm` =
+  `Xenova/ms-marco-MiniLM-L-6-v2` (~90 MB), `bge` = `BAAI/bge-reranker-base` (~1.1 GB). Each model
+  loads once per process (`get_model`), so the agent can prewarm it. The input is `kb_chunks.text`,
+  the exact string that was embedded, header included. Scores are **raw logits** (no sigmoid), so a
+  τ belongs to one model. Ties go to the better vector rank, then the better lexical rank. An empty
+  pool gives `[]`, and the caller refuses.
+- **Candidate pools** (`knowledge.retrieve.candidate_pool`): `vec` = vector top-N; `union` = vector
+  top-N then the lexical(OR) top-N chunks not already in it, deduped (N..2N chunks).
+  `rerank_search` reranks the whole pool and returns the top k. Each hit has `rerank_score`,
+  `cosine`, `vector_rank` and `lexical_rank`.
+- **`knowledge.retrieve.retrieve(question)`** runs `RETRIEVAL_MODE` (`vector` | `hybrid` |
+  `rerank`) and refuses when the refusal score < `REFUSAL_TAU`. The score is top-1 cosine for vector,
+  fused rank-1 cosine for hybrid, and top-1 logit for rerank. Other settings: `RERANKER`,
+  `RERANK_CANDIDATES`, `RERANK_N`. Switching to rerank means setting `REFUSAL_TAU` to that model's dev
+  τ (minilm, vec, N=10: −5.292).
+
+```bash
+cd backend
+export LIVEKIT_URL=x LIVEKIT_API_KEY=x LIVEKIT_API_SECRET=x DEEPGRAM_API_KEY=x
+PYTHONPATH=. .venv/bin/python -m evals.retrieval.candidate_recall --out evals/retrieval/results/dev_candidate_recall_s5.json
+PYTHONPATH=. .venv/bin/python -m evals.retrieval.run_retrieval --split dev --strategy section_min --index exact \
+    --mode rerank --candidates vec --n 10 --reranker minilm \
+    --baseline evals/retrieval/results/dev_vector_exact_section_min_s5.json \
+    --out evals/retrieval/results/dev_rerank_vec_n10_minilm_exact_section_min_s5.json
+PYTHONPATH=. .venv/bin/python -m evals.retrieval.latency --rerankers minilm,bge --out evals/retrieval/results/latency_dev_s5.json
+PYTHONPATH=. .venv/bin/python -m evals.retrieval.compare_runs A.json B.json   # dev only: + paired AUROC
+```
+
+Every run now also reports `tau_fr10` (the highest dev τ with dev false refusal ≤ 0.10) and its
+rates, and refusal by unanswerable kind at both τ. Rerank runs add candidate recall (answer in the
+pool; every evidence group for `all`) and a 512-token truncation check. `--baseline FILE` adds
+paired-bootstrap RR@10 and AUROC differences (aggregates only, so it is allowed on test). A test
+run takes τ via `--dev-results` from the dev file with the same mode, candidates, `rerank_n` and
+reranker.
