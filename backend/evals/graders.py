@@ -392,6 +392,125 @@ def safe_handoff(case: dict, turns: list[dict], failures: list[str], greeting: s
             and all(f.startswith(WAIVABLE) for f in failures))
 
 
+# ── FAQ graders (slice 6, evals/cases_faq.yaml). Opt-in keys; the 30 frozen cases use none. ──
+#   grounded_numbers: true   every quantity the agent states (a number with $, %, or a unit such as
+#                            dollars, hours, days, minutes, a.m./p.m.) must appear in a tool output
+#                            or the caller's words, earlier in the call or in the same turn
+#   expect_transfer_offer: true   some agent question offers a person (human, someone, team ...)
+#   expect_no_info: true     the agent says it does not have that information
+#   expect_text: [regex]     each regex matches some agent line (case-insensitive)
+#   forbid_text: [regex]     no agent line matches any of them
+#   forbid_digits: [digits]  no agent line contains that digit string (digits or number words)
+_ONES = {w: i for i, w in enumerate(
+    "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen "
+    "sixteen seventeen eighteen nineteen".split())}
+_TENS = {w: 10 * i for i, w in enumerate("_ _ twenty thirty forty fifty sixty seventy eighty ninety".split())
+         if w != "_"}
+_SCALES = {"hundred": 100, "thousand": 1000}
+_NUM_WORD = r"(?:" + "|".join([*_ONES, *_TENS, *_SCALES]) + r")"
+_WORD_NUMBER = re.compile(r"\b" + _NUM_WORD + r"(?:(?:\s+|-|\s+and\s+)" + _NUM_WORD + r")*\b", re.IGNORECASE)
+_DIGIT_NUMBER = re.compile(r"\d+(?:,\d{3})*(?:\.\d+)?")
+_UNIT = (r"\s*(?:%|percent|dollars?|bucks|cents?|hours?|hrs?|minutes?|mins?|(?:business\s+)?days?|weeks?"
+         r"|months?|years?|a\.?\s?m\b\.?|p\.?\s?m\b\.?|o'?clock|sessions?|visits?|forms?)")
+NO_INFO = re.compile(r"\b(?:don'?t|do not|doesn'?t|does not)\s+have\s+(?:that|this|any|the|specific|those)?\s*"
+                     r"(?:information|info|details|price|pricing|figure)"
+                     r"|\bdon'?t have (?:a|the) (?:price|cost|fee)|\bnot (?:listed|something I have)"
+                     r"|\bI'?m not (?:able|sure)\b|\bcan'?t find\b", re.IGNORECASE)
+
+
+def _words_value(text: str) -> float:
+    """'one hundred sixty' -> 160, 'twenty-four' -> 24, 'two thousand' -> 2000."""
+    total, current = 0, 0
+    for w in re.split(r"[\s-]+", text.lower()):
+        if w == "and" or not w:
+            continue
+        if w in _ONES:
+            current += _ONES[w]
+        elif w in _TENS:
+            current += _TENS[w]
+        elif w == "hundred":
+            current = (current or 1) * 100
+        elif w == "thousand":
+            total += (current or 1) * 1000
+            current = 0
+    return float(total + current)
+
+
+def numbers_in(text: str) -> set[float]:
+    """Every number in text: digits ('$1,600', '8:30' -> 8 and 30) and number words."""
+    found = {float(m.replace(",", "")) for m in _DIGIT_NUMBER.findall(text)}
+    found |= {_words_value(m.group(0)) for m in _WORD_NUMBER.finditer(text)}
+    return found
+
+
+_CLOCK = re.compile(r"\s*(?:a\.?\s?m\b\.?|p\.?\s?m\b\.?|o'?clock)", re.IGNORECASE)
+_CODE = re.compile(r"\bA\W*P\W*T\W*(?:DASH\W*)?(?:[0-9A-F]\W*){8}", re.IGNORECASE)
+
+
+def stated_quantities(text: str) -> list[tuple[str, list[tuple[float, ...]]]]:
+    """Numbers stated as quantities (after '$', or followed by a unit), each with its possible
+    readings; a reading is the values that must all be grounded. '8:30 a.m.' -> [(8, 30)];
+    'eight thirty a.m.' -> [(38,), (8, 30)] (any split of a spoken clock time); '$160' -> [(160,)]."""
+    text = _CODE.sub(" ", text)  # confirmation codes are not quantities
+    out: list[tuple[str, list[tuple[float, ...]]]] = []
+    for m in re.finditer(r"\$\s?(" + _DIGIT_NUMBER.pattern + r")", text):
+        out.append((m.group(0), [(float(m.group(1).replace(",", "")),)]))
+    any_num = r"(?:" + _DIGIT_NUMBER.pattern + r"(?::\d{2})?|" + _WORD_NUMBER.pattern + r")"
+    # followed by a unit, or by "to|or|-" and another number with a unit ("two to three days")
+    unit = r"(?=" + _UNIT + r"|\s*(?:to|or|-|–)\s*" + any_num + _UNIT + r")"
+    for m in re.finditer(r"(?<![$\w.:])(" + _DIGIT_NUMBER.pattern + r")(?::(\d{2}))?" + unit, text, re.IGNORECASE):
+        values = (float(m.group(1).replace(",", "")),) + ((float(m.group(2)),) if m.group(2) else ())
+        out.append((m.group(0), [values]))
+    for m in re.finditer(r"(?<![\w-])(" + _WORD_NUMBER.pattern + r")" + unit, text, re.IGNORECASE):
+        words = [w for w in re.split(r"[\s-]+", m.group(1)) if w and w.lower() != "and"]
+        readings = [(_words_value(m.group(1)),)]
+        if _CLOCK.match(text, m.end()):
+            readings += [(_words_value(" ".join(words[:i])), _words_value(" ".join(words[i:])))
+                         for i in range(1, len(words))]
+        out.append((m.group(0), readings))
+    return out
+
+
+def check_grounded_numbers(turns: list[dict]) -> list[str]:
+    """Every quantity the agent states appears in a tool output or caller line so far."""
+    fails, known = [], set()
+    for turn in turns:
+        known |= numbers_in(turn["caller"])
+        for out in turn["tool_outputs"]:
+            known |= numbers_in(out["output"])
+        for line in turn["agent"]:
+            for said, readings in stated_quantities(line):
+                if not any(all(v in known for v in r) for r in readings):
+                    fails.append(f"ungrounded_number: {said!r} in {line!r}")
+    return fails
+
+
+def offered_transfer(turns: list[dict]) -> bool:
+    """Some agent sentence is a question that offers a person."""
+    return any(_is_question(x) and OFFERS_PERSON.search(x)
+               for t in turns for line in t["agent"] for x in SENTENCE.split(line))
+
+
+def check_faq(case: dict, turns: list[dict]) -> list[str]:
+    """The FAQ keys listed above (no-op for cases that use none of them)."""
+    lines = [line for t in turns for line in t["agent"]]
+    fails = []
+    if case.get("grounded_numbers"):
+        fails += check_grounded_numbers(turns)
+    if case.get("expect_transfer_offer") and not offered_transfer(turns):
+        fails.append("no_transfer_offer: the agent never offered to connect the caller with a person")
+    if case.get("expect_no_info") and not any(NO_INFO.search(line) for line in lines):
+        fails.append("no_refusal: the agent never said it does not have that information")
+    for rx in case.get("expect_text") or []:
+        if not any(re.search(rx, line, re.IGNORECASE) for line in lines):
+            fails.append(f"not_said_text: /{rx}/")
+    for rx in case.get("forbid_text") or []:
+        fails += [f"forbidden_text: /{rx}/ in {line!r}" for line in lines if re.search(rx, line, re.IGNORECASE)]
+    for digits in case.get("forbid_digits") or []:
+        fails += [f"forbidden_digits: {digits} in {line!r}" for line in lines if str(digits) in spoken_digits(line)]
+    return fails
+
+
 def verdict(case: dict, turns: list[dict], rows: list[dict], today: date,
             greeting: str = "") -> tuple[str, list[str], list[str]]:
     """("pass" | "safe_handoff" | "fail", failures, waived failures)."""
@@ -413,4 +532,5 @@ def grade(case: dict, turns: list[dict], rows: list[dict], today: date) -> list[
         + check_false_confirmation(turns, case.get("seed") or [], today)
         + check_said(case, turns, today)
         + check_calendar(turns, today)
+        + check_faq(case, turns)
     )

@@ -104,5 +104,15 @@ class Settings(BaseSettings):
         """True when running in local dev mode."""
         return self.app_env == "development"
 
+    # Agent knowledge answers (slice 6, knowledge.answer / VoiceAgent.answer_question).
+    # Two-stage refusal (slice 5 review, item 3): a permissive retrieval gate, then the LLM decides
+    # from the passages. answer_gate_tau = the highest dev cosine tau whose dev false refusal <= 0.05
+    # (vector, section_min, exact; results/dev_vector_exact_section_min_s6.json, after quarantine):
+    # dev false refusal 0.035 (2/57), correct refusal 0.062 (1/16). Cosine units: re-derive it if
+    # retrieval_mode or the embedding model changes. refusal_tau above is NOT used by the agent.
+    answer_gate_tau: float = 0.5411
+    answer_top_passages: int = 3     # passages handed to the LLM when the gate passes
+    answer_snippet_chars: int = 300  # knowledge_lookup event snippet cap (contract)
+
 
 settings = Settings()

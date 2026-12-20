@@ -5,6 +5,9 @@ only ~15-40% of the rows, so a plain HNSW scan with ef_search=40 can come back s
 `hnsw.iterative_scan = relaxed_order`; this test checks k rows per strategy in both the exact
 (seqscan) and the forced-HNSW mode, and a negative control shows the filter does starve the scan
 when iterative scan is off.
+
+The exact-mode `seqscan` check relies on fresh planner statistics: ingest runs ANALYZE (slice 6
+fix-up, item 4); before that the check failed whenever autovacuum had last analyzed a skewed table.
 """
 import pytest
 from sqlalchemy import select, text
@@ -55,3 +58,24 @@ async def test_without_iterative_scan_the_filter_starves_hnsw() -> None:
             await session.execute(text(f"SET LOCAL {setting}"))
         rows = (await session.execute(stmt)).all()
     assert len(rows) < K
+
+
+async def test_exact_mode_is_a_seqscan_even_after_stale_statistics() -> None:
+    """Regression (slice 6 fix-up, item 4): TRUNCATE keeps pg_statistic, so statistics from a
+    skewed earlier table (here: only `section` rows) made the planner read the other strategies
+    through the `strategy` btree until autovacuum re-analyzed. Ingest now runs ANALYZE, so the
+    exact mode is a sequential scan for every strategy whatever autovacuum last saw."""
+    from database.session import engine
+
+    await ingest_corpus(DEFAULT_CORPUS)
+    async with engine.connect() as conn:
+        await conn.execution_options(isolation_level="AUTOCOMMIT")
+        await conn.execute(text("DELETE FROM kb_chunks WHERE strategy <> 'section'"))
+        await conn.execute(text("ANALYZE kb_chunks"))
+        await conn.execute(text("TRUNCATE kb_chunks, kb_documents, kb_ingest_runs"))
+    await ingest_corpus(DEFAULT_CORPUS)
+    vec = await embeddings.aembed_query(QUESTIONS[0])
+    for strategy in STRATEGIES:
+        rows, access, _ = await store.vector_search_index_mode(vec, K, strategy, "exact")
+        assert access == "seqscan", strategy
+        assert len(rows) == K

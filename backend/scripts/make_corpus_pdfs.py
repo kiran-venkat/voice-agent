@@ -2,8 +2,8 @@
 
     cd backend && PYTHONPATH=. .venv/bin/python scripts/make_corpus_pdfs.py
 
-Source format (knowledge/pdf_sources/*.md): YAML frontmatter with title, topic,
-effective_date, output (PDF file name in knowledge/corpus/); body uses "## " headings,
+Source format (knowledge/pdf_sources/*.md): YAML frontmatter with title, topic, authority
+(clinic | third_party, required), effective_date, output (PDF file name in knowledge/corpus/); body uses "## " headings,
 blank-line paragraphs, "- " bullets and a "<<<pagebreak>>>" line for a forced page break.
 
 Output is byte-for-byte reproducible (reportlab invariant mode), so regenerating an
@@ -67,7 +67,9 @@ def body_to_flowables(body: str) -> list[Flowable]:
 def build_pdf(meta: dict, body: str, out_path: Path) -> None:
     """Write one PDF with a text layer and title/topic/date metadata in its info dict."""
     rl_config.invariant = 1  # fixed timestamps and IDs -> reproducible bytes
-    keywords = f"topic={meta['topic']}; effective_date={meta['effective_date']}"
+    if not meta.get("authority"):
+        raise ValueError(f"{meta.get('title')}: PDF source needs 'authority' (clinic | third_party)")
+    keywords = f"topic={meta['topic']}; authority={meta['authority']}; effective_date={meta['effective_date']}"
     if meta.get("supersedes"):
         keywords += f"; supersedes={meta['supersedes']}"
     doc = SimpleDocTemplate(

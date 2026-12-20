@@ -197,14 +197,16 @@ def test_seed_refuses_other_databases() -> None:
 
 
 def test_fixture_matches_the_contract() -> None:
-    """The shared fixture has the 3 planned lookups with every contract field."""
+    """The shared fixture has the planned lookups with every contract field (slice 6 fix-up adds
+    per-chunk authority, topic, and a lookup citing a third-party passage)."""
     lookups = load_fixture(FIXTURE)
-    assert [d["answerable"] for d in lookups] == [True, False, True]
+    assert [d["answerable"] for d in lookups] == [True, False, True, True]
     assert lookups[2]["topic"] == "pricing"
     keys = {"lookup_id", "question", "answerable", "top_score", "threshold", "mode",
-            "latency_ms", "chunks"}
+            "latency_ms", "chunks", "topic"}
     chunk_keys = {"chunk_id", "rank", "score", "doc_path", "doc_title", "heading_path",
-                  "snippet", "used"}
+                  "snippet", "used", "authority"}
+    assert [c["authority"] for c in lookups[3]["chunks"]] == ["third_party", "clinic", "clinic"]
     for d in lookups:
         assert keys <= d.keys()
         assert redact_numbers(d["question"]) == d["question"]
