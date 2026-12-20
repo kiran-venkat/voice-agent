@@ -1,0 +1,163 @@
+{
+ "meta": {
+  "started": "2026-12-20T04:37:52.303127+00:00",
+  "git_commit": "7f5a4aa",
+  "git_dirty": false,
+  "split": "dev",
+  "questions": 73,
+  "passes": 3,
+  "strategy": "section_min",
+  "k": 10,
+  "warmup_seconds": 1.233,
+  "machine": "arm64 Darwin 27.0.0",
+  "budget_p95_ms": 250.0,
+  "warmup_calls_per_config": 3,
+  "note": "warm, sequential, end-to-end per call: embed + SQL (+ fuse or rerank); connection checkout included; reranker cold load / first call reported separately"
+ },
+ "reranker_cold": {
+  "minilm": {
+   "model_id": "Xenova/ms-marco-MiniLM-L-6-v2",
+   "load_seconds": 0.04055174998939037,
+   "first_call_ms_20_pairs": 6.2998749781399965
+  },
+  "bge": {
+   "model_id": "BAAI/bge-reranker-base",
+   "load_seconds": 1.1142287079710513,
+   "first_call_ms_20_pairs": 33.98575005121529
+  }
+ },
+ "latency_ms": {
+  "vector": {
+   "p50": 6.169916945509613,
+   "p95": 7.922216760925949,
+   "max": 9.05566697474569,
+   "n": 219,
+   "within_budget_p95": true
+  },
+  "lexical_or": {
+   "p50": 1.3216250808909535,
+   "p95": 2.1597167011350393,
+   "max": 3.4889999078586698,
+   "n": 219,
+   "within_budget_p95": true
+  },
+  "hybrid_or": {
+   "p50": 8.228291990235448,
+   "p95": 11.216158559545875,
+   "max": 12.645125039853156,
+   "n": 219,
+   "within_budget_p95": true
+  },
+  "hybrid_or_predicted": {
+   "p50": 7.543915999121964,
+   "p95": 10.16180022852495,
+   "max": 11.946832993999124,
+   "n": 219,
+   "within_budget_p95": true
+  },
+  "rerank_minilm_vec_n10": {
+   "p50": 72.19900004565716,
+   "p95": 85.6243547401391,
+   "max": 96.55174997169524,
+   "n": 219,
+   "within_budget_p95": true,
+   "rerank_only": {
+    "p50": 64.3326659919694,
+    "p95": 76.80255795130506,
+    "max": 88.2108750520274
+   },
+   "pool_size_mean": 10.0
+  },
+  "rerank_minilm_vec_n20": {
+   "p50": 118.83916694205254,
+   "p95": 141.38092909706756,
+   "max": 157.3774580610916,
+   "n": 219,
+   "within_budget_p95": true,
+   "rerank_only": {
+    "p50": 110.35199998877943,
+    "p95": 132.41023294394836,
+    "max": 146.24708401970565
+   },
+   "pool_size_mean": 20.0
+  },
+  "rerank_minilm_union_n10": {
+   "p50": 107.00700001325458,
+   "p95": 147.6407993817702,
+   "max": 225.88299994822592,
+   "n": 219,
+   "within_budget_p95": true,
+   "rerank_only": {
+    "p50": 96.66441706940532,
+    "p95": 133.7448045029305,
+    "max": 210.9853329602629
+   },
+   "pool_size_mean": 15.479452054794521
+  },
+  "rerank_minilm_union_n20": {
+   "p50": 173.8532920135185,
+   "p95": 226.4255286194384,
+   "max": 339.8563750088215,
+   "n": 219,
+   "within_budget_p95": true,
+   "rerank_only": {
+    "p50": 163.7835840228945,
+    "p95": 213.8001247541979,
+    "max": 324.7989999363199
+   },
+   "pool_size_mean": 27.52054794520548
+  },
+  "rerank_bge_vec_n10": {
+   "p50": 460.32349998131394,
+   "p95": 553.1201422098093,
+   "max": 597.305417060852,
+   "n": 219,
+   "within_budget_p95": false,
+   "rerank_only": {
+    "p50": 451.2689169496298,
+    "p95": 544.2728628171608,
+    "max": 588.1402499508113
+   },
+   "pool_size_mean": 10.0
+  },
+  "rerank_bge_vec_n20": {
+   "p50": 878.6087080370635,
+   "p95": 1079.6777541865595,
+   "max": 5137.441958999261,
+   "n": 219,
+   "within_budget_p95": false,
+   "rerank_only": {
+    "p50": 867.5820829812437,
+    "p95": 1062.7408671891317,
+    "max": 5114.4574580248445
+   },
+   "pool_size_mean": 20.0
+  },
+  "rerank_bge_union_n10": {
+   "p50": 722.0077919773757,
+   "p95": 880.2024631295353,
+   "max": 944.8154589626938,
+   "n": 219,
+   "within_budget_p95": false,
+   "rerank_only": {
+    "p50": 709.5678750192747,
+    "p95": 870.2836875454523,
+    "max": 929.7644590260461
+   },
+   "pool_size_mean": 15.479452054794521
+  },
+  "rerank_bge_union_n20": {
+   "p50": 1174.1169579327106,
+   "p95": 1473.1990708503872,
+   "max": 1598.384500015527,
+   "n": 219,
+   "within_budget_p95": false,
+   "rerank_only": {
+    "p50": 1162.8853330621496,
+    "p95": 1461.4947839989327,
+    "max": 1581.2556670280173
+   },
+   "pool_size_mean": 27.52054794520548
+  }
+ }
+}

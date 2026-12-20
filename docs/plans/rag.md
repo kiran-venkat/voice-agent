@@ -851,6 +851,47 @@ paired RR vs vector −0.158 [−0.237, −0.085]). New for both: τ_fr10, the h
 false refusal ≤ 0.10. Vector τ_fr10 = 0.580 gives correct refusal 0.188, false refusal 0.088.
 Hybrid τ_fr10 = 0.538 gives 0.250 / 0.088.
 
+**Latency, warm, dev** (`results/latency_dev_s5.json`, commit 7f5a4aa; 73 dev questions × 3 passes =
+219 timed calls per config; each reranker loaded once, then 3 untimed warm-up calls per config;
+end-to-end = embed + SQL + rerank including the thread hop and connection checkout):
+
+| config | end-to-end p50 / p95 / max ms | rerank alone p50 / p95 ms | mean pool | p95 ≤ 250 |
+|---|---|---|---|---|
+| vector | 6.2 / 7.9 / 9.1 | – | – | yes |
+| hybrid OR | 8.2 / 11.2 / 12.7 | – | – | yes |
+| minilm vec N=10 | 72 / 86 / 97 | 64 / 77 | 10 | yes |
+| minilm vec N=20 | 119 / 141 / 157 | 110 / 132 | 20 | yes |
+| minilm union N=10 | 107 / 148 / 226 | 97 / 134 | 15.5 | yes |
+| minilm union N=20 | 174 / 226 / 340 | 164 / 214 | 27.5 | yes (barely) |
+| bge vec N=10 | 460 / 553 / 597 | 451 / 544 | 10 | **no** |
+| bge vec N=20 | 879 / 1080 / 5137 | 868 / 1063 | 20 | **no** |
+| bge union N=10 | 722 / 880 / 945 | 710 / 870 | 15.5 | **no** |
+| bge union N=20 | 1174 / 1473 / 1598 | 1163 / 1461 | 27.5 | **no** |
+
+Cold costs, reported once and kept out of p95: in this process, minilm loaded in 0.04 s with a
+first call (20 pairs) of 6 ms, and bge loaded in 1.1 s with a first call of 34 ms. The models were
+already in the OS file cache. The first-ever load after download took 11 s (minilm) and 105 s (bge),
+and most of that was the download. Rerank time grows roughly linearly with pool size: about
+5.5 ms per pair for minilm and about 44 ms per pair for bge on this laptop's CPU.
+
+**Step 1: model (vec, N=20).**
+
+| config | hit@1 | hit@3 | hit@5 | MRR@10 | AUROC | τ (logit) | correct / false refusal | τ_fr10 | correct / false refusal @τ_fr10 | top-3 ctx tokens | p50 / p95 ms |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| minilm vec N=20 | 0.684 [0.56–0.79] | 0.860 [0.75–0.93] | 0.930 [0.86–0.98] | 0.780 [0.69–0.86] | 0.707 [0.56–0.84] | −5.292 | 0.812 / 0.298 | −9.197 | 0.188 / 0.088 | 389 | 119 / 141 |
+| bge vec N=20 | 0.702 [0.58–0.81] | 0.860 [0.75–0.95] | 0.895 [0.81–0.96] | 0.792 [0.69–0.87] | 0.812 [0.69–0.91] | −3.119 | 0.938 / 0.421 | −5.512 | 0.438 / 0.088 | 380 | 879 / 1080 |
+
+Paired lines (dev, B − A): bge − minilm: RR +0.012 [−0.034, +0.061] (6 better, 9 worse), AUROC
++0.105 [−0.005, +0.213].
+
+**Outcome: `minilm`.** bge's end-to-end p95 is 1080 ms (vec N=20) and 553 ms even at vec N=10, both
+over 250 ms, so it does not qualify. MiniLM is the only model that qualifies (p95 141 ms). Even
+without the latency rule, bge's RR gain CI includes 0. bge's AUROC gain (+0.105) only just misses
+excluding 0. That is the price of the latency budget, and it is recorded here. No bge setting
+(a quantised build, thread count, a smaller pool) was tried to rescue it, because the rule does not
+allow tuning after the numbers are seen. Truncation check: the longest (question, chunk) pair is
+262 tokens (minilm) / 284 (bge), so 0 pairs reach the 512-token limit.
+
 ### Slice 6 — Agent tool + voice behaviour + injection defences
 - **Goal:**
   - `answer_question(question, topic?)` on `VoiceAgent`;
