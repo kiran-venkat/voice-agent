@@ -1,6 +1,7 @@
 ---
 title: Test Clinic Prices 2026
 topic: pricing
+authority: clinic
 effective_date: 2026-01-01
 ---
 

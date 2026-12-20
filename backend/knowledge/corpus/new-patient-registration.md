@@ -1,6 +1,7 @@
 ---
 title: New Patient Registration
 topic: general
+authority: clinic
 effective_date: 2027-01-01
 ---
 

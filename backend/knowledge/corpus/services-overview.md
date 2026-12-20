@@ -1,6 +1,7 @@
 ---
 title: Services at Maple Grove Family Clinic
 topic: services
+authority: clinic
 effective_date: 2027-01-01
 ---
 

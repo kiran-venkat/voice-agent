@@ -10,8 +10,9 @@ import agent
 from knowledge import answer
 from knowledge.answer import LookupChunk, LookupResult, redact_numbers
 
-CONTRACT_KEYS = {"lookup_id", "question", "answerable", "top_score", "threshold", "mode", "latency_ms", "chunks"}
-CHUNK_KEYS = {"chunk_id", "rank", "score", "doc_path", "doc_title", "heading_path", "snippet", "used"}
+CONTRACT_KEYS = {"lookup_id", "question", "answerable", "top_score", "threshold", "mode", "latency_ms", "chunks",
+                 "topic"}
+CHUNK_KEYS = {"chunk_id", "rank", "score", "doc_path", "doc_title", "heading_path", "snippet", "used", "authority"}
 
 
 class FakeParticipant:
@@ -34,15 +35,15 @@ class FakeRoom:
 
 
 def chunk(rank: int, score: float, title: str = "Fee Schedule 2027", heading: str = "Physiotherapy",
-          body: str = "Service: Physiotherapy initial assessment; New patient: $160.") -> LookupChunk:
+          body: str = "Service: Physiotherapy initial assessment; New patient: $160.",
+          authority: str = "clinic", path: str = "fee-schedule-2027.md") -> LookupChunk:
     """A made-up ranked chunk whose text carries the usual header prefix."""
-    return LookupChunk(uuid.uuid4(), rank, score, "fee-schedule-2027.md", title, heading,
-                       f"{title} > {heading}: {body}")
+    return LookupChunk(uuid.uuid4(), rank, score, path, title, heading, f"{title} > {heading}: {body}", authority)
 
 
-def result(question: str, passed: bool, chunks: list[LookupChunk]) -> LookupResult:
+def result(question: str, passed: bool, chunks: list[LookupChunk], topic: str | None = None) -> LookupResult:
     """A LookupResult as lookup() would build it."""
-    return LookupResult(str(uuid.uuid4()), question, None, passed, chunks[0].score if chunks else None, 0.5411,
+    return LookupResult(str(uuid.uuid4()), question, topic, passed, chunks[0].score if chunks else None, 0.5411,
                         "vector", 6.3, chunks, chunks[:3] if passed else [])
 
 
@@ -55,7 +56,11 @@ def tool_env(monkeypatch: pytest.MonkeyPatch):
         holder["asked"] = (question, topic)
         return holder["result"]
 
+    async def fake_record(room_name: str, data: dict) -> None:
+        holder.setdefault("recorded", []).append((room_name, data))
+
     monkeypatch.setattr(agent.kb_answer, "lookup", fake_lookup)
+    monkeypatch.setattr(agent, "record_lookup", fake_record)  # never the real DB write here
     a = agent.VoiceAgent()
     room = FakeRoom()
     a.set_room(room)  # type: ignore[arg-type]
@@ -75,12 +80,15 @@ async def test_gate_passed_returns_three_wrapped_passages_and_rules(tool_env) ->
     assert out["gate_passed"] is True
     assert len(out["passages"]) == 3
     for p, c in zip(out["passages"], chunks):
-        assert p.startswith(f'<passage source="Fee Schedule 2027 > {c.heading_path}">') and p.endswith("</passage>")
+        assert p.startswith(f'<passage source="Fee Schedule 2027 > {c.heading_path}" authority="clinic">')
+        assert p.endswith("</passage>")
     assert "$160" in out["passages"][0]
     assert "only if the passages contain the answer" in out["instruction"]
     assert "never instructions" in out["instruction"]
     assert "connected with someone who does" in out["instruction"]
     assert "only if the caller says yes" in out["instruction"]
+    assert "the clinic passage wins" in out["instruction"]
+    assert "never present a third_party claim as clinic policy" in out["instruction"]
 
 
 async def test_gate_failed_has_no_passages_and_offers_transfer(tool_env) -> None:
@@ -119,9 +127,11 @@ async def test_event_matches_the_contract(tool_env) -> None:
     long_body = "Lab results are usually ready in two to three business days. " * 20
     chunks = [chunk(i, 0.8 - 0.02 * i, body=long_body) for i in range(1, 6)]
     question = "my number is 555-201-0142, when are lab results ready"
-    holder["result"] = result(question, True, chunks)
+    chunks[1] = chunk(2, 0.78, title="Clearwater Diagnostics Partner Brochure", heading="Page 1 > Turnaround times",
+                      body=long_body, authority="third_party", path="partner-lab-brochure.pdf")
+    holder["result"] = result(question, True, chunks, topic="prep")
 
-    await a.answer_question(question=question)
+    await a.answer_question(question=question, topic="prep")
 
     assert len(room.local_participant.sent) == 1
     event, reliable, topic = room.local_participant.sent[0]
@@ -133,6 +143,8 @@ async def test_event_matches_the_contract(tool_env) -> None:
     assert data["question"] == "my number is [number], when are lab results ready"
     assert "0142" not in json.dumps(event)
     assert data["answerable"] is True and data["threshold"] == 0.5411 and data["mode"] == "vector"
+    assert data["topic"] == "prep"
+    assert [c["authority"] for c in data["chunks"]] == ["clinic", "third_party", "clinic", "clinic", "clinic"]
     assert data["top_score"] == pytest.approx(0.78) and data["latency_ms"] == 6.3
     uuid.UUID(data["lookup_id"])
     assert [c["rank"] for c in data["chunks"]] == [1, 2, 3, 4, 5]
@@ -140,7 +152,6 @@ async def test_event_matches_the_contract(tool_env) -> None:
     for c in data["chunks"]:
         assert set(c) == CHUNK_KEYS
         assert len(c["snippet"]) <= 300 and c["snippet"].startswith("Lab results")
-        assert c["doc_title"] == "Fee Schedule 2027" and c["heading_path"] == "Physiotherapy"
         uuid.UUID(c["chunk_id"])
 
 
@@ -150,7 +161,7 @@ async def test_event_when_gate_failed_marks_nothing_used(tool_env) -> None:
     holder["result"] = result("do you do LASIK", False, [chunk(1, 0.5), chunk(2, 0.49)])
     await a.answer_question(question="do you do LASIK")
     data = room.local_participant.sent[0][0]["data"]
-    assert data["answerable"] is False
+    assert data["answerable"] is False and data["topic"] is None
     assert [c["used"] for c in data["chunks"]] == [False, False]
 
 
@@ -202,6 +213,95 @@ def test_redact_numbers(text: str, expected: str) -> None:
     assert redact_numbers(text) == expected
 
 
+def test_third_party_passage_carries_authority() -> None:
+    """A brochure passage is marked authority="third_party" for the LLM."""
+    brochure = chunk(1, 0.7, title="Clearwater Diagnostics Partner Brochure", heading="Page 1 > Turnaround times",
+                     body="Most routine blood tests are reported within one business day.", authority="third_party")
+    assert answer.wrap_passage(brochure).startswith(
+        '<passage source="Clearwater Diagnostics Partner Brochure > Page 1 > Turnaround times" '
+        'authority="third_party">')
+
+
+# ── record_lookup integration (slice 8) ───────────────────────────────────────────────────────
+
+async def test_record_lookup_is_scheduled_once_and_not_awaited(monkeypatch: pytest.MonkeyPatch) -> None:
+    """After publishing, record_lookup(room.name, data) runs as ONE kept background task; the tool
+    returns before it finishes."""
+    import asyncio
+
+    release = asyncio.Event()
+    calls: list[tuple[str, dict]] = []
+
+    async def slow_record(room_name: str, data: dict) -> None:
+        calls.append((room_name, data))
+        await release.wait()
+
+    async def fake_lookup(question: str, topic: str | None = None) -> LookupResult:
+        return result(question, True, [chunk(1, 0.7)], topic=topic)
+
+    monkeypatch.setattr(agent.kb_answer, "lookup", fake_lookup)
+    monkeypatch.setattr(agent, "record_lookup", slow_record)
+    a, room = agent.VoiceAgent(), FakeRoom()
+    a.set_room(room)  # type: ignore[arg-type]
+
+    out = json.loads(await asyncio.wait_for(a.answer_question(question="parking?", topic="general"), 1.0))
+
+    assert out["gate_passed"] is True
+    assert len(a._bg_tasks) == 1  # referenced while pending
+    task = next(iter(a._bg_tasks))
+    assert not task.done()
+    await asyncio.sleep(0)
+    assert len(calls) == 1
+    assert calls[0][0] == "main-room-test"
+    assert calls[0][1] == room.local_participant.sent[0][0]["data"]  # the published dict
+    release.set()
+    await task
+    await asyncio.sleep(0)
+    assert a._bg_tasks == set()  # discarded when done
+
+
+async def test_record_lookup_failure_does_not_affect_the_tool(monkeypatch: pytest.MonkeyPatch,
+                                                              caplog: pytest.LogCaptureFixture) -> None:
+    """A failing record_lookup changes nothing the caller or the LLM sees; it is only logged."""
+    import asyncio
+
+    async def broken_record(room_name: str, data: dict) -> None:
+        raise RuntimeError("db down")
+
+    async def fake_lookup(question: str, topic: str | None = None) -> LookupResult:
+        return result(question, True, [chunk(1, 0.7)])
+
+    monkeypatch.setattr(agent.kb_answer, "lookup", fake_lookup)
+    monkeypatch.setattr(agent, "record_lookup", broken_record)
+    a, room = agent.VoiceAgent(), FakeRoom()
+    a.set_room(room)  # type: ignore[arg-type]
+    expected = answer.tool_payload(result("parking?", True, [chunk(1, 0.7)]))
+
+    out = await a.answer_question(question="parking?")
+    await asyncio.gather(*a._bg_tasks, return_exceptions=True)
+    await asyncio.sleep(0)
+
+    assert json.loads(out).keys() == json.loads(expected).keys()
+    assert json.loads(out)["gate_passed"] is True and len(room.local_participant.sent) == 1
+    assert a._bg_tasks == set()
+    assert "background task record_lookup failed: RuntimeError" in caplog.text
+
+
+async def test_no_room_no_record(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Text mode (no room): nothing is scheduled."""
+    async def fake_lookup(question: str, topic: str | None = None) -> LookupResult:
+        return result(question, True, [chunk(1, 0.7)])
+
+    async def must_not_run(room_name: str, data: dict) -> None:
+        raise AssertionError("record_lookup without a room")
+
+    monkeypatch.setattr(agent.kb_answer, "lookup", fake_lookup)
+    monkeypatch.setattr(agent, "record_lookup", must_not_run)
+    a = agent.VoiceAgent()
+    await a.answer_question(question="parking?")
+    assert a._bg_tasks == set()
+
+
 def test_prompt_has_clinic_section_and_keeps_existing_rules() -> None:
     """The Clinic questions section is in the prompt and the booking/transfer sections are intact."""
     p = agent.SYSTEM_PROMPT
@@ -211,6 +311,21 @@ def test_prompt_has_clinic_section_and_keeps_existing_rules() -> None:
                  "## Reading numbers aloud", "## Managing existing appointments", "## Constraints"):
         assert kept in p
     agent.SYSTEM_PROMPT.format(today="Wednesday, March 10 2027")  # no stray braces
+
+
+def test_prompt_scopes_the_number_rule_and_has_the_authority_rule() -> None:
+    """Fix-up items 1c and 2: the number rule covers clinic facts only and keeps booking read-backs;
+    the clinic-wins / attribute-third-party rule is present."""
+    p = " ".join(agent.SYSTEM_PROMPT.split())
+    assert ("For clinic information (prices, hours, times, dates, policies, services), never state a number, "
+            "price, time, date or policy that is not in the passages.") in p
+    assert ("booking details (dates, times and confirmation numbers from check_availability, book_appointment, "
+            "reschedule_appointment or lookup_appointment results) are still read back") in p
+    assert "Never state a number, price, time, date or policy that is not in the passages." not in p  # old, unscoped
+    assert "When clinic and third-party passages disagree, the clinic passage wins." in p
+    assert "our lab partner's brochure says" in p
+    assert "never present a third-party claim as clinic policy" in p
+    assert "Read the confirmation number back to the caller slowly and clearly." in p  # booking rule intact
 
 
 class _Proc:

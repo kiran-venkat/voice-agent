@@ -1,6 +1,7 @@
 ---
 title: Fee Schedule 2027
 topic: pricing
+authority: clinic
 effective_date: 2027-01-01
 supersedes: archive/fee-schedule-2026.md
 ---

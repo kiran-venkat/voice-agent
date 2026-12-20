@@ -1,6 +1,7 @@
 ---
 title: Preparing for Fasting Blood Tests
 topic: prep
+authority: clinic
 effective_date: 2027-01-01
 ---
 

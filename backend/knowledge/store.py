@@ -104,6 +104,7 @@ async def write_document(
     fields = {
         "title": doc.title,
         "topic": doc.topic,
+        "authority": doc.authority,
         "doc_type": doc.doc_type,
         "content_hash": doc.content_hash,
         "effective_date": doc.effective_date,
@@ -149,6 +150,17 @@ async def write_document(
                 logger.warning("quarantined %s [%s] chunk %d: injection pattern %s",
                                doc.source_path, strategy, c.chunk_index, pattern)
     return version
+
+
+async def document_authorities(source_paths: set[str]) -> dict[str, str]:
+    """authority (clinic | third_party) per document source_path, for citing retrieved chunks.
+    Read after ranking; never used to rank."""
+    if not source_paths:
+        return {}
+    async with AsyncSessionLocal() as session:
+        rows = await session.execute(select(KbDocument.source_path, KbDocument.authority)
+                                     .where(KbDocument.source_path.in_(sorted(source_paths))))
+        return {path: authority for path, authority in rows}
 
 
 @dataclass(frozen=True)

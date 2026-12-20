@@ -1,6 +1,7 @@
 ---
 title: Your First Physiotherapy Visit
 topic: prep
+authority: clinic
 effective_date: 2027-01-01
 ---
 

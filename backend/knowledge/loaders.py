@@ -1,8 +1,10 @@
 """Load corpus files (markdown with YAML frontmatter, or PDF) into Document objects.
 
-Markdown frontmatter fields: title, topic, effective_date, optional supersedes.
+Markdown frontmatter fields: title, topic, authority, effective_date, optional supersedes.
 PDFs carry the same fields in their info dictionary: /Title, plus /Keywords of the
-form "topic=pricing; effective_date=2027-01-01; supersedes=archive/x.pdf".
+form "topic=pricing; authority=clinic; effective_date=2027-01-01; supersedes=archive/x.pdf".
+`authority` (clinic | third_party) is REQUIRED (hard problem 7: clinic material wins over
+third-party material such as a partner's brochure); a document without it is an error.
 """
 import hashlib
 import io
@@ -18,6 +20,7 @@ from pypdf import PdfReader
 logger = logging.getLogger(__name__)
 
 TOPICS = {"services", "pricing", "policies", "insurance", "prep", "general"}
+AUTHORITIES = {"clinic", "third_party"}
 SUPPORTED_SUFFIXES = {".md": "md", ".pdf": "pdf"}
 _FRONTMATTER = re.compile(r"\A---\s*\n(.*?)\n---\s*\n", re.DOTALL)
 
@@ -35,6 +38,7 @@ class Document:
     supersedes: str | None = None
     body: str = ""  # markdown body without frontmatter ('' for pdf)
     pages: list[str] = field(default_factory=list)  # pdf text per page ([] for md)
+    authority: str = "clinic"  # clinic | third_party; the loaders require it explicitly
 
 
 def sha256_bytes(data: bytes) -> str:
@@ -68,6 +72,16 @@ def _check_topic(topic: str, source_path: str) -> str:
     return topic
 
 
+def _check_authority(value: object, source_path: str) -> str:
+    """Require authority: clinic | third_party (no default: an undeclared source is an error)."""
+    authority = str(value or "").strip()
+    if not authority:
+        raise ValueError(f"{source_path}: 'authority' is required (one of {sorted(AUTHORITIES)})")
+    if authority not in AUTHORITIES:
+        raise ValueError(f"{source_path}: authority '{authority}' is not one of {sorted(AUTHORITIES)}")
+    return authority
+
+
 def parse_markdown(raw: bytes, source_path: str) -> Document:
     """Parse a markdown file's bytes (frontmatter + body) into a Document."""
     text = raw.decode("utf-8")
@@ -82,6 +96,7 @@ def parse_markdown(raw: bytes, source_path: str) -> Document:
         source_path=source_path,
         title=str(meta["title"]).strip(),
         topic=_check_topic(str(meta["topic"]).strip(), source_path),
+        authority=_check_authority(meta.get("authority"), source_path),
         doc_type="md",
         content_hash=sha256_bytes(raw),
         effective_date=_parse_date(meta.get("effective_date")),
@@ -113,6 +128,7 @@ def parse_pdf(raw: bytes, source_path: str) -> Document:
         source_path=source_path,
         title=title.strip(),
         topic=_check_topic(kw.get("topic", "general"), source_path),
+        authority=_check_authority(kw.get("authority"), source_path),
         doc_type="pdf",
         content_hash=sha256_bytes(raw),
         effective_date=_parse_date(kw.get("effective_date")),
