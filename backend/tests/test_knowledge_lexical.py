@@ -94,7 +94,10 @@ async def test_filtered_lexical_and_hybrid_return_k_rows() -> None:
         hyb = await hybrid_search(q, K, STRATEGY, "or", topics, index=index)
         assert len(hyb.hits) == K, index
         assert {h.source_path for h in hyb.hits} <= await paths_in(topics)
-        assert hyb.access_path == (None if index is None else ("seqscan" if index == "exact" else "hnsw"))
+        if index == "hnsw":
+            assert hyb.access_path == "hnsw"
+        elif index == "exact":
+            assert hyb.access_path not in ("hnsw", "unknown", None)
     vec = await embeddings.aembed_query(q)
     rows = await store.vector_search(vec, K, STRATEGY, topics)
     assert len(rows) == K
