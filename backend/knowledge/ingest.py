@@ -13,7 +13,9 @@ Per file (keyed by its path relative to the corpus root):
 - same content but a strategy missing, made with another embedding model, or forced ->
   only those strategies are rebuilt, in one transaction; the version is kept;
 - file no longer present -> is_active=false (its chunks stay but are never searched);
-- a doc whose frontmatter `supersedes:` names another path -> that path is set inactive.
+- a doc whose frontmatter `supersedes:` names another path -> that path is set inactive;
+- every chunk is scanned for prompt injection (knowledge.injection); a hit is stored
+  quarantined=True (kept, never retrieved). The scan re-runs over all stored chunks each run.
 
 One corpus root per database: a file missing from the corpus you pass is treated as
 removed, so ingesting a different folder deactivates the documents of the previous one.
@@ -127,6 +129,16 @@ async def ingest_corpus(
         logger.info("deactivated %s (%s)", p, "superseded" if p in superseded else "file removed")
     for p in flips["reactivated"]:
         logger.info("reactivated %s", p)
+
+    # Injection scan over every stored chunk (new chunks were flagged at write time; this catches
+    # unchanged docs after a pattern change). Logs doc, strategy, chunk index and pattern only.
+    flips, flagged = await store.rescan_quarantine()
+    counts["quarantine_changed"] = len(flips)
+    counts["quarantined"] = len(flagged)
+    logger.info("injection scan: %d chunk(s) quarantined, %d flag(s) changed this run", len(flagged), len(flips))
+
+    # Statistics must describe what was just written, not what autovacuum last saw (item 4).
+    await store.analyze_tables()
 
     run_id = await store.record_ingest_run(started_at, counts, model)
     logger.info(

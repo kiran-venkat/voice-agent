@@ -5,8 +5,13 @@ Run from backend/:
     .venv/bin/python -m evals.run_evals --estimate                # cost only
     .venv/bin/python -m evals.run_evals --cases book_simple --show
     .venv/bin/python -m evals.run_evals --runs 5 --out evals/results/baseline.json --approve-cost
+    .venv/bin/python -m evals.run_evals --cases-file evals/cases_faq.yaml --estimate   # FAQ cases, cost only
+
+--estimate makes no network or database call: it imports neither the agent nor config (agent.py is
+parsed with `ast` for its prompt and tool schemas) and returns before safety.prepare().
 """
 import argparse
+import ast
 import asyncio
 import json
 import os
@@ -28,6 +33,24 @@ COST_LIMIT_USD = 5.00
 ASSUMED_COST_PER_CONVERSATION = 0.06
 # USD per million tokens (input, output), from Anthropic's price list.
 PRICES = {"claude-haiku-4-5": (1.00, 5.00), "claude-haiku-5-5": (0.10, 0.50)}
+
+# Token estimate (--estimate): assumptions, not measurements. Tokens ~ characters / 4.
+# Calibration: on the 30 frozen cases this model gives ~17k agent input and ~550 output tokens per
+# conversation; the measured paid baseline (results/baseline_v2.json, 150 conversations) had 20,163 and
+# 561 ($0.0228/conversation), so the x1.5 margin covers the gap.
+CHARS_PER_TOKEN = 4
+EST_BASE_TURNS = 4                 # caller turns of a one-question FAQ call
+EST_TURNS_PER_BOOKING_TOOL = 2     # extra caller turns per booking-flow tool in expect_tools
+EST_CALLER_TOKENS_PER_TURN = 30
+EST_AGENT_OUTPUT_TOKENS = 80       # per agent LLM call
+EST_ANSWER_TOOL_OUTPUT_TOKENS = 600  # 3 passages (dev mean top-3 context 364 bge tokens) + wrapping + instruction
+EST_OTHER_TOOL_OUTPUT_TOKENS = 80
+EST_TOOL_SCHEMA_OVERHEAD = 30      # per tool, on top of its docstring and argument descriptions
+EST_CALLER_OUTPUT_TOKENS = 40
+EST_JUDGE_OUTPUT_TOKENS = 300
+EST_SAFETY_MARGIN = 1.5            # the gated figure is the raw estimate x this margin
+AGENT_FILE = Path(__file__).resolve().parents[1] / "agent.py"
+DEFAULT_AGENT_MODEL = "claude-haiku-4-5"
 
 
 def cost_usd(model: str, input_tokens: int, output_tokens: int) -> float | None:
@@ -277,6 +300,119 @@ def git_dirty() -> bool:
     return bool(out.stdout.strip())
 
 
+def _tokens(text: str) -> int:
+    """Approximate token count (characters / 4)."""
+    return max(1, len(text) // CHARS_PER_TOKEN)
+
+
+def agent_static_tokens(path: Path = AGENT_FILE) -> tuple[int, int, int]:
+    """(system prompt tokens, tool schema tokens, number of tools) read from agent.py with `ast`
+    (no import: importing the agent would load config before safety.prepare)."""
+    tree = ast.parse(path.read_text())
+    prompt = next(n.value.value for n in tree.body if isinstance(n, ast.Assign)
+                  and any(getattr(t, "id", None) == "SYSTEM_PROMPT" for t in n.targets))
+    schema_chars, n_tools = 0, 0
+    for node in ast.walk(tree):
+        if isinstance(node, ast.AsyncFunctionDef | ast.FunctionDef) and any(
+                getattr(d, "id", None) == "function_tool" for d in node.decorator_list):
+            n_tools += 1
+            schema_chars += len(node.name) + len(ast.get_docstring(node) or "")
+            for arg in node.args.args[1:]:
+                schema_chars += len(arg.arg) + sum(len(c.value) for c in ast.walk(arg)
+                                                   if isinstance(c, ast.Constant) and isinstance(c.value, str))
+    return _tokens(prompt), schema_chars // CHARS_PER_TOKEN + EST_TOOL_SCHEMA_OVERHEAD * n_tools, n_tools
+
+
+def agent_model_name() -> str:
+    """ANTHROPIC_MODEL from the environment or backend/.env, else the config default (no config import)."""
+    if os.environ.get("ANTHROPIC_MODEL"):
+        return os.environ["ANTHROPIC_MODEL"]
+    env_file = AGENT_FILE.parent / ".env"
+    if env_file.exists():
+        for line in env_file.read_text().splitlines():
+            key, _, value = line.partition("=")
+            if key.strip().upper() == "ANTHROPIC_MODEL" and value.strip():
+                return value.strip().strip("\"'")
+    return DEFAULT_AGENT_MODEL
+
+
+def estimate_tokens(cases: list[dict], runs: int) -> dict:
+    """Estimated tokens and $ per part (agent, caller, judge) from the pricing constants.
+
+    Per conversation: turns = EST_BASE_TURNS + EST_TURNS_PER_BOOKING_TOOL per booking tool expected;
+    one agent LLM call per turn plus one per expected tool call (the reply after the tool result);
+    every agent call re-reads the system prompt, the tool schemas and the history so far.
+    """
+    from evals.caller import CALLER_MODEL, CALLER_PROMPT
+    from evals.judge import JUDGE_MODEL, JUDGE_PROMPT, SCHEMA
+
+    system, tools, n_tools = agent_static_tokens()
+    agent_model = agent_model_name()
+    tok = {"agent": [0, 0], "caller": [0, 0], "judge": [0, 0]}
+    for case in cases:
+        expected = list(dict.fromkeys(case.get("expect_tools") or []))
+        booking = [t for t in expected if t != "answer_question"]
+        turns = min(MAX_TURNS, EST_BASE_TURNS + EST_TURNS_PER_BOOKING_TOOL * len(booking))
+        tool_out = [EST_ANSWER_TOOL_OUTPUT_TOKENS if t == "answer_question" else EST_OTHER_TOOL_OUTPUT_TOKENS
+                    for t in expected]
+        caller_sys = _tokens(CALLER_PROMPT) + _tokens(case["persona"] + case["goal"])
+        history = 0
+        for turn in range(turns):
+            history += EST_CALLER_TOKENS_PER_TURN
+            tok["caller"][0] += caller_sys + history
+            tok["caller"][1] += EST_CALLER_OUTPUT_TOKENS
+            calls = 1 + (1 if turn < len(tool_out) else 0)  # tool calls happen in the first turns
+            for _ in range(calls):
+                tok["agent"][0] += system + tools + history
+                tok["agent"][1] += EST_AGENT_OUTPUT_TOKENS
+                history += EST_AGENT_OUTPUT_TOKENS
+            if turn < len(tool_out):
+                history += tool_out[turn]
+        tok["judge"][0] += _tokens(JUDGE_PROMPT + json.dumps(SCHEMA)) + _tokens(case["persona"] + case["goal"]) + history
+        tok["judge"][1] += EST_JUDGE_OUTPUT_TOKENS
+    models = {"agent": agent_model, "caller": CALLER_MODEL, "judge": JUDGE_MODEL}
+    parts = {}
+    for part, (inp, out) in tok.items():
+        inp, out = inp * runs, out * runs
+        parts[part] = {"model": models[part], "input_tokens": inp, "output_tokens": out,
+                       "usd": cost_usd(models[part], inp, out)}
+    known = [p["usd"] for p in parts.values() if p["usd"] is not None]
+    raw = sum(known)
+    return {"conversations": len(cases) * runs, "parts": parts, "usd_raw": raw,
+            "usd_with_margin": raw * EST_SAFETY_MARGIN, "complete": len(known) == len(parts),
+            "agent_static_tokens": {"system_prompt": system, "tool_schemas": tools, "tools": n_tools}}
+
+
+def print_token_estimate(est: dict) -> None:
+    """Print the token estimate table."""
+    s = est["agent_static_tokens"]
+    print(f"Token estimate (assumed turns, ~4 chars/token; agent prompt ~{s['system_prompt']} tokens, "
+          f"{s['tools']} tool schemas ~{s['tool_schemas']} tokens):")
+    for part, p in est["parts"].items():
+        usd = "price unknown" if p["usd"] is None else f"${p['usd']:.4f}"
+        print(f"  {part:<6} {p['model']:<18} in {p['input_tokens']:>8,}  out {p['output_tokens']:>7,}  {usd}")
+    flag = "" if est["complete"] else "  (INCOMPLETE: a model has no known price)"
+    print(f"Estimated cost from tokens: ${est['usd_raw']:.4f}; with x{EST_SAFETY_MARGIN} margin "
+          f"${est['usd_with_margin']:.4f}{flag}")
+
+
+async def check_knowledge_base(cases: list[dict]) -> None:
+    """Refuse an answer_question run when the eval database has no searchable knowledge chunks."""
+    if not any("answer_question" in (c.get("expect_tools") or []) for c in cases):
+        return
+    from sqlalchemy import text
+
+    from database.session import engine
+
+    async with engine.connect() as conn:
+        n = (await conn.execute(text(
+            "SELECT count(*) FROM kb_chunks c JOIN kb_documents d ON d.id = c.document_id "
+            "WHERE d.is_active AND NOT c.quarantined"))).scalar_one()
+    if not n:
+        raise SystemExit("Refusing to run FAQ cases: the eval database has no searchable knowledge chunks. "
+                         "Ingest the corpus into it first (DATABASE_URL=<EVAL_DATABASE_URL> python -m knowledge.ingest).")
+
+
 def estimate(n_conversations: int, cost_from: str | None) -> tuple[float, str]:
     """Estimated cost, from a measured results file if given, else the assumption."""
     if cost_from:
@@ -315,6 +451,8 @@ async def main() -> None:
     """Parse args, check cost, run every case N times, save JSON."""
     parser = argparse.ArgumentParser()
     parser.add_argument("--cases", help="comma-separated case ids (default: all)")
+    parser.add_argument("--cases-file", default=str(CASES_FILE),
+                        help="cases YAML (default: evals/cases.yaml, the 30 frozen cases)")
     parser.add_argument("--runs", type=int, default=1)
     parser.add_argument("--out", default="evals/results/latest.json")
     parser.add_argument("--estimate", action="store_true", help="print cost estimate and exit")
@@ -325,7 +463,7 @@ async def main() -> None:
                         help="keep completed runs in --out; run only missing or infrastructure-error runs")
     args = parser.parse_args()
 
-    spec = yaml.safe_load(CASES_FILE.read_text())
+    spec = yaml.safe_load(Path(args.cases_file).read_text())
     today = date.fromisoformat(str(spec["today"]))
     cases = spec["cases"]
     if args.cases:
@@ -336,17 +474,24 @@ async def main() -> None:
             raise SystemExit(f"Unknown case ids: {sorted(missing)}")
 
     est, basis = estimate(len(cases) * args.runs, args.cost_from)
+    print(f"Cases file: {args.cases_file}")
     print(f"{len(cases)} cases x {args.runs} runs = {len(cases) * args.runs} conversations")
     print(f"Estimated cost: ${est:.2f} ({basis})")
+    tokens = estimate_tokens(cases, args.runs)
+    print_token_estimate(tokens)
     if args.estimate:
         return
-    if est > COST_LIMIT_USD and not args.approve_cost:
-        raise SystemExit(f"Over ${COST_LIMIT_USD:.2f}: re-run with --approve-cost once approved.")
+    gated = max(est, tokens["usd_with_margin"])
+    if (gated > COST_LIMIT_USD or not tokens["complete"]) and not args.approve_cost:
+        raise SystemExit(f"Over ${COST_LIMIT_USD:.2f} (or a price is unknown): re-run with --approve-cost "
+                         "once approved.")
 
     os.environ["LOG_LEVEL"] = "WARNING"  # quiet the agent's INFO logs
     safety.prepare(today)
+    await check_knowledge_base(cases)
     previous = load_previous(args.out, args.runs) if args.resume else {}
     meta = {"started": datetime.now(timezone.utc).isoformat(), "today": today.isoformat(),
+            "cases_file": args.cases_file,
             "git_commit": git_commit(), "git_dirty": git_dirty(), "runs_per_case": args.runs,
             "max_turns": MAX_TURNS, "python": sys.version.split()[0], "stopped_early": None}
     cases_out: list[dict] = []

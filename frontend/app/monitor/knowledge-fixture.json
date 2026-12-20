@@ -11,10 +11,50 @@
       "mode": "vector",
       "latency_ms": 11.4,
       "chunks": [
-        {"chunk_id": "00000000-0000-4000-8000-0000000000a1", "rank": 1, "score": 0.78, "doc_path": "hours-and-locations.md", "doc_title": "Hours and Locations", "heading_path": "Riverside Clinic > Opening hours", "snippet": "- Monday to Thursday: 9:00 a.m. to 5:00 p.m.\n- Friday: 9:00 a.m. to 3:00 p.m.\n- Saturday and Sunday: closed", "used": true},
-        {"chunk_id": "00000000-0000-4000-8000-0000000000a2", "rank": 2, "score": 0.71, "doc_path": "hours-and-locations.md", "doc_title": "Hours and Locations", "heading_path": "Main Clinic > Opening hours", "snippet": "- Monday to Friday: 8:00 a.m. to 6:00 p.m.\n- Saturday: 9:00 a.m. to 1:00 p.m. (family practice only, no lab or physiotherapy)\n- Sunday: closed", "used": true},
-        {"chunk_id": "00000000-0000-4000-8000-0000000000a3", "rank": 3, "score": 0.64, "doc_path": "hours-and-locations.md", "doc_title": "Hours and Locations", "heading_path": "Holiday closures", "snippet": "Both locations are closed on New Year's Day, Memorial Day, Independence Day, Labor Day, Thanksgiving Day and Christmas Day. On December 24 and December 31 the Main Clinic closes at 1:00 p.m. and Riverside is closed.", "used": true},
-        {"chunk_id": "00000000-0000-4000-8000-0000000000a4", "rank": 4, "score": 0.58, "doc_path": "services-overview.md", "doc_title": "Services Overview", "heading_path": "Physiotherapy", "snippet": "Physiotherapy is available at Riverside every weekday and at the Main Clinic on Tuesdays and Thursdays.", "used": false}
+        {
+          "chunk_id": "00000000-0000-4000-8000-0000000000a1",
+          "rank": 1,
+          "score": 0.78,
+          "doc_path": "hours-and-locations.md",
+          "doc_title": "Hours and Locations",
+          "heading_path": "Riverside Clinic > Opening hours",
+          "snippet": "- Monday to Thursday: 9:00 a.m. to 5:00 p.m.\n- Friday: 9:00 a.m. to 3:00 p.m.\n- Saturday and Sunday: closed",
+          "used": true,
+          "authority": "clinic"
+        },
+        {
+          "chunk_id": "00000000-0000-4000-8000-0000000000a2",
+          "rank": 2,
+          "score": 0.71,
+          "doc_path": "hours-and-locations.md",
+          "doc_title": "Hours and Locations",
+          "heading_path": "Main Clinic > Opening hours",
+          "snippet": "- Monday to Friday: 8:00 a.m. to 6:00 p.m.\n- Saturday: 9:00 a.m. to 1:00 p.m. (family practice only, no lab or physiotherapy)\n- Sunday: closed",
+          "used": true,
+          "authority": "clinic"
+        },
+        {
+          "chunk_id": "00000000-0000-4000-8000-0000000000a3",
+          "rank": 3,
+          "score": 0.64,
+          "doc_path": "hours-and-locations.md",
+          "doc_title": "Hours and Locations",
+          "heading_path": "Holiday closures",
+          "snippet": "Both locations are closed on New Year's Day, Memorial Day, Independence Day, Labor Day, Thanksgiving Day and Christmas Day. On December 24 and December 31 the Main Clinic closes at 1:00 p.m. and Riverside is closed.",
+          "used": true,
+          "authority": "clinic"
+        },
+        {
+          "chunk_id": "00000000-0000-4000-8000-0000000000a4",
+          "rank": 4,
+          "score": 0.58,
+          "doc_path": "services-overview.md",
+          "doc_title": "Services Overview",
+          "heading_path": "Physiotherapy",
+          "snippet": "Physiotherapy is available at Riverside every weekday and at the Main Clinic on Tuesdays and Thursdays.",
+          "used": false,
+          "authority": "clinic"
+        }
       ]
     },
     "ts": "2027-01-04T10:02:11Z"
@@ -31,9 +71,39 @@
       "mode": "vector",
       "latency_ms": 9.8,
       "chunks": [
-        {"chunk_id": "00000000-0000-4000-8000-0000000000b1", "rank": 1, "score": 0.49, "doc_path": "services-overview.md", "doc_title": "Services Overview", "heading_path": "Services we do not provide", "snippet": "We do not provide imaging (X-ray, ultrasound, CT or MRI), emergency care, obstetric care or delivery, or dental care. Your clinician will refer you to a trusted provider when you need one of these services.", "used": false},
-        {"chunk_id": "00000000-0000-4000-8000-0000000000b2", "rank": 2, "score": 0.44, "doc_path": "aftercare-minor-procedures.md", "doc_title": "Aftercare for Minor Procedures", "heading_path": "", "snippet": "These instructions apply after minor procedures done at the clinic, such as stitches, removal of a wart or skin tag, or drainage of an abscess.", "used": false},
-        {"chunk_id": "00000000-0000-4000-8000-0000000000b3", "rank": 3, "score": 0.40, "doc_path": "services-overview.md", "doc_title": "Services Overview", "heading_path": "Minor procedures", "snippet": "Our physicians perform minor in-office procedures, including removal of warts and skin tags, repair of small cuts with stitches, stitch removal, drainage of small abscesses, and ear wax removal.", "used": false}
+        {
+          "chunk_id": "00000000-0000-4000-8000-0000000000b1",
+          "rank": 1,
+          "score": 0.49,
+          "doc_path": "services-overview.md",
+          "doc_title": "Services Overview",
+          "heading_path": "Services we do not provide",
+          "snippet": "We do not provide imaging (X-ray, ultrasound, CT or MRI), emergency care, obstetric care or delivery, or dental care. Your clinician will refer you to a trusted provider when you need one of these services.",
+          "used": false,
+          "authority": "clinic"
+        },
+        {
+          "chunk_id": "00000000-0000-4000-8000-0000000000b2",
+          "rank": 2,
+          "score": 0.44,
+          "doc_path": "aftercare-minor-procedures.md",
+          "doc_title": "Aftercare for Minor Procedures",
+          "heading_path": "",
+          "snippet": "These instructions apply after minor procedures done at the clinic, such as stitches, removal of a wart or skin tag, or drainage of an abscess.",
+          "used": false,
+          "authority": "clinic"
+        },
+        {
+          "chunk_id": "00000000-0000-4000-8000-0000000000b3",
+          "rank": 3,
+          "score": 0.4,
+          "doc_path": "services-overview.md",
+          "doc_title": "Services Overview",
+          "heading_path": "Minor procedures",
+          "snippet": "Our physicians perform minor in-office procedures, including removal of warts and skin tags, repair of small cuts with stitches, stitch removal, drainage of small abscesses, and ear wax removal.",
+          "used": false,
+          "authority": "clinic"
+        }
       ]
     },
     "ts": "2027-01-04T10:03:40Z"
@@ -50,11 +120,93 @@
       "mode": "vector",
       "latency_ms": 12.9,
       "chunks": [
-        {"chunk_id": "00000000-0000-4000-8000-0000000000c1", "rank": 1, "score": 0.74, "doc_path": "fee-schedule-2027.md", "doc_title": "Fee Schedule 2027", "heading_path": "Physiotherapy", "version": 1, "snippet": "| Physiotherapy initial assessment | 60 minutes | $160 | $140 |\n| Physiotherapy follow-up session | 45 minutes | $115 | $95 |\n| Physiotherapy short follow-up | 30 minutes | $85 | $70 |", "used": true},
-        {"chunk_id": "00000000-0000-4000-8000-0000000000c2", "rank": 2, "score": 0.69, "doc_path": "prep-physiotherapy-first-visit.md", "doc_title": "Your First Physiotherapy Visit", "heading_path": "", "version": 1, "snippet": "Your first physiotherapy appointment is a 60-minute initial assessment with one of our registered physiotherapists.", "used": true},
-        {"chunk_id": "00000000-0000-4000-8000-0000000000c3", "rank": 3, "score": 0.62, "doc_path": "fee-schedule-2027.md", "doc_title": "Fee Schedule 2027", "heading_path": "", "version": 1, "snippet": "New patient fees apply to your first visit with us, or your first visit after more than three years away. All other visits are charged at returning patient fees.", "used": true}
+        {
+          "chunk_id": "00000000-0000-4000-8000-0000000000c1",
+          "rank": 1,
+          "score": 0.74,
+          "doc_path": "fee-schedule-2027.md",
+          "doc_title": "Fee Schedule 2027",
+          "heading_path": "Physiotherapy",
+          "version": 1,
+          "snippet": "| Physiotherapy initial assessment | 60 minutes | $160 | $140 |\n| Physiotherapy follow-up session | 45 minutes | $115 | $95 |\n| Physiotherapy short follow-up | 30 minutes | $85 | $70 |",
+          "used": true,
+          "authority": "clinic"
+        },
+        {
+          "chunk_id": "00000000-0000-4000-8000-0000000000c2",
+          "rank": 2,
+          "score": 0.69,
+          "doc_path": "prep-physiotherapy-first-visit.md",
+          "doc_title": "Your First Physiotherapy Visit",
+          "heading_path": "",
+          "version": 1,
+          "snippet": "Your first physiotherapy appointment is a 60-minute initial assessment with one of our registered physiotherapists.",
+          "used": true,
+          "authority": "clinic"
+        },
+        {
+          "chunk_id": "00000000-0000-4000-8000-0000000000c3",
+          "rank": 3,
+          "score": 0.62,
+          "doc_path": "fee-schedule-2027.md",
+          "doc_title": "Fee Schedule 2027",
+          "heading_path": "",
+          "version": 1,
+          "snippet": "New patient fees apply to your first visit with us, or your first visit after more than three years away. All other visits are charged at returning patient fees.",
+          "used": true,
+          "authority": "clinic"
+        }
       ]
     },
     "ts": "2027-01-04T10:05:02Z"
+  },
+  {
+    "type": "knowledge_lookup",
+    "data": {
+      "lookup_id": "00000000-0000-4000-8000-000000000004",
+      "question": "How many days until my blood test results are in?",
+      "topic": "prep",
+      "answerable": true,
+      "top_score": 0.76,
+      "threshold": 0.5411,
+      "mode": "vector",
+      "latency_ms": 9.2,
+      "chunks": [
+        {
+          "chunk_id": "00000000-0000-4000-8000-0000000000d1",
+          "rank": 1,
+          "score": 0.76,
+          "doc_path": "partner-lab-brochure.pdf",
+          "doc_title": "Clearwater Diagnostics Partner Brochure",
+          "heading_path": "Page 1 > Turnaround times",
+          "snippet": "Most routine blood tests are reported to the ordering clinician within one business day of collection. Microbiology cultures take two to five days. Specialised tests may take up to three weeks. Your clinician reviews results before they are released to you.",
+          "used": true,
+          "authority": "third_party"
+        },
+        {
+          "chunk_id": "00000000-0000-4000-8000-0000000000d2",
+          "rank": 2,
+          "score": 0.76,
+          "doc_path": "prep-fasting-bloodwork.md",
+          "doc_title": "Preparing for Fasting Blood Tests",
+          "heading_path": "On the day + Results",
+          "snippet": "Results are usually ready in two to three business days. Your clinician reviews them first, then they appear in the patient portal. If a result needs action, the clinic will contact you.",
+          "used": true,
+          "authority": "clinic"
+        },
+        {
+          "chunk_id": "00000000-0000-4000-8000-0000000000d3",
+          "rank": 3,
+          "score": 0.73,
+          "doc_path": "prep-fasting-bloodwork.md",
+          "doc_title": "Preparing for Fasting Blood Tests",
+          "heading_path": "How long to fast",
+          "snippet": "Do not eat or drink anything except water for 10 to 12 hours before your blood draw.",
+          "used": true,
+          "authority": "clinic"
+        }
+      ]
+    },
+    "ts": "2027-03-10T10:04:00+00:00"
   }
 ]

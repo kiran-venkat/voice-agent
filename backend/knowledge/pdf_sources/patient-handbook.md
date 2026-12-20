@@ -1,6 +1,7 @@
 ---
 title: Maple Grove Family Clinic Patient Handbook
 topic: general
+authority: clinic
 effective_date: 2027-01-01
 output: patient-handbook.pdf
 ---

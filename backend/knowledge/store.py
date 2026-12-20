@@ -11,6 +11,7 @@ from sqlalchemy.dialects import postgresql
 
 from database.knowledge_models import EMBEDDING_DIM, TSV_CONFIG, TSV_GIN_INDEX, KbChunk, KbDocument, KbIngestRun
 from database.session import AsyncSessionLocal
+from knowledge import injection
 from knowledge.chunking import Chunk
 from knowledge.loaders import Document
 
@@ -103,6 +104,7 @@ async def write_document(
     fields = {
         "title": doc.title,
         "topic": doc.topic,
+        "authority": doc.authority,
         "doc_type": doc.doc_type,
         "content_hash": doc.content_hash,
         "effective_date": doc.effective_date,
@@ -134,13 +136,97 @@ async def write_document(
                 token_count=c.token_count,
                 embedding=vec,
                 embedding_model=embedding_model,
+                quarantined=bool(injection.scan(c.text)),
                 metadata_=c.metadata,
             )
             for strategy, sc in by_strategy.items()
             for c, vec in zip(sc.chunks, sc.embeddings, strict=True)
         )
         await session.flush()
+    for strategy, sc in by_strategy.items():
+        for c in sc.chunks:
+            pattern = injection.first_match(c.text)
+            if pattern:  # never log the chunk text itself
+                logger.warning("quarantined %s [%s] chunk %d: injection pattern %s",
+                               doc.source_path, strategy, c.chunk_index, pattern)
     return version
+
+
+async def document_authorities(source_paths: set[str]) -> dict[str, str]:
+    """authority (clinic | third_party) per document source_path, for citing retrieved chunks.
+    Read after ranking; never used to rank."""
+    if not source_paths:
+        return {}
+    async with AsyncSessionLocal() as session:
+        rows = await session.execute(select(KbDocument.source_path, KbDocument.authority)
+                                     .where(KbDocument.source_path.in_(sorted(source_paths))))
+        return {path: authority for path, authority in rows}
+
+
+@dataclass(frozen=True)
+class QuarantineFlip:
+    """A chunk whose quarantined flag the rescan changed."""
+
+    source_path: str
+    strategy: str
+    chunk_index: int
+    quarantined: bool
+    pattern: str | None  # the first matching pattern (None when released)
+
+
+KB_ANALYZE_TABLES = ("kb_documents", "kb_chunks")
+
+
+async def analyze_tables() -> None:
+    """Refresh planner statistics for the knowledge tables after an ingest.
+
+    TRUNCATE and bulk rewrites leave pg_statistic describing the old contents until autovacuum
+    gets round to the table (naptime 60 s). With stale per-strategy frequencies the planner may
+    read kb_chunks through the `strategy` btree instead of a sequential scan: results are still
+    exact, but the access path reported by the evals then depends on autovacuum timing (slice 6
+    fix-up, item 4). Ranking and queries are unchanged; only statistics are refreshed.
+    """
+    async with AsyncSessionLocal() as session, session.begin():
+        for table in KB_ANALYZE_TABLES:
+            await session.execute(text(f"ANALYZE {table}"))
+
+
+async def rescan_quarantine() -> tuple[list[QuarantineFlip], list[QuarantineFlip]]:
+    """Re-run the injection scan over every stored chunk and fix flags that disagree with it.
+
+    Ingest skips unchanged documents, so without this a change to the pattern list (or a corpus
+    ingested before the scan existed) would never be rescanned. No re-embedding: only the flag is
+    updated, so chunk ids and rankings of unflagged chunks stay the same.
+    Returns (flips, every quarantined chunk after the pass).
+    """
+    async with AsyncSessionLocal() as session, session.begin():
+        rows = (await session.execute(
+            select(KbChunk.id, KbDocument.source_path, KbChunk.strategy, KbChunk.chunk_index, KbChunk.text,
+                   KbChunk.quarantined).join(KbDocument, KbDocument.id == KbChunk.document_id)
+        )).all()
+        flips: list[QuarantineFlip] = []
+        flagged: list[QuarantineFlip] = []
+        to_set: dict[bool, list[uuid.UUID]] = {True: [], False: []}
+        for cid, path, strategy, index, chunk_text, current in rows:
+            pattern = injection.first_match(chunk_text)
+            want = pattern is not None
+            if want:
+                flagged.append(QuarantineFlip(path, strategy, index, True, pattern))
+            if want != current:
+                to_set[want].append(cid)
+                flips.append(QuarantineFlip(path, strategy, index, want, pattern))
+        for value, ids in to_set.items():
+            if ids:
+                await session.execute(update(KbChunk).where(KbChunk.id.in_(ids)).values(quarantined=value))
+    for f in flips:
+        if f.quarantined:
+            logger.warning("quarantined %s [%s] chunk %d: injection pattern %s (rescan)",
+                           f.source_path, f.strategy, f.chunk_index, f.pattern)
+        else:
+            logger.info("released %s [%s] chunk %d from quarantine (rescan: no pattern matches)",
+                        f.source_path, f.strategy, f.chunk_index)
+    key = lambda f: (f.source_path, f.strategy, f.chunk_index)  # noqa: E731
+    return sorted(flips, key=key), sorted(flagged, key=key)
 
 
 async def set_active_flags(active_paths: set[str]) -> dict[str, list[str]]:

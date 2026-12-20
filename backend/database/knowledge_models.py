@@ -38,6 +38,9 @@ KNOWLEDGE_MIGRATIONS: list[str] = [
     f"ALTER TABLE kb_chunks ADD COLUMN IF NOT EXISTS tsv tsvector "
     f"GENERATED ALWAYS AS ({TSV_EXPRESSION}) STORED",
     f"CREATE INDEX IF NOT EXISTS {TSV_GIN_INDEX} ON kb_chunks USING gin (tsv)",
+    # slice 6 fix-up (hard problem 7): who wrote the document. Existing rows default to clinic until
+    # the next ingest writes the declared value (an authority change alters the file hash).
+    "ALTER TABLE kb_documents ADD COLUMN IF NOT EXISTS authority text NOT NULL DEFAULT 'clinic'",
 ]
 
 
@@ -56,6 +59,8 @@ class KbDocument(KnowledgeBase):
     source_path: Mapped[str] = mapped_column(Text, unique=True, nullable=False)
     title: Mapped[str] = mapped_column(Text, nullable=False)
     topic: Mapped[str] = mapped_column(Text, nullable=False)
+    authority: Mapped[str] = mapped_column(Text, nullable=False, default="clinic",
+                                           server_default="clinic")  # clinic | third_party
     doc_type: Mapped[str] = mapped_column(Text, nullable=False)
     content_hash: Mapped[str] = mapped_column(Text, nullable=False)
     version: Mapped[int] = mapped_column(Integer, nullable=False, default=1, server_default="1")
