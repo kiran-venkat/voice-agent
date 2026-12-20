@@ -909,6 +909,21 @@ and telehealth visits") and "late cancellation fee" go above the Riverside chunk
 scores about −11 here, so MiniLM has no real signal. q124 ("Sunday") 5 → 9: fasting-prep chunks
 come in through "day". Union also costs 55 ms more at p50.
 
+**Step 3: N (minilm, vec).**
+
+| config | hit@1 | hit@3 | hit@5 | MRR@10 | AUROC | τ | correct / false refusal | τ_fr10 | correct / false @τ_fr10 | top-3 ctx | p50 / p95 ms | candidate recall |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| minilm vec N=10 | 0.684 [0.56–0.79] | 0.877 [0.79–0.95] | 0.947 [0.88–1.00] | 0.787 [0.69–0.86] | 0.725 [0.58–0.85] | −5.292 | 0.812 / 0.298 | −9.197 | 0.250 / 0.088 | 385 | 72 / 86 | 0.965 |
+| minilm vec N=20 | 0.684 [0.56–0.79] | 0.860 [0.75–0.93] | 0.930 [0.86–0.98] | 0.780 [0.69–0.86] | 0.707 [0.56–0.84] | −5.292 | 0.812 / 0.298 | −9.197 | 0.188 / 0.088 | 389 | 119 / 141 | 0.982 |
+
+Paired line (dev, N=20 − N=10): RR −0.007 [−0.022, +0.004] (1 better, 4 worse, 52 same); AUROC
+−0.018 [−0.056, +0.007].
+
+**Outcome: N = 10.** N=20's RR gain CI includes 0, and the point estimate is negative. The one gain is
+q017 (miss → 7), which only the bigger pool contains. The losses (q001 7→9, q029 5→7, q124 2→5)
+are wrong chunks from ranks 11–20 that MiniLM puts above the answer. N=10 also halves rerank time
+(p95 86 vs 141 ms).
+
 ### Slice 6 — Agent tool + voice behaviour + injection defences
 - **Goal:**
   - `answer_question(question, topic?)` on `VoiceAgent`;
