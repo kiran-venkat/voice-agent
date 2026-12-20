@@ -284,3 +284,13 @@ def test_paired_auroc_diff_toy() -> None:
     assert d.ci95[0] >= 0.0 and d.ci95[1] <= 1.0
     with pytest.raises(ValueError):
         m.paired_bootstrap_auroc_diff(pos_a, neg_a, pos_b[:2], neg_b)
+
+
+def test_threshold_for_fr_target_005() -> None:
+    """--fr-target 0.05 (slice 6 gate): with 20 answerable, exactly one may be refused."""
+    pos = [0.30] + [0.60 + 0.01 * i for i in range(19)]
+    neg = [0.10, 0.40, 0.65]
+    r = m.threshold_for_max_false_refusal(pos, neg, 0.05)
+    assert r.false_refusal == pytest.approx(0.05)
+    assert r.tau == pytest.approx(0.50)  # midpoint 0.40..0.60: refuses 0.30 (ans) and 0.10, 0.40 (unans)
+    assert r.correct_refusal == pytest.approx(2 / 3)
