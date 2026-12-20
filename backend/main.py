@@ -6,6 +6,8 @@ Endpoints:
   POST /api/webhook                    — LiveKit webhook receiver
   GET  /api/appointments               — list all appointments
   GET  /api/appointments/{id}          — single appointment
+  GET  /api/calls/{room}/lookups       — knowledge lookups for one call (RAG slice 8)
+  GET  /api/knowledge/docs             — knowledge documents, chunk + quarantine counts
   GET  /health                         — liveness probe
   POST /api/twilio/transfer-answer     — TwiML for human agent pickup
   POST /api/twilio/transfer-keypress   — TwiML for DTMF accept/decline
@@ -25,12 +27,14 @@ from livekit.api import (
     VideoGrants,
 )
 from pydantic import BaseModel
-from sqlalchemy import select
+from sqlalchemy import and_, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from config import settings
+from database.knowledge_models import KbChunk, KbDocument
 from database.models import Appointment, CallSession
 from database.session import AsyncSessionLocal, create_tables, get_db
+from services.knowledge_log import list_lookups
 from services.transfer import (
     build_conference_twiml,
     build_decline_twiml,
@@ -298,6 +302,49 @@ async def end_call(room_name: str, db: AsyncSession = Depends(get_db)) -> dict:
         call.ended_at = datetime.now(timezone.utc)
         await db.commit()
     return {"status": call.status}
+
+
+@app.get("/api/calls/{room_name}/lookups")
+async def call_lookups(room_name: str) -> list[dict]:
+    """Return the knowledge lookups made during one call, oldest first ([] if none)."""
+    return await list_lookups(room_name)
+
+
+@app.get("/api/knowledge/docs")
+async def knowledge_docs(db: AsyncSession = Depends(get_db)) -> dict:
+    """List knowledge documents with chunk and quarantine counts for the served strategy."""
+    strategy = settings.retrieval_strategy
+    quarantined = KbChunk.quarantined.is_(True)
+    result = await db.execute(
+        select(
+            KbDocument,
+            func.count(KbChunk.id).label("chunks"),
+            func.count(KbChunk.id).filter(quarantined).label("quarantined"),
+            func.array_agg(KbChunk.chunk_index).filter(quarantined).label("quarantined_indexes"),
+        )
+        .outerjoin(
+            KbChunk, and_(KbChunk.document_id == KbDocument.id, KbChunk.strategy == strategy)
+        )
+        .group_by(KbDocument.id)
+        .order_by(KbDocument.is_active.desc(), KbDocument.source_path)
+    )
+    return {
+        "strategy": strategy,
+        "documents": [
+            {
+                "path": doc.source_path,
+                "title": doc.title,
+                "topic": doc.topic,
+                "version": doc.version,
+                "effective_date": doc.effective_date.isoformat() if doc.effective_date else None,
+                "active": doc.is_active,
+                "chunk_count": chunks,
+                "quarantined_count": n_quarantined,
+                "quarantined_chunk_indexes": sorted(indexes or []),
+            }
+            for doc, chunks, n_quarantined, indexes in result.all()
+        ],
+    }
 
 
 # ── Twilio TwiML webhooks ─────────────────────────────────────────────────────
