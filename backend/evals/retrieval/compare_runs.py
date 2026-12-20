@@ -6,6 +6,8 @@
   chunk ids, the same top-1, and the largest score difference.
 - Rank changes (e.g. section vs another strategy): answerable questions whose answer rank moved
   by >= --min-change (a miss within k counts as rank k+1), with each side's top 3.
+- Paired bootstrap of the per-question RR@10 difference (B - A) over answerable questions:
+  mean, 95% CI, better/worse/same counts (the slice-4 decision rule uses this).
 
 Refuses test-split files: per-question test results are not looked at (rag.md, slice 2 fix-up).
 """
@@ -14,6 +16,8 @@ import json
 import logging
 import sys
 from pathlib import Path
+
+from evals.retrieval import metrics_ir as m
 
 logger = logging.getLogger(__name__)
 
@@ -62,6 +66,18 @@ def rank_changes(a: dict, b: dict, min_change: int) -> list[dict]:
     return out
 
 
+def paired_rr(a: dict, b: dict) -> "m.PairedDiff":
+    """Paired bootstrap of RR@10(B) - RR@10(A) over the answerable questions both files share."""
+    qb = {r["id"]: r for r in b["questions"]}
+    ans = [r for r in a["questions"] if r["answerable"]]
+    if {r["id"] for r in ans} != {r["id"] for r in b["questions"] if r["answerable"]}:
+        raise SystemExit("The two files cover different answerable questions.")
+    k = min(10, a["meta"]["k"], b["meta"]["k"])
+    rr_a = [m.rr_at_rank(r["answer_rank"], k) for r in ans]
+    rr_b = [m.rr_at_rank(qb[r["id"]]["answer_rank"], k) for r in ans]
+    return m.paired_bootstrap_diff(rr_a, rr_b)
+
+
 def _fmt_top(top: list[dict]) -> str:
     """Compact top-3: source > heading (tokens) score."""
     return " | ".join(f"{t['source_path']}>{t['heading_path'] or '-'} ({t.get('tokens', '?')}t, {t['score']:.3f})"
@@ -82,6 +98,9 @@ def main() -> None:
                 Path(args.b).name, mb["strategy"], mb["index"])
     if ma["strategy"] == mb["strategy"]:
         logger.info("identity: %s", identity(a, b))
+    p = paired_rr(a, b)
+    logger.info("paired bootstrap RR@10 (B - A): %+.3f [%+.3f, %+.3f] n=%d better=%d worse=%d same=%d "
+                "excludes0=%s", p.mean_diff, *p.ci95, p.n, p.better, p.worse, p.same, p.excludes_zero)
     changes = rank_changes(a, b, args.min_change)
     logger.info("answerable questions with |rank change| >= %d: %d (miss = rank > %d)",
                 args.min_change, len(changes), ma["k"])

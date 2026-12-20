@@ -5,10 +5,11 @@ import uuid
 from dataclasses import dataclass
 from datetime import date, datetime, timezone
 
-from sqlalchemy import Select, delete, func, select, text, update
+from pgvector.sqlalchemy import Vector
+from sqlalchemy import Select, TextClause, bindparam, delete, func, select, text, update
 from sqlalchemy.dialects import postgresql
 
-from database.knowledge_models import KbChunk, KbDocument, KbIngestRun
+from database.knowledge_models import EMBEDDING_DIM, TSV_CONFIG, TSV_GIN_INDEX, KbChunk, KbDocument, KbIngestRun
 from database.session import AsyncSessionLocal
 from knowledge.chunking import Chunk
 from knowledge.loaders import Document
@@ -181,8 +182,12 @@ async def record_ingest_run(
     return run_id
 
 
-def _vector_search_stmt(query_embedding: list[float], k: int, strategy: str) -> Select:
-    """The top-k cosine query over active docs and non-quarantined chunks (shared by all modes)."""
+def _vector_search_stmt(query_embedding: list[float], k: int, strategy: str,
+                       topics: set[str] | None = None) -> Select:
+    """The top-k cosine query over active docs and non-quarantined chunks (shared by all modes).
+
+    topics: optional hard filter on kb_documents.topic (None = no filter).
+    """
     distance = KbChunk.embedding.cosine_distance(query_embedding)
     return (
         select(
@@ -197,19 +202,21 @@ def _vector_search_stmt(query_embedding: list[float], k: int, strategy: str) -> 
         )
         .join(KbDocument, KbDocument.id == KbChunk.document_id)
         .where(KbDocument.is_active, KbChunk.strategy == strategy, ~KbChunk.quarantined)
+        .where(*([KbDocument.topic.in_(sorted(topics))] if topics is not None else []))
         .order_by(distance)
         .limit(k)
     )
 
 
-async def vector_search(query_embedding: list[float], k: int, strategy: str) -> list[SearchRow]:
+async def vector_search(query_embedding: list[float], k: int, strategy: str,
+                        topics: set[str] | None = None) -> list[SearchRow]:
     """Top-k chunks by cosine similarity among active docs, non-quarantined chunks.
 
     pgvector applies the WHERE filters after the HNSW scan, so a plain scan can return
     fewer than k rows. `hnsw.iterative_scan = relaxed_order` (pgvector >= 0.8) keeps
     scanning until k rows pass the filters; SET LOCAL scopes it to this transaction.
     """
-    stmt = _vector_search_stmt(query_embedding, k, strategy)
+    stmt = _vector_search_stmt(query_embedding, k, strategy, topics)
     async with AsyncSessionLocal() as session, session.begin():
         await session.execute(text("SET LOCAL hnsw.iterative_scan = relaxed_order"))
         rows = (await session.execute(stmt)).all()
@@ -242,19 +249,21 @@ def describe_chunk_access(plan: dict) -> str:
 
 
 async def vector_search_index_mode(
-    query_embedding: list[float], k: int, strategy: str, index: str
+    query_embedding: list[float], k: int, strategy: str, index: str,
+    topics: set[str] | None = None,
 ) -> tuple[list[SearchRow], str, float]:
     """The production query run read-only, with the access path checked; for the evals.
 
-    exact: the same settings as `vector_search`; EXPLAIN must show a sequential scan of
-    kb_chunks (exact cosine over every row). hnsw: also `SET LOCAL enable_seqscan = off`,
+    exact: the same settings as `vector_search`; EXPLAIN must show kb_chunks read without the
+    HNSW index (a sequential scan when unfiltered; with a topic filter possibly a btree bitmap
+    scan), i.e. exact cosine over every candidate row. hnsw: also `SET LOCAL enable_seqscan = off`,
     `enable_bitmapscan = off` and `enable_sort = off`;
     EXPLAIN must show the HNSW index. Raises RuntimeError if the planner did something else.
     Returns (rows, access path, SQL execute time in ms; excludes SET/EXPLAIN).
     """
     if index not in INDEX_MODES:
         raise ValueError(f"index must be one of {INDEX_MODES}")
-    stmt = _vector_search_stmt(query_embedding, k, strategy)
+    stmt = _vector_search_stmt(query_embedding, k, strategy, topics)
     explain_sql = "EXPLAIN (FORMAT JSON) " + str(
         stmt.compile(dialect=postgresql.dialect(), compile_kwargs={"literal_binds": True})
     )
@@ -271,10 +280,113 @@ async def vector_search_index_mode(
             await session.execute(text("SET LOCAL enable_sort = off"))
         plan = (await session.execute(text(explain_sql))).scalar_one()[0]["Plan"]
         access = describe_chunk_access(plan)
-        expected = "hnsw" if index == "hnsw" else "seqscan"
-        if access != expected:
-            raise RuntimeError(f"index={index}: expected {expected} on kb_chunks, planner chose {access}")
+        # exact = any plan that does not read the approximate HNSW index (results are exact).
+        # Unfiltered it is a seqscan; with a topic filter the planner may read kb_chunks through
+        # the strategy btree (bitmap heap scan), which is just as exact.
+        ok = access == "hnsw" if index == "hnsw" else access not in ("hnsw", "unknown")
+        if not ok:
+            raise RuntimeError(f"index={index}: planner chose {access} on kb_chunks")
         started = time.perf_counter()
         rows = (await session.execute(stmt)).all()
         execute_ms = (time.perf_counter() - started) * 1000
     return [SearchRow(*row) for row in rows], access, execute_ms
+
+
+# ---- lexical search (slice 4): Postgres full-text search, NOT BM25 ----------------------------
+
+# The two query forms. User text only ever reaches SQL as the bind parameter :q, through
+# plainto_tsquery, which parses it as plain words (no tsquery operators). The OR form rewrites
+# plainto_tsquery's own output (lexemes joined by ' & ') to ' | '; nothing is built in Python.
+LEXICAL_QUERY_SQL = {
+    "and": f"plainto_tsquery('{TSV_CONFIG}', :q)",
+    "or": f"replace(plainto_tsquery('{TSV_CONFIG}', :q)::text, ' & ', ' | ')::tsquery",
+}
+LEXICAL_FORMS = tuple(LEXICAL_QUERY_SQL)
+
+
+@dataclass(frozen=True)
+class LexicalRow:
+    """One lexical-search result row: ts_rank_cd score, plus cosine when a query vector is given."""
+
+    chunk_id: uuid.UUID
+    source_path: str
+    title: str
+    heading_path: str
+    version: int
+    effective_date: date | None
+    score: float  # ts_rank_cd (cover density), not comparable with cosine
+    text: str
+    cosine: float | None
+
+
+def lexical_query_sql(form: str) -> str:
+    """The tsquery SQL expression for a query form ('and' | 'or'); :q is the user text."""
+    if form not in LEXICAL_QUERY_SQL:
+        raise ValueError(f"lexical form must be one of {LEXICAL_FORMS}")
+    return LEXICAL_QUERY_SQL[form]
+
+
+def _lexical_sql(form: str, with_cosine: bool, with_topics: bool) -> str:
+    """Top-k ts_rank_cd query over active docs, non-quarantined chunks of one strategy."""
+    tsq = lexical_query_sql(form)
+    cosine = "1 - (c.embedding <=> :vec)" if with_cosine else "NULL::float8"
+    topic = "AND d.topic = ANY(:topics)" if with_topics else ""
+    return f"""
+        SELECT c.id, d.source_path, d.title, c.heading_path, d.version, d.effective_date,
+               ts_rank_cd(c.tsv, {tsq}) AS score, c.text, {cosine} AS cosine
+        FROM kb_chunks c JOIN kb_documents d ON d.id = c.document_id
+        WHERE d.is_active AND c.strategy = :strategy AND NOT c.quarantined
+          AND c.tsv @@ {tsq} {topic}
+        ORDER BY score DESC, c.id
+        LIMIT :k"""
+
+
+def _lexical_stmt(question: str, k: int, strategy: str, form: str,
+                  query_embedding: list[float] | None, topics: set[str] | None) -> tuple[TextClause, dict]:
+    """The bound lexical statement (sqlalchemy TextClause)."""
+    sql = _lexical_sql(form, query_embedding is not None, topics is not None)
+    params: dict = {"q": question, "k": k, "strategy": strategy}
+    stmt = text(sql)
+    if query_embedding is not None:
+        stmt = stmt.bindparams(bindparam("vec", type_=Vector(EMBEDDING_DIM)))
+        params["vec"] = query_embedding
+    if topics is not None:
+        params["topics"] = sorted(topics)
+    return stmt, params
+
+
+async def lexical_search(question: str, k: int, strategy: str, form: str = "or",
+                         query_embedding: list[float] | None = None,
+                         topics: set[str] | None = None) -> tuple[list[LexicalRow], float]:
+    """Top-k chunks by ts_rank_cd for the question's lexemes, and the SQL execute time (ms).
+
+    Same filters as vector search (strategy, active doc, not quarantined, optional topic set).
+    An empty tsquery (stopwords or punctuation only) matches nothing: returns [] without error.
+    With query_embedding, each row also carries its cosine similarity (for hybrid refusal).
+    """
+    stmt, params = _lexical_stmt(question, k, strategy, form, query_embedding, topics)
+    async with AsyncSessionLocal() as session, session.begin():
+        await session.execute(text("SET TRANSACTION READ ONLY"))
+        started = time.perf_counter()
+        rows = (await session.execute(stmt, params)).all()
+        execute_ms = (time.perf_counter() - started) * 1000
+    return [LexicalRow(*row) for row in rows], execute_ms
+
+
+async def explain_lexical(question: str, strategy: str, form: str, force_index: bool,
+                          topics: set[str] | None = None) -> dict:
+    """EXPLAIN (FORMAT JSON) of the lexical query; force_index turns seqscans off so the
+    planner must use the GIN index if it can. Returns the root plan node."""
+    stmt, params = _lexical_stmt(question, 10, strategy, form, None, topics)
+    async with AsyncSessionLocal() as session, session.begin():
+        await session.execute(text("SET TRANSACTION READ ONLY"))
+        if force_index:
+            await session.execute(text("SET LOCAL enable_seqscan = off"))
+        explain = text("EXPLAIN (FORMAT JSON) " + stmt.text)
+        plan = (await session.execute(explain, params)).scalar_one()
+    return plan[0]["Plan"]
+
+
+def uses_gin_index(plan: dict) -> bool:
+    """True when some plan node reads kb_chunks through the tsv GIN index."""
+    return any(n.get("Index Name") == TSV_GIN_INDEX for n in _plan_nodes(plan))

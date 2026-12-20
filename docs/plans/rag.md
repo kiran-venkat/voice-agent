@@ -10,7 +10,7 @@ branch off `evals` (`rag/s<N>-<name>`) and merged back into `evals`, never `main
 | 1 | pgvector, corpus, ingestion, vector search | **done** (719677d, reviewed) | `rag/s1-ingestion` | 17 docs, 109 active chunks (max 231 / mean 74 tokens); vector search p95 6.2 ms warm |
 | 2 | Labelled question set + retrieval eval runner (vector-only baseline) | **done** (d5a7dbd, 6670c5c, reviewed) | `rag/s2-retrieval-evals` | test, vector, exact (105/28): hit@1 0.638, hit@5 0.905, MRR 0.754, AUROC 0.630, correct refusal 0.571, false refusal 0.429 |
 | 3 | Second chunker + chunking comparison | **done** (6ffb006, a976a92, 29572d6, reviewed; default amended to `section_min`) | `rag/s3-chunking` | no strategy differs on test (MRR 0.704–0.754, CIs overlap); `fixed` dev win (+0.087) did not replicate; default `section_min` under the ~600-token top-3 budget |
-| 4 | Lexical search + hybrid (RRF) + metadata filter | prompt issued | `rag/s4-hybrid` | |
+| 4 | Lexical search + hybrid (RRF) + metadata filter | built, awaiting review | `rag/s4-hybrid` | dev: hybrid OR MRR 0.625 vs vector 0.783, paired ΔRR −0.158 [−0.237, −0.085]; predicted filter +0.023 [−0.040, +0.085] vs hybrid; vector stays default; hybrid p95 13.8 ms |
 | 5 | Reranker, confidence threshold, latency budget, full ablation | not started | | |
 | 6 | Agent tool `answer_question` + voice rules + injection defences | not started | | |
 | 7 | Answer-level evals (local LLM): number grounding, faithfulness, judge audit | not started | | |
@@ -598,6 +598,165 @@ context budget are measured together) rather than this chat overriding its own r
   - AND vs OR lexical query compared;
   - the filter's effect measured with *predicted* topics (from a keyword map), not gold topics,
     so the filter isn't flattered by perfect topic labels.
+- **Decision rule (pre-registered 2026-12-20 by the build chat, committed before any slice-4
+  lexical or hybrid dev run; it applies the slice 3 review rule, item 4):**
+  1. Runs: `run_retrieval --split dev --strategy section_min --index exact --k 10`. Baseline =
+     `--mode vector` (step 0, reproduces the slice 3 row). No test runs in slice 4.
+  2. **Lexical form:** lexical-only AND and OR are both run; the form with the higher dev MRR@10
+     (point estimate) is used for every hybrid run. If they are equal to 3 decimals, OR (the
+     plan's design). The choice is written into this doc and committed before the first hybrid
+     run.
+  3. **Hybrid vs vector:** hybrid (RRF k=60, depth 20, the chosen form, no topic filter) becomes
+     the default only if **both** hold on dev:
+     (a) budgets: mean top-3 context tokens ≤ 600 (architecture sketch), and warm end-to-end
+     retrieval p95 ≤ 250 ms (embedding included, `evals.retrieval.latency`, all dev questions);
+     (b) the paired-bootstrap 95% CI (1000 resamples, seed 20261219, answerable dev questions)
+     of per-question RR@10(hybrid) − RR@10(vector) lies entirely **above** 0.
+     Otherwise vector stays the default.
+  4. **Predicted topic filter:** hybrid + predicted filter becomes the default only if hybrid
+     became the default in step 3 **and** the same two conditions hold for it against hybrid
+     without the filter. If hybrid did not become the default, the filter is not adopted either
+     (reported for information only).
+  5. Information only, never part of the decision: lexical-only rows, hybrid with the **gold**
+     topic filter (an upper bound: gold topics come from the labels), hybrid with k_rrf=10, the
+     forced-HNSW identity run, AUROC and refusal rates (the hybrid refusal score is the fused
+     rank-1 cosine; real refusal comes from the reranker in slice 5), per-tag rows.
+  6. Nothing is re-tuned after the hybrid numbers are seen (k_rrf, depth, the topic map and the
+     lexical form are frozen). Slice 5 runs the full ablation on test whatever this decides.
+- **Lexical form chosen (rule step 2, before any hybrid run): OR.** Dev lexical-only MRR@10:
+  OR 0.447, AND 0.000. AND returned **no rows for any of the 73 dev questions**: every spoken
+  question has at least one lexeme ("much", "see", fillers) that no chunk contains (trap 4).
+
+#### Slice 4 results (build chat, 2026-12-20)
+
+**Setup.** Step 0 (5ddb885) set `retrieval_strategy = "section_min"`; the dev vector/exact run
+reproduces `dev_vector_exact_section_min_s3.json` exactly (73/73 identical ranked lists, MRR
+0.783, hit@1 0.667). The topic keyword map (`knowledge/topics.py`, f0779f2) was committed before
+`questions.yaml` was opened in this slice (see the caveat in "What these numbers might hide").
+Lexical = Postgres FTS (`to_tsvector('english', heading_path || ' ' || text)`, `ts_rank_cd`,
+default normalisation 0), **not BM25**. Hybrid = vector top-20 + lexical top-20, RRF k=60, top-10,
+ties to the better vector rank. Runs from clean commits 77a4e5a (vector, lexical) and 20f67b3
+(hybrid); files `results/dev_*_s4.json`, `results/latency_dev_s4.json`.
+
+**Dev, section_min, exact, k=10, n = 57 answerable / 16 unanswerable; each row has its own dev
+τ** (refusal rates are in-sample on dev). 95% bootstrap CIs.
+
+| config | hit@1 | hit@3 | hit@5 | MRR@10 | AUROC (refusal score) | τ | correct refusal | false refusal | top-3 ctx tokens mean [CI] / p95 |
+|---|---|---|---|---|---|---|---|---|---|
+| **vector** (baseline, default) | 0.667 [0.54–0.77] | 0.877 [0.77–0.96] | 0.965 [0.91–1.00] | **0.783** [0.69–0.86] | 0.702 [0.55–0.84] | 0.654 | 0.812 [0.62–1.00] | 0.368 [0.25–0.49] | 362 [348–377] / 480 |
+| lexical AND | 0.000 | 0.000 | 0.000 | 0.000 | n/a (no rows for any question) | – | – | – | 0 |
+| lexical OR | 0.298 [0.18–0.40] | 0.544 [0.42–0.67] | 0.649 [0.53–0.77] | 0.447 [0.35–0.54] | 0.706 [0.55–0.84] *ts_rank_cd, not comparable* | 0.450 | 0.625 [0.38–0.81] | 0.281 [0.18–0.40] | 408 [389–427] / 529 |
+| hybrid OR | 0.491 [0.35–0.61] | 0.702 [0.58–0.82] | 0.789 [0.68–0.89] | 0.625 [0.52–0.72] | 0.738 [0.61–0.85] | 0.644 | 0.812 [0.62–1.00] | 0.404 [0.28–0.53] | 380 [363–396] / 515 |
+| hybrid OR + predicted topic filter | 0.544 [0.40–0.67] | 0.719 [0.60–0.82] | 0.754 [0.63–0.86] | 0.648 [0.54–0.75] | 0.788 [0.67–0.89] | 0.600 | 0.750 [0.50–0.94] | 0.246 [0.14–0.37] | 379 [362–396] / 511 |
+| hybrid OR + **gold** topic filter (**UPPER BOUND**, labels used) | 0.596 [0.46–0.72] | 0.930 [0.86–0.98] | 0.965 [0.91–1.00] | 0.761 [0.68–0.83] | 0.700 [0.56–0.82] | 0.657 | 0.875 [0.69–1.00] | 0.509 [0.37–0.65] | 376 [359–394] / 500 |
+| hybrid OR, k_rrf=10 (information only) | 0.491 [0.35–0.61] | 0.737 [0.61–0.86] | 0.842 [0.74–0.93] | 0.635 [0.53–0.73] | 0.730 [0.60–0.84] | 0.644 | 0.812 [0.62–1.00] | 0.404 [0.28–0.53] | 385 [368–401] / 526 |
+| hybrid OR, forced HNSW | identical to hybrid OR exact | | | 0.625 | 0.738 | 0.644 | | | 380 |
+
+Refusal score: vector = top-1 cosine; hybrid = cosine of the fused rank-1 chunk; lexical =
+ts_rank_cd of the top-1. Under the gold filter, unanswerable questions are not filtered (they have
+no gold topic), so its refusal numbers are not comparable with the other rows.
+
+**Paired bootstrap of per-question RR@10 (B − A), dev answerable n=57, 1000 resamples:**
+- **hybrid OR − vector: −0.158 [−0.237, −0.085]** (3 better, 19 worse, 35 same) ← decision
+- **hybrid OR + predicted − hybrid OR: +0.023 [−0.040, +0.085]** (9 better, 6 worse) ← decision
+- information only: hybrid + predicted − vector −0.135 [−0.219, −0.058] (4/20); hybrid + gold
+  (upper bound) − hybrid +0.136 [+0.083, +0.199] (23/0); hybrid + gold − vector −0.022
+  [−0.099, +0.065] (11/12); k_rrf=10 − k_rrf=60 +0.010 [+0.002, +0.019] (9/1); lexical OR −
+  vector −0.337 [−0.436, −0.240] (3/34).
+
+**Exact vs forced HNSW (hybrid OR):** identical ranked top-10 for 73/73 questions, identical
+metrics and τ; every filtered query returned min(k, chunks in the topic set) rows (pricing has 5
+section_min chunks, insurance 4, so some filtered questions return fewer than 10 by design).
+
+**Latency, warm, end-to-end per call** (embedding + SQL + fuse, connection checkout included,
+no reranker; 73 dev questions × 3 passes = 219 calls each; `evals.retrieval.latency`):
+
+| config | p50 ms | p95 ms | max ms |
+|---|---|---|---|
+| vector | 6.6 | 8.8 | 10.8 |
+| lexical OR (no embedding) | 1.1 | 2.2 | 2.8 |
+| hybrid OR | 9.3 | 13.8 | 15.8 |
+| hybrid OR + predicted filter | 8.3 | 11.4 | 12.9 |
+
+All are far inside the 250 ms budget; the reranker (slice 5) is what will use it.
+
+**Topic predictor (dev, against computed gold topics).** Coverage (a prediction is made):
+41/57 answerable (0.72), 8/16 unanswerable. When it predicts: the filter keeps the answer for
+34/41 (0.83); exact set match 17/41 (0.41); predicted ⊇ gold 32/41 (0.78); mean predicted set
+1.68 topics vs gold 1.16. **The hard filter removed the answer for 7 questions** (q001, q020,
+q023, q074, q117, q135, q138); 4 of them were hits without the filter and became misses (q020 r1,
+q023 r3, q074 r3, q138 r10). It helped 9 (mostly by removing a wrong-doc lexical match, e.g.
+q130 4→1, q008 4→1). Typical failures: price questions whose price lives in a `services` doc
+(q020 tetanus booster) or whose gold is `pricing` while "pay" maps to `policies` (q001);
+multi_doc questions spanning a topic the keywords did not name (q074, q138).
+
+**Decision (pre-registered rule): vector stays the default; the topic filter is not adopted.**
+- Hybrid vs vector: budgets pass (top-3 ctx 380 ≤ 600; p95 13.8 ms ≤ 250 ms), but the paired CI
+  is entirely **below** 0 (−0.158 [−0.237, −0.085]). Condition (b) fails.
+- Predicted filter: hybrid was not adopted, so the filter is not either (step 4); its own CI
+  against hybrid also contains 0 (+0.023 [−0.040, +0.085]).
+- Nothing was re-tuned. `settings.retrieval_strategy` stays `section_min`, retrieval stays
+  vector-only; lexical/hybrid/filter code stays in `knowledge/` for the slice 5 ablation.
+
+**Dev rank changes ≥ 2, hybrid OR vs vector** (17 of 57 answerable: 15 worse, 2 better; all
+listed). "v/l" = the chunk's vector / lexical rank.
+
+| id | rank vector → hybrid | why |
+|---|---|---|
+| q001 | 5 → miss | **abbreviation + wrong-doc lexical match.** "physio" is not stemmed to `physiotherapi`, so the fee row gets no lexical support; "appointment", "pay" put Appointment Policies (late/no-show fees) at lexical 1–2. |
+| q008 | 1 → 4 | **abbreviation.** "physio" unmatched; lexical rank 1 is the physio-prep "After the assessment" chunk ("session"), which overtakes the fee row. |
+| q009 | 1 → 6 | **generic word on a wrong doc (long chunk).** "price" occurs many times in the 231-token vaccine price rows; ts_rank_cd (no length normalisation) ranks it lexical 1. "physio" unmatched. |
+| q013 | 1 → 7 | **paraphrase + generic word.** "little thing on my neck … taken off" shares no lexeme with the procedure row; "price", "first", "time" pull vaccines and physio prep up. |
+| q029 | 4 → 8 | **paraphrase.** "let you know … can't make it" ≠ "cancel"; lexical matches "know", "let" in the handbook. |
+| q035 | 1 → 4 | **abbreviation + wrong doc.** "physio" unmatched; "bill" matches Billing questions and the lab brochure's billing section. |
+| q075 | 2 → 5 | **ASR split token.** The corpus writes "BlueHarbor" (one lexeme `blueharbor`); "blue harbour" can never match, and "care" matches "Your care team". |
+| q079 | 2 → 8 | **compound word.** "bloodwork" vs corpus "blood test"; "day" matches a parking chunk. |
+| q098 | 2 → 6 | **multi_doc.** "fast", "coffee" lift fasting-prep chunks; the lab-hours group gets no lexical support ("open" is generic), so the last group is covered later. |
+| q100 | 1 → miss | **ASR split token.** "ex rays" vs "X-ray"; "clinic" matches every location chunk. |
+| q108 | 1 → 3 | **heading word on the wrong section.** "shot" matches "Seasonal flu shots" (lexical 1); "typhoid" in Travel vaccines is only lexical 6. |
+| q116 | 4 → 8 | **abbreviation + paraphrase.** "laptop from home" shares nothing with the telehealth answer; physio-prep chunks win on "initial", "assessment". |
+| q120 | 1 → 6 | **ASR split token.** "river side" vs "Riverside"; "office" matches the fee schedule's "Office and telehealth visits". |
+| q135 | 3 → miss | **generic word on a wrong doc.** "fee" matches the Other fees and late-cancellation fee chunks; the answer (records transfer) has no "fee" token. |
+| q138 | 2 → 10 | **multi_doc + abbreviation.** "Riverside", "hours", "Friday" give the location chunks both lists; the physio-services group has no lexical match. |
+| q017 | miss → 4 | **exact word in the right chunk.** "fee" + "doctor" put fee-schedule "Other fees" (sick-note fee) at lexical 2. |
+| q023 | 5 → 3 | **exact words in the second doc.** "pay", "discount" match the Self-pay discount chunk (multi_doc second group). |
+
+No change came from a number token. Pattern: lexical helps when the caller uses the doc's exact
+word, and hurts much more often through (1) a generic word ("price", "fee", "day", "clinic",
+"office") on a long or wrong chunk, (2) "physio" not stemming to "physiotherapy", (3) ASR split
+or compound tokens. The questions were written to avoid doc wording (overlap cap 0.6), which is
+exactly the case lexical search is worst at. By tag (dev, hit@1 / MRR, **tiny n: direction
+only**): paraphrase n=5 vector 0.60/0.70 → hybrid 0.40/0.50; asr_noise n=5 0.60/0.80 →
+0.20/0.37; negative_answer n=11 0.73/0.80 → 0.64/0.69; multi_doc n=5 0.00/0.41 → 0.00/0.29;
+conflict n=1 1.00/1.00 both. Gold-filter hybrid: paraphrase 0.60/0.80, asr_noise 0.20/0.53.
+
+**What these numbers might hide.**
+- n=57 answerable dev questions; one question moves MRR by ~0.018. Tag rows have n ≤ 11.
+- The question set penalises lexical by design (overlap cap, spoken paraphrase, planted ASR
+  errors). Real callers who say "X-ray" or "physiotherapy" would favour lexical more, and a
+  corpus with SKUs/drug names/codes even more. This says "lexical hurts on spoken paraphrase at
+  this size", not "lexical never helps".
+- The lexical side was not tuned (by the rule): no synonym dictionary ("physio"), no
+  ts_rank_cd length normalisation, no `simple` config for numbers, `english` stopwords only.
+  Any of these might change the result; they are slice-5-or-later ideas and were not tried here.
+- The gold-filter row is an upper bound and still does not beat vector (−0.022, CI spans 0):
+  even perfect topics cannot make up for the lexical noise.
+- The predicted-filter AUROC (0.788) looks better than vector (0.702), but the filter changes the
+  candidate pool for half of the unanswerable questions; CIs overlap widely. Not a finding.
+- Topic-map caveat: rag.md, which the build chat read before writing the map, quotes 7 dev
+  question texts (the slice 3 rank-change table: q009, q068, q100, q110, q116, q119, q130). The
+  map's entries come from corpus headings, but "address" and "refill" overlap with words in that
+  table. None of those 7 is among the filter's losses or gains except q130 (4→1) and q009 (6→3).
+- k_rrf=10 is better than 60 by +0.010 with a CI just above 0 (9 better, 1 worse). Information
+  only; not adopted (fixed by the plan) and it would not rescue hybrid (still far below vector).
+- Lexical AND returning nothing for every question is a property of spoken questions, not a bug:
+  `plainto_tsquery` AND on "late cancellation fee" returns 4 chunks.
+
+**EXPLAIN (eval DB, OR query, `enable_seqscan = off`)**: `Bitmap Heap Scan on kb_chunks` ←
+`BitmapAnd` (`Bitmap Index Scan on kb_chunks_strategy`, `Bitmap Index Scan on kb_chunks_tsv_gin`
+with `Index Cond: (tsv @@ '''late'' | ''cancel'' | ''fee'''::tsquery)`). The unforced plan uses
+the GIN index too. On a freshly built test DB the planner prefers the strategy btree; the unit
+test removes the btrees inside a rolled-back transaction to show GIN is usable.
 
 ### Slice 5 — Reranker, confidence threshold, latency, full ablation
 - **Goal:** cross-encoder rerank over the top-20 fused candidates, with τ tuned on dev.
