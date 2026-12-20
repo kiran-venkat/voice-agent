@@ -172,3 +172,32 @@ def rate_with_ci(values: Sequence[float]) -> dict:
 def percentile(values: Sequence[float], q: float) -> float | None:
     """The q-th percentile (linear interpolation), or None for no values."""
     return float(np.percentile(values, q)) if values else None
+
+
+@dataclass(frozen=True)
+class PairedDiff:
+    """Mean per-question difference (b - a) with a paired bootstrap CI and win/loss counts."""
+
+    mean_diff: float
+    ci95: tuple[float, float]
+    n: int
+    better: int  # questions where b > a
+    worse: int  # questions where b < a
+    same: int
+
+    @property
+    def excludes_zero(self) -> bool:
+        """True when the 95% CI lies entirely above or below 0."""
+        return self.ci95[0] > 0 or self.ci95[1] < 0
+
+
+def paired_bootstrap_diff(a: Sequence[float], b: Sequence[float], resamples: int = BOOTSTRAP_RESAMPLES,
+                          seed: int = BOOTSTRAP_SEED) -> PairedDiff:
+    """Paired bootstrap of mean(b - a): questions are resampled together, so each keeps its pair."""
+    x, y = np.asarray(a, dtype=float), np.asarray(b, dtype=float)
+    if x.shape != y.shape or x.size == 0:
+        raise ValueError("paired bootstrap needs two equal-length, non-empty lists")
+    d = y - x
+    lo, hi = bootstrap_ci(list(d), np.mean, resamples, seed)
+    return PairedDiff(float(d.mean()), (lo, hi), int(d.size), int((d > 0).sum()), int((d < 0).sum()),
+                      int((d == 0).sum()))
