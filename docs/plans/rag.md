@@ -892,6 +892,23 @@ excluding 0. That is the price of the latency budget, and it is recorded here. N
 allow tuning after the numbers are seen. Truncation check: the longest (question, chunk) pair is
 262 tokens (minilm) / 284 (bge), so 0 pairs reach the 512-token limit.
 
+**Step 2: candidate source (minilm, N=20).**
+
+| config | hit@1 | hit@3 | hit@5 | MRR@10 | AUROC | τ | correct / false refusal | τ_fr10 | correct / false @τ_fr10 | top-3 ctx | p50 / p95 ms | candidate recall |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| minilm vec N=20 | 0.684 [0.56–0.79] | 0.860 [0.75–0.93] | 0.930 [0.86–0.98] | 0.780 [0.69–0.86] | 0.707 [0.56–0.84] | −5.292 | 0.812 / 0.298 | −9.197 | 0.188 / 0.088 | 389 | 119 / 141 | 0.982 |
+| minilm union N=20 | 0.684 [0.56–0.79] | 0.842 [0.74–0.93] | 0.895 [0.81–0.96] | 0.775 [0.68–0.85] | 0.708 [0.56–0.84] | −5.292 | 0.812 / 0.298 | −9.056 | 0.188 / 0.088 | 390 | 174 / 226 | 0.982 |
+
+Paired line (dev, union − vec): RR −0.005 [−0.014, 0.000] (0 better, 3 worse, 54 same); AUROC
++0.001 [0.000, +0.007].
+
+**Outcome: `vec`.** Union's RR CI does not lie above 0: no question improved and 3 got worse. The
+lexical-only chunks can only displace answers, because candidate recall was already equal at N=20
+(step 0). q120 ("river side office") 3 → 7: the lexical "office" match (the fee schedule's "Office
+and telehealth visits") and "late cancellation fee" go above the Riverside chunk. Every candidate
+scores about −11 here, so MiniLM has no real signal. q124 ("Sunday") 5 → 9: fasting-prep chunks
+come in through "day". Union also costs 55 ms more at p50.
+
 ### Slice 6 — Agent tool + voice behaviour + injection defences
 - **Goal:**
   - `answer_question(question, topic?)` on `VoiceAgent`;
