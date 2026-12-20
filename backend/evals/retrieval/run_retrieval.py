@@ -122,7 +122,8 @@ def _hit_rates(rows: list[dict], k: int) -> dict:
     return out
 
 
-def summarise(rows: list[dict], k: int, tau: float | None, tau_fr10: float | None = None) -> dict:
+def summarise(rows: list[dict], k: int, tau: float | None, tau_fr10: float | None = None,
+              tau_frt: float | None = None) -> dict:
     """Metrics for one subset of question rows: hit rates, MRR, separation, AUROC, refusals."""
     ans = [r for r in rows if r["answerable"]]
     una = [r for r in rows if not r["answerable"]]
@@ -149,6 +150,10 @@ def summarise(rows: list[dict], k: int, tau: float | None, tau_fr10: float | Non
         out["tau_fr10"] = tau_fr10
         out["correct_refusal_fr10"] = m.rate_with_ci([1.0 if s < tau_fr10 else 0.0 for s in neg])
         out["false_refusal_fr10"] = m.rate_with_ci([1.0 if s < tau_fr10 else 0.0 for s in pos])
+    if tau_frt is not None:  # --fr-target: highest dev tau with dev false refusal <= the target
+        out["tau_frt"] = tau_frt
+        out["correct_refusal_frt"] = m.rate_with_ci([1.0 if s < tau_frt else 0.0 for s in neg])
+        out["false_refusal_frt"] = m.rate_with_ci([1.0 if s < tau_frt else 0.0 for s in pos])
     pool = [r for r in ans if r.get("candidate_hit") is not None]
     if pool:
         out["candidate_recall"] = m.rate_with_ci([r["candidate_hit"] for r in pool])
@@ -186,9 +191,10 @@ def context_tokens(rows: list[dict]) -> dict:
     return out
 
 
-def build_summary(rows: list[dict], k: int, tau: float | None, tau_fr10: float | None = None) -> dict:
+def build_summary(rows: list[dict], k: int, tau: float | None, tau_fr10: float | None = None,
+                  tau_frt: float | None = None) -> dict:
     """Overall and per-subset summaries."""
-    t = (tau, tau_fr10)
+    t = (tau, tau_fr10, tau_frt)
     return {
         "overall": summarise(rows, k, *t),
         "context_tokens": context_tokens(rows),
@@ -551,6 +557,9 @@ async def run(args: argparse.Namespace) -> dict:
         threshold = {"tau": pick.tau, "picked_on": "dev (this run)", "dev_balanced_accuracy": pick.balanced_accuracy,
                      "tau_bootstrap_ci95": tau_bootstrap(pos, neg),
                      "tau_fr10": fr10.tau,
+                     **({"fr_target": args.fr_target,
+                         "tau_frt": m.threshold_for_max_false_refusal(pos, neg, args.fr_target).tau}
+                        if args.fr_target is not None else {}),
                      "note": "refusal rates below are in-sample on dev; quote test numbers only"}
     else:
         dev_path = Path(args.dev_results or RESULTS_DIR / DEV_RESULTS_PATTERN.format(
@@ -566,7 +575,7 @@ async def run(args: argparse.Namespace) -> dict:
     for stage in stages:
         vals = [r["timings_ms"][stage] for r in rows if stage in r["timings_ms"]]
         latency[stage] = {"p50": m.percentile(vals, 50), "p95": m.percentile(vals, 95), "n": len(vals)}
-    summary = build_summary(rows, args.k, tau, threshold.get("tau_fr10"))
+    summary = build_summary(rows, args.k, tau, threshold.get("tau_fr10"), threshold.get("tau_frt"))
     summary["topic_predictor"] = topic_stats(rows)
     filtered = [r for r in rows if r["filter_topics"] is not None]
     summary["topic_filter_applied"] = {
@@ -671,6 +680,13 @@ def log_report(output: dict) -> None:
     if "tau_fr10" in o:
         logger.info("tau_fr10=%.4f correct_refusal=%s false_refusal=%s", o["tau_fr10"],
                     fmt(o.get("correct_refusal_fr10")), fmt(o.get("false_refusal_fr10")))
+    if "tau_frt" in o:
+        logger.info("tau_frt=%.4f (fr target %.2f) correct_refusal=%s false_refusal=%s", o["tau_frt"],
+                    output["threshold"]["fr_target"], fmt(o.get("correct_refusal_frt")),
+                    fmt(o.get("false_refusal_frt")))
+        for kind, sub in s["by_unanswerable_kind"].items():
+            logger.info("  refusal@frt %-15s n=%d correct=%s", kind, sub["n_unanswerable"],
+                        fmt(sub.get("correct_refusal_frt")))
     if "candidate_recall" in o:
         logger.info("candidate recall (pool): %s", fmt(o["candidate_recall"]))
     for kind, sub in s["by_unanswerable_kind"].items():
@@ -719,7 +735,12 @@ def main() -> None:
     parser.add_argument("--dev-results", help="dev results file to take tau from (test only); "
                                               "default results/dev_<mode>_<index>_<strategy>_s3.json")
     parser.add_argument("--final", action="store_true", help="required for --split test")
+    parser.add_argument("--fr-target", type=float, default=None,
+                        help="dev only: also report tau_frt, the highest dev tau whose dev false refusal is "
+                             "<= this target (e.g. 0.05 for the slice 6 answer gate), with its rates")
     args = parser.parse_args()
+    if args.fr_target is not None and (args.split != "dev" or not 0 <= args.fr_target < 1):
+        parser.error("--fr-target needs --split dev and a value in [0, 1)")
     logging.basicConfig(level=logging.INFO, format="%(message)s")
     logging.getLogger("httpx").setLevel(logging.WARNING)
 

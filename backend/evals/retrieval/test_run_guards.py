@@ -40,3 +40,16 @@ def test_pre_slice5_file_lacking_rerank_n_is_refused_for_rerank(tmp_path: Path) 
     p.write_text(json.dumps(data))
     with pytest.raises(SystemExit):
         load_dev_tau(p, BASE, "d")
+
+
+def test_summarise_reports_fr_target_rates() -> None:
+    """tau_frt (from --fr-target) adds its own correct/false refusal next to tau and tau_fr10."""
+    from evals.retrieval.run_retrieval import summarise
+
+    rows = [{"answerable": True, "top1_score": s} for s in (0.3, 0.7, 0.8, 0.9)]
+    rows += [{"answerable": False, "top1_score": s} for s in (0.2, 0.75)]
+    out = summarise([{**r, "answer_rank": 1, "ranks": [1], "relevant_total": 1, "group_first_ranks": [1],
+                      "evidence_mode": "any"} if r["answerable"] else r for r in rows], 10, 0.72, None, 0.25)
+    assert out["tau_frt"] == 0.25
+    assert out["false_refusal_frt"]["value"] == 0.0 and out["correct_refusal_frt"]["value"] == 0.5
+    assert "tau_fr10" not in out
