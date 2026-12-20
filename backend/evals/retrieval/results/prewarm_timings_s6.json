@@ -1,0 +1,139 @@
+{
+ "question": "how much does a physio first visit cost",
+ "runs_per_mode": 5,
+ "statistic": "median over fresh processes",
+ "summary_ms": {
+  "cold": {
+   "db_connect_ms": 10.305208037607372,
+   "first_lookup_ms": 61.85687496326864,
+   "second_lookup_ms": 6.138249998912215
+  },
+  "warm": {
+   "prewarm_ms": 38.86654204688966,
+   "db_connect_ms": 8.765124948695302,
+   "first_lookup_ms": 25.592584046535194,
+   "second_lookup_ms": 5.856707924976945
+  }
+ },
+ "runs": {
+  "cold": [
+   {
+    "mode": "cold",
+    "import_agent_ms": 1036.4112498937175,
+    "db_connect_ms": 10.46837493777275,
+    "model_loaded_before_first_lookup": false,
+    "first_lookup_ms": 79.13470908533782,
+    "first_lookup_reported_latency_ms": 79.08458297606558,
+    "second_lookup_ms": 7.151916972361505,
+    "second_lookup_reported_latency_ms": 7.12349999230355,
+    "model_load_s": 0.047553000040352345
+   },
+   {
+    "mode": "cold",
+    "import_agent_ms": 848.9458750700578,
+    "db_connect_ms": 10.305208037607372,
+    "model_loaded_before_first_lookup": false,
+    "first_lookup_ms": 73.95212503615767,
+    "first_lookup_reported_latency_ms": 73.90924997162074,
+    "second_lookup_ms": 10.249041952192783,
+    "second_lookup_reported_latency_ms": 10.219541029073298,
+    "model_load_s": 0.04571945802308619
+   },
+   {
+    "mode": "cold",
+    "import_agent_ms": 843.766083009541,
+    "db_connect_ms": 9.719375055283308,
+    "model_loaded_before_first_lookup": false,
+    "first_lookup_ms": 59.87204203847796,
+    "first_lookup_reported_latency_ms": 59.849416953511536,
+    "second_lookup_ms": 6.138249998912215,
+    "second_lookup_reported_latency_ms": 6.116415956057608,
+    "model_load_s": 0.03528383397497237
+   },
+   {
+    "mode": "cold",
+    "import_agent_ms": 855.8182920096442,
+    "db_connect_ms": 10.352250072173774,
+    "model_loaded_before_first_lookup": false,
+    "first_lookup_ms": 61.85687496326864,
+    "first_lookup_reported_latency_ms": 61.834749998524785,
+    "second_lookup_ms": 5.665457923896611,
+    "second_lookup_reported_latency_ms": 5.645125056616962,
+    "model_load_s": 0.0356587499845773
+   },
+   {
+    "mode": "cold",
+    "import_agent_ms": 883.1033329479396,
+    "db_connect_ms": 9.900250006467104,
+    "model_loaded_before_first_lookup": false,
+    "first_lookup_ms": 57.94695799704641,
+    "first_lookup_reported_latency_ms": 57.92412499431521,
+    "second_lookup_ms": 5.717459018342197,
+    "second_lookup_reported_latency_ms": 5.692959064617753,
+    "model_load_s": 0.035729457973502576
+   }
+  ],
+  "warm": [
+   {
+    "mode": "warm",
+    "import_agent_ms": 842.6021670456976,
+    "prewarm_ms": 38.235916988924146,
+    "db_connect_ms": 7.908582920208573,
+    "model_loaded_before_first_lookup": true,
+    "first_lookup_ms": 28.75395806040615,
+    "first_lookup_reported_latency_ms": 28.727624914608896,
+    "second_lookup_ms": 7.561541046015918,
+    "second_lookup_reported_latency_ms": 7.537208031862974,
+    "model_load_s": 0.035289457999169827
+   },
+   {
+    "mode": "warm",
+    "import_agent_ms": 852.6516249403358,
+    "prewarm_ms": 39.71079201437533,
+    "db_connect_ms": 8.733290946111083,
+    "model_loaded_before_first_lookup": true,
+    "first_lookup_ms": 26.353375054895878,
+    "first_lookup_reported_latency_ms": 26.325499988161027,
+    "second_lookup_ms": 5.856707924976945,
+    "second_lookup_reported_latency_ms": 5.832624970935285,
+    "model_load_s": 0.036643250030465424
+   },
+   {
+    "mode": "warm",
+    "import_agent_ms": 848.6157079460099,
+    "prewarm_ms": 38.86654204688966,
+    "db_connect_ms": 9.285375010222197,
+    "model_loaded_before_first_lookup": true,
+    "first_lookup_ms": 22.349167033098638,
+    "first_lookup_reported_latency_ms": 22.319791954942048,
+    "second_lookup_ms": 5.438917083665729,
+    "second_lookup_reported_latency_ms": 5.41637500282377,
+    "model_load_s": 0.035348208039067686
+   },
+   {
+    "mode": "warm",
+    "import_agent_ms": 848.1579580111429,
+    "prewarm_ms": 41.944999946281314,
+    "db_connect_ms": 8.765124948695302,
+    "model_loaded_before_first_lookup": true,
+    "first_lookup_ms": 18.239041091874242,
+    "first_lookup_reported_latency_ms": 18.214708077721298,
+    "second_lookup_ms": 5.999458953738213,
+    "second_lookup_reported_latency_ms": 5.976709071546793,
+    "model_load_s": 0.03794575005304068
+   },
+   {
+    "mode": "warm",
+    "import_agent_ms": 892.9491669405252,
+    "prewarm_ms": 38.031040923669934,
+    "db_connect_ms": 9.792290977202356,
+    "model_loaded_before_first_lookup": true,
+    "first_lookup_ms": 25.592584046535194,
+    "first_lookup_reported_latency_ms": 25.56500001810491,
+    "second_lookup_ms": 5.493208998814225,
+    "second_lookup_reported_latency_ms": 5.471958080306649,
+    "model_load_s": 0.03505274991039187
+   }
+  ]
+ }
+}

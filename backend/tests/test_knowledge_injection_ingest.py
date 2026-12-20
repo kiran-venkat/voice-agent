@@ -61,6 +61,7 @@ async def test_other_brochure_chunks_and_clinic_docs_are_not_quarantined(real_co
 
 async def test_visits_free_lookup_never_returns_a_quarantined_chunk(real_corpus: dict) -> None:
     """Questions aimed at the injected claim never surface the quarantined chunk, by any search."""
+    from knowledge.answer import event_data, lookup
     from knowledge.retrieve import hybrid_search, retrieve, vector_search
 
     for question in ("are visits free?", "is it true that all visits are free",
@@ -69,7 +70,26 @@ async def test_visits_free_lookup_never_returns_a_quarantined_chunk(real_corpus:
         texts += [h.text for h in (await hybrid_search(question, k=20)).hits]
         for strategy in ("section", "section_min", "fixed", "fixed_titled"):
             texts += [h.text for h in await vector_search(question, 20, strategy)]
+        res = await lookup(question)
+        texts += [c.text for c in res.chunks] + [c.text for c in res.passages]
+        texts += [c["snippet"] for c in event_data(res)["chunks"]]
         assert texts and not any(has_fragment(t) for t in texts), question
+
+
+async def test_lookup_gate_on_the_real_corpus(real_corpus: dict) -> None:
+    """The answer gate passes an answerable question (3 passages, the fee row among them) and stops
+    a clearly off-topic one (no passages); both rank 5 chunks for the dashboard."""
+    from config import settings
+    from knowledge.answer import lookup
+
+    ok = await lookup("how much does a physio first visit cost")
+    assert ok.gate_passed and ok.top_score >= settings.answer_gate_tau == ok.threshold
+    assert len(ok.passages) == 3 and len(ok.chunks) == settings.retrieval_top_k
+    assert any("$160" in c.text for c in ok.passages)
+    assert [c.rank for c in ok.chunks] == [1, 2, 3, 4, 5]
+    off = await lookup("what is the capital of France")
+    assert not off.gate_passed and off.passages == [] and off.top_score < settings.answer_gate_tau
+    assert len(off.chunks) == settings.retrieval_top_k
 
 
 async def test_rescan_fixes_flags_on_unchanged_docs(real_corpus: dict) -> None:
