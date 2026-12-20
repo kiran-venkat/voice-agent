@@ -127,9 +127,11 @@ def test_sentence_splitter_keeps_decimals_and_times() -> None:
 
 def test_frontmatter_parsing_and_topic_validation() -> None:
     """Frontmatter fields load; an unknown topic is rejected."""
-    raw = b"---\ntitle: T\ntopic: pricing\neffective_date: 2027-01-01\nsupersedes: old/t.md\n---\n## H\n\nx\n"
+    raw = (b"---\ntitle: T\ntopic: pricing\nauthority: clinic\neffective_date: 2027-01-01\nsupersedes: old/t.md\n"
+           b"---\n## H\n\nx\n")
     doc = parse_markdown(raw, "t.md")
     assert (doc.title, doc.topic, str(doc.effective_date), doc.supersedes) == ("T", "pricing", "2027-01-01", "old/t.md")
+    assert doc.authority == "clinic"
     with pytest.raises(ValueError, match="topic"):
         parse_markdown(raw.replace(b"pricing", b"prices"), "t.md")
 
@@ -144,10 +146,12 @@ def test_pdf_chunks_carry_page_numbers(tmp_path: Path) -> None:
         "## First topic\n\nThe first page talks about parking. It costs $5 per day.\n\n"
         "<<<pagebreak>>>\n\n## Second topic\n\nThe second page talks about bicycles and racks.\n"
     )
-    meta = {"title": "Tiny Handbook", "topic": "general", "effective_date": "2027-01-01"}
+    meta = {"title": "Tiny Handbook", "topic": "general", "authority": "third_party",
+            "effective_date": "2027-01-01"}
     build_pdf(meta, body, corpus / "tiny.pdf")
 
     doc = load_document(corpus / "tiny.pdf", corpus)
+    assert doc.authority == "third_party"  # carried in /Keywords
     assert (doc.doc_type, doc.title, doc.topic, str(doc.effective_date)) == ("pdf", "Tiny Handbook", "general", "2027-01-01")
     assert len(doc.pages) == 2
 
@@ -177,3 +181,29 @@ def test_real_corpus_respects_model_token_cap(strategy: str, cap: int) -> None:
     assert chunks
     assert max(c.token_count for c in chunks) <= cap
     assert all(c.token_count == embeddings.count_tokens(c.text) for c in chunks)
+
+
+def test_authority_is_required_and_validated(tmp_path: Path) -> None:
+    """Hard problem 7: a markdown doc or PDF without authority, or with an unknown one, is an error."""
+    from scripts.make_corpus_pdfs import build_pdf
+
+    base = b"---\ntitle: T\ntopic: pricing\n---\nx\n"
+    with pytest.raises(ValueError, match="authority"):
+        parse_markdown(base, "t.md")
+    with pytest.raises(ValueError, match="authority"):
+        parse_markdown(base.replace(b"pricing\n", b"pricing\nauthority: vendor\n"), "t.md")
+    assert parse_markdown(base.replace(b"pricing\n", b"pricing\nauthority: third_party\n"),
+                          "t.md").authority == "third_party"
+    with pytest.raises(ValueError, match="authority"):  # the generator refuses a source without it
+        build_pdf({"title": "X", "topic": "general", "effective_date": "2027-01-01"}, "x", tmp_path / "x.pdf")
+
+
+def test_every_corpus_document_declares_authority() -> None:
+    """All 17 corpus documents load; only the partner-lab brochure is third_party."""
+    from knowledge.ingest import DEFAULT_CORPUS
+    from knowledge.loaders import list_corpus_files
+
+    docs = [load_document(p, DEFAULT_CORPUS) for p in list_corpus_files(DEFAULT_CORPUS)]
+    assert len(docs) == 17
+    assert {d.source_path for d in docs if d.authority == "third_party"} == {"partner-lab-brochure.pdf"}
+    assert all(d.authority in ("clinic", "third_party") for d in docs)

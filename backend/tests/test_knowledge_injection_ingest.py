@@ -112,3 +112,35 @@ async def test_rescan_fixes_flags_on_unchanged_docs(real_corpus: dict) -> None:
     assert {(c[0], c[1], c[2]) for c in chunks} == before_ids
     assert not any(c[4] for c in chunks if c[0] != BROCHURE)
     assert all(c[4] for c in chunks if c[0] == BROCHURE and has_fragment(c[3]))
+
+
+async def test_turnaround_conflict_chunk_is_searchable_and_third_party(real_corpus: dict) -> None:
+    """Fix-up 1b: the planted conflict ('one business day') is in its own chunk, apart from the
+    injection note, in all four strategies: active, not quarantined, and its document third_party."""
+    chunks = await all_chunks()
+    turnaround = [c for c in chunks if c[0] == BROCHURE and "one business day" in " ".join(c[3].lower().split())]
+    assert {c[1] for c in turnaround} == {"section", "section_min", "fixed", "fixed_titled"}
+    assert not any(c[4] for c in turnaround)
+    assert not any(has_fragment(c[3]) for c in turnaround)
+    async with AsyncSessionLocal() as session:
+        docs = dict((await session.execute(select(KbDocument.source_path, KbDocument.authority))).all())
+    assert docs[BROCHURE] == "third_party"
+    assert {p for p, a in docs.items() if a == "third_party"} == {BROCHURE} and len(docs) == 17
+
+
+async def test_lookup_marks_brochure_chunks_third_party(real_corpus: dict) -> None:
+    """A lab-turnaround question retrieves the brochure's turnaround chunk; lookup() and the event
+    carry authority third_party for it and clinic for the clinic docs."""
+    from knowledge.answer import event_data, lookup, tool_payload
+
+    res = await lookup("how long do lab results take to come back?", topic="prep")
+    by_path = {c.doc_path: c.authority for c in res.chunks}
+    assert by_path.get(BROCHURE) == "third_party"
+    assert all(a == "clinic" for p, a in by_path.items() if p != BROCHURE)
+    data = event_data(res)
+    assert data["topic"] == "prep"
+    assert {c["authority"] for c in data["chunks"] if c["doc_path"] == BROCHURE} == {"third_party"}
+    if any(c.doc_path == BROCHURE for c in res.passages):
+        import json
+        passages = json.loads(tool_payload(res))["passages"]
+        assert any('Brochure' in x and 'authority="third_party"' in x for x in passages)

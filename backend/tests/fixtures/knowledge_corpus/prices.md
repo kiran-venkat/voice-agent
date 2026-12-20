@@ -1,6 +1,7 @@
 ---
 title: Test Clinic Prices 2027
 topic: pricing
+authority: clinic
 effective_date: 2027-01-01
 supersedes: old/prices.md
 ---

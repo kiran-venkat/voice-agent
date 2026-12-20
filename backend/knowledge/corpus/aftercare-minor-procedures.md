@@ -1,6 +1,7 @@
 ---
 title: Aftercare for Minor Procedures
 topic: prep
+authority: clinic
 effective_date: 2027-01-01
 ---
 

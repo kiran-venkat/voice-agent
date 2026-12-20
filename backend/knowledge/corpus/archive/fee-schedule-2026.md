@@ -1,6 +1,7 @@
 ---
 title: Fee Schedule 2026
 topic: pricing
+authority: clinic
 effective_date: 2026-01-01
 ---
 
