@@ -1,6 +1,7 @@
 "use client";
 import { Fragment, useState } from "react";
 import { Dot, Summary, Tile, firstLine, length, usePoll, type CallSession } from "../../lib/ui";
+import { CallLookups } from "../../lib/knowledge";
 
 const secs = (c: CallSession) => (c.ended_at ? (new Date(c.ended_at).getTime() - new Date(c.started_at).getTime()) / 1000 : 0);
 
@@ -36,7 +37,7 @@ export default function CallsPage() {
               <code>{c.room_name}</code><span>{c.status === "active" ? <Dot c="ok">Active</Dot> : <Dot c="mute">Ended</Dot>}</span>
               <span className="n">{c.ended_at ? length(secs(c)) : "Ongoing"}</span><span className="m">{firstLine(c.summary)}</span>
             </button>
-            {open === c.id && <div className="open sum"><p className="s m" style={{ marginBottom: 8 }}>Started {new Date(c.started_at).toLocaleString()}</p>{c.summary ? <Summary text={c.summary} /> : <p>No summary for this call.</p>}</div>}
+            {open === c.id && <div className="open sum"><p className="s m" style={{ marginBottom: 8 }}>Started {new Date(c.started_at).toLocaleString()}</p>{c.summary ? <Summary text={c.summary} /> : <p>No summary for this call.</p>}<CallLookups room={c.room_name} /></div>}
           </Fragment>)}
           {!rows.length && <p className="pad m">{calls.length ? "No calls match your search." : "No calls yet."}</p>}
         </div></>}
