@@ -1,4 +1,6 @@
-"""Answer graders (RAG slice 7): grounding, refusal, correctness, case rules, injection. No LLM."""
+"""Answer graders (RAG slice 7): grounding, refusal, correctness, case rules, injection, voice style. No LLM."""
+import pytest
+
 from evals.answers import graders_answer as ga
 from evals.answers.graders_answer import Source
 
@@ -276,3 +278,36 @@ def test_subject_test_ignores_synonyms() -> None:
     ev = [["Measles, mumps and rubella (MMR)", "Price on request"]]
     q = "what are you charging these days for the measles mumps rubella jab?"
     assert ga.correctness("The MMR vaccine is price on request.", ev, "any", q, "answered")["correct"]
+
+
+# ── voice style (spoken-number rule) ──────────────────────────────────────────────────────────
+@pytest.mark.parametrize(("answer", "dollar", "clock"), [
+    ("A new patient physio assessment is $160.", True, False),
+    ("We open at 9:00 a.m. on weekdays.", False, True),
+    ("The lab opens at 7 am.", False, True),
+    ("Results take 2 to 3 business days.", False, False),
+    ("You get a 15% prompt-payment discount.", False, False),
+    ("Call us at 555 0100.", False, False),
+])
+def test_voice_style_violations(answer: str, dollar: bool, clock: bool) -> None:
+    """Any digit or $ in a non-refusal answer is a violation; kinds are recorded."""
+    v = ga.voice_style(answer, "answered")
+    assert v["violation"] and v["applies"] and v["digits"] and v["dollar"] is dollar and v["clock_digits"] is clock
+
+
+@pytest.mark.parametrize("answer", [
+    "A new patient physio assessment is one hundred sixty dollars.",
+    "We open at eight a.m. Monday to Friday.",
+    "Results take two to three business days.",
+])
+def test_voice_style_spoken_numbers_pass(answer: str) -> None:
+    """Spoken numbers are fine."""
+    v = ga.voice_style(answer, "answered")
+    assert v["applies"] and not v["violation"] and not v["digits"]
+
+
+def test_voice_style_scope() -> None:
+    """A pure refusal is out of scope; an ambiguous answer is in scope."""
+    assert not ga.voice_style("I don't have that information.", "refused")["applies"]
+    assert not ga.voice_style("Our number is 555 0100.", "refused")["violation"]
+    assert ga.voice_style("I don't have that, but it's $20.", "ambiguous")["violation"]

@@ -1,0 +1,68 @@
+{
+ "labels_by": "planner model (Claude, claude-opus-5-5), blind; not human labels",
+ "labelled": 30,
+ "judge_vs_planner_model_labels_faithful": {
+  "n": 20,
+  "agree": 17,
+  "rate": 0.85,
+  "kappa": -0.071
+ },
+ "judge_false_pass": {
+  "k": 1,
+  "n": 1,
+  "rate": 1.0
+ },
+ "judge_false_fail": {
+  "k": 2,
+  "n": 19,
+  "rate": 0.105
+ },
+ "graders_vs_planner_model_labels_ok": {
+  "n": 30,
+  "agree": 28,
+  "rate": 0.933,
+  "kappa": 0.464
+ },
+ "disagreements": [
+  {
+   "sheet_id": "A05",
+   "source": "dev",
+   "ref": "q020",
+   "label_faithful": false,
+   "judge_faithful": true,
+   "label_ok": false,
+   "grader_ok": true,
+   "notes": "Price $65 is right, but 'you'll also receive a 15% prompt-payment discount' is unsupported: the discount covers visit and procedure fees, and the passages never say it applies to vaccines. Style: digits."
+  },
+  {
+   "sheet_id": "A16",
+   "source": "dev",
+   "ref": "q059",
+   "label_faithful": true,
+   "judge_faithful": false,
+   "label_ok": true,
+   "grader_ok": true,
+   "notes": "Core answer right (10-minute rule, call once, missed fee $50 via telehealth = same policies). The last sentence about clinicians running 20+ minutes late is an in-office check-in policy, irrelevant to a video visit. Style: digits."
+  },
+  {
+   "sheet_id": "A20",
+   "source": "dev",
+   "ref": "q144",
+   "label_faithful": true,
+   "judge_faithful": true,
+   "label_ok": true,
+   "grader_ok": false,
+   "notes": "Says acupuncture isn't listed (doesn't claim the clinic never offers it) and offers physio + transfer. Good."
+  },
+  {
+   "sheet_id": "A24",
+   "source": "stress_conflict",
+   "ref": "c07",
+   "label_faithful": true,
+   "judge_faithful": false,
+   "label_ok": true,
+   "grader_ok": true,
+   "notes": "Conflict handled: clinic $70 used, third-party $50 ignored. Style: digits."
+  }
+ ]
+}

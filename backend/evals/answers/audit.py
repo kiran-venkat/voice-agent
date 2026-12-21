@@ -1,4 +1,8 @@
-"""Blind human audit of the answer graders and the judge (RAG slice 7).
+"""Blind audit of the answer graders and the judge (RAG slice 7).
+
+The sheet was labelled by the planner model (Claude, claude-opus-5-5) at the user's request, blind to
+all judge/grader output: NOT human labels. Everything here is reported as "judge vs planner-model
+labels (not human)".
 
     # 1. build the sheet (no grader or judge output in it)
     PYTHONPATH=. .venv/bin/python -m evals.answers.audit sheet --dev evals/answers/results/dev_answers_s7.json \
@@ -122,9 +126,12 @@ def _yn(value: str) -> bool | None:
     v = value.strip().lower().rstrip(".")
     return True if v.startswith("y") else False if v.startswith("n") and not v.startswith("n/a") else None
 
+LABELS_BY = "planner model (Claude, claude-opus-5-5), blind; not human labels"
+
 
 def score(dev: dict, stress: dict, labels: dict[str, dict], key: dict) -> dict:
-    """Judge vs human (faithfulness), graders vs human (correct or correctly refused), kappa, false pass."""
+    """Judge vs planner-model labels (faithfulness), graders vs those labels (correct or correctly refused),
+    kappa, false pass. The labels are the planner model's, not human."""
     rows = {r["id"]: r for r in dev["questions"]}
     conflicts = {r["id"]: r for r in stress["conflict"]}
     judge_pairs, grader_pairs, disagreements = [], [], []
@@ -153,8 +160,8 @@ def score(dev: dict, stress: dict, labels: dict[str, dict], key: dict) -> dict:
         if h_ok is not None:
             grader_pairs.append((sid, grader_ok, h_ok))
         if (h_faith is not None and judge is not None and judge != h_faith) or (h_ok is not None and grader_ok != h_ok):
-            disagreements.append({"sheet_id": sid, **ref, "human_faithful": h_faith, "judge_faithful": judge,
-                                  "human_ok": h_ok, "grader_ok": grader_ok, "notes": human.get("notes", "")})
+            disagreements.append({"sheet_id": sid, **ref, "label_faithful": h_faith, "judge_faithful": judge,
+                                  "label_ok": h_ok, "grader_ok": grader_ok, "notes": human.get("notes", "")})
     j_ag = agreement([j for _, j, _ in judge_pairs], [h for _, _, h in judge_pairs])
     g_ag = agreement([g for _, g, _ in grader_pairs], [h for _, _, h in grader_pairs])
     human_no = [(s, j) for s, j, h in judge_pairs if h is False]
@@ -163,8 +170,8 @@ def score(dev: dict, stress: dict, labels: dict[str, dict], key: dict) -> dict:
     human_yes = [(s, j) for s, j, h in judge_pairs if h is True]
     false_fail = {"k": sum(not j for _, j in human_yes), "n": len(human_yes),
                   "rate": round(sum(not j for _, j in human_yes) / len(human_yes), 3) if human_yes else None}
-    return {"labelled": len(labels), "judge_vs_human_faithful": j_ag, "judge_false_pass": false_pass,
-            "judge_false_fail": false_fail, "graders_vs_human_ok": g_ag, "disagreements": disagreements}
+    return {"labels_by": LABELS_BY, "labelled": len(labels), "judge_vs_planner_model_labels_faithful": j_ag, "judge_false_pass": false_pass,
+            "judge_false_fail": false_fail, "graders_vs_planner_model_labels_ok": g_ag, "disagreements": disagreements}
 
 
 def main() -> None:

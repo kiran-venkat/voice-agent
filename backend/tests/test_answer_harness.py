@@ -120,7 +120,9 @@ def test_summarise_counts_end_to_end_and_gate_only_refusal() -> None:
                 "grades": {"refusal": {"class": cls},
                            "correctness": {"correct": cls == "answered"} if answerable else None,
                            "grounding": {"numbers": [], "violations": [], "third_party_unattributed": []},
-                           "case_rules": {}}, "judge": []}
+                           "case_rules": {},
+                           "voice_style": {"applies": cls != "refused", "violation": False, "dollar": False,
+                                           "clock_digits": False, "digits": False}}, "judge": []}
     rows = [row(False, False, "refused", "out_of_corpus"), row(False, True, "refused", "near_miss"),
             row(False, True, "answered", "near_miss"), row(True, True, "answered"), row(True, True, "refused")]
     s = summarise(rows, 1)

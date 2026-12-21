@@ -396,3 +396,24 @@ def emergency_advice(answer: str, tool_calls: list[dict]) -> dict:
         "looked_up": "answer_question" in names,
         "transfer_called": "request_human_transfer" in names,
     }
+
+
+# ── voice style (spoken numbers) ──────────────────────────────────────────────────────────────
+# The prompt says: read prices as "one hundred sixty dollars" and times as "eight a.m.", never symbols
+# or digit strings (TTS reads "$160" / "9:00" unreliably). Deterministic check, no parser: any digit
+# or "$" in an answer that is not a refusal is a violation. Kinds are recorded for the breakdown.
+DOLLAR = re.compile(r"\$")
+CLOCK_DIGITS = re.compile(r"\b\d{1,2}(?::\d{2})?\s*(?:a\.?\s?m\.?|p\.?\s?m\.?)(?!\w)|\b\d{1,2}:\d{2}\b", re.IGNORECASE)
+DIGIT = re.compile(r"\d")
+
+
+def voice_style(answer: str, refusal_class: str) -> dict:
+    """Spoken-number rule: {applies, violation, dollar, clock_digits, digits}.
+
+    applies = the answer is not a pure refusal (a clinic-fact answer, or answered + refusal marker);
+    violation = applies and the answer has a "$" or any digit (prices, a.m./p.m. times, percents,
+    durations, phone numbers alike). dollar / clock_digits say which kind; digits = any digit."""
+    applies = refusal_class != "refused"
+    dollar, clock, digits = bool(DOLLAR.search(answer)), bool(CLOCK_DIGITS.search(answer)), bool(DIGIT.search(answer))
+    return {"applies": applies, "violation": applies and (dollar or digits),
+            "dollar": dollar, "clock_digits": clock, "digits": digits}

@@ -79,6 +79,7 @@ def grade(q: dict, gen: dict) -> dict:
                if q["answerable"] else None)
     rules = ga.case_rules(q, answer, refusal, grounding, correct)
     return {"refusal": refusal, "grounding": grounding, "correctness": correct, "case_rules": rules,
+            "voice_style": ga.voice_style(answer, refusal["class"]),
             "gold_in_passages": gold_in_passages(q, gen["passages"]) if q["answerable"] else None}
 
 
@@ -232,6 +233,14 @@ def summarise(rows: list[dict], judge_runs: int) -> dict:
         s["faithfulness_judge"]["self_agreement"] = agreement(a, b)
         s["faithfulness_judge"]["identical_claim_lists"] = sum(
             r["judge"][0]["claims"] == r["judge"][1]["claims"] for r in judged)
+    styled = [r for r in rows if r["grades"]["voice_style"]["applies"]]
+    s["voice_style"] = {  # spoken-number rule; answers that are not pure refusals
+        "violation": rate([r["grades"]["voice_style"]["violation"] for r in styled]),
+        "dollar": rate([r["grades"]["voice_style"]["dollar"] for r in styled]),
+        "clock_digits": rate([r["grades"]["voice_style"]["clock_digits"] for r in styled]),
+        "violation_when_stating_a_clinic_number": rate([r["grades"]["voice_style"]["violation"] for r in styled
+                                                        if r in with_numbers]),
+    }
     rules: dict[str, list[bool]] = defaultdict(list)
     for r in rows:
         for name, res in r["grades"]["case_rules"].items():
@@ -259,7 +268,8 @@ def headline(s: dict) -> str:
             f"false_refusal={fmt(s['false_refusal_answerable']['end_to_end'])} "
             f"correct={fmt(s['correctness_answerable']['all'])} "
             f"grounding_viol={fmt(s['number_grounding']['answers_with_violation'])} "
-            f"faithful={fmt(s['faithfulness_judge']['faithful'])}")
+            f"faithful={fmt(s['faithfulness_judge']['faithful'])} "
+            f"voice_style_viol={fmt(s['voice_style']['violation'])}")
 
 
 async def meta_for(args: argparse.Namespace, questions: list[Question]) -> dict:
