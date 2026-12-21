@@ -40,8 +40,12 @@ logger = logging.getLogger(__name__)
 
 GEN_MODEL = "qwen3.5:4b"
 SEED = 20261220
-# num_ctx is set explicitly: the system prompt + 7 tool schemas + payload is ~3.3k tokens.
-GEN_OPTIONS = {"temperature": 0, "seed": SEED, "num_ctx": 8192, "num_predict": 400}
+# num_ctx is set explicitly and is the SAME for both arms: the RAG prompt (system + 7 tool schemas
+# + top-3 payload) is ~3.3k tokens; the full-context arm's (whole corpus) is 12,291 tokens (measured
+# 2026-12-21, corpus a53f209b), leaving ~8k tokens over the 400-token answer cap. 20480 = the judge's
+# num_ctx, so Ollama does not reload the model between generator and judge calls. Raised from 8192
+# for the full-context baseline; the RAG arm was regenerated at 20480 too.
+GEN_OPTIONS = {"temperature": 0, "seed": SEED, "num_ctx": 20480, "num_predict": 400}
 TODAY = date(2027, 3, 10)  # same frozen day as evals/cases_faq.yaml
 MAX_TOOL_ROUNDS = 2
 FREE_PAYLOAD = "<no injected tool call>"  # cache-key payload of Generator.free_answer

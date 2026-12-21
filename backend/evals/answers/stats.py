@@ -44,3 +44,22 @@ def fmt(r: dict) -> str:
         return "– (0/0)"
     ci = f" [{r['ci'][0]:.2f}–{r['ci'][1]:.2f}]" if r.get("ci") else ""
     return f"{r['rate']:.3f}{ci} ({r['k']}/{r['n']})"
+
+
+def paired_diff(a: list[bool], b: list[bool], seed: int = BOOT_SEED) -> dict:
+    """Paired bootstrap of mean(a) - mean(b) over the same items (resample items, keep pairs).
+
+    {n, a, b, diff, ci, discordant: [a-only, b-only]}; ci is None below MIN_N_FOR_CI."""
+    n = len(a)
+    if n != len(b):
+        raise ValueError("paired_diff needs the same items in both arms")
+    if n == 0:
+        return {"n": 0, "a": None, "b": None, "diff": None, "ci": None, "discordant": [0, 0]}
+    d = [int(bool(x)) - int(bool(y)) for x, y in zip(a, b)]
+    out = {"n": n, "a": round(sum(map(bool, a)) / n, 3), "b": round(sum(map(bool, b)) / n, 3),
+           "diff": round(sum(d) / n, 3), "ci": None, "discordant": [d.count(1), d.count(-1)]}
+    if n >= MIN_N_FOR_CI:
+        rng = random.Random(seed)
+        vals = sorted(sum(d[rng.randrange(n)] for _ in range(n)) / n for _ in range(BOOT_N))
+        out["ci"] = [round(vals[int(0.025 * BOOT_N)], 3), round(vals[int(0.975 * BOOT_N) - 1], 3)]
+    return out

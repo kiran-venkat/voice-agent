@@ -14,7 +14,10 @@ from pathlib import Path
 from evals.answers import ollama
 
 JUDGE_MODEL = "qwen3.5:4b"
-JUDGE_OPTIONS = {"temperature": 0, "num_ctx": 8192, "num_predict": 1200}
+# num_ctx 20480: the full-context arm is judged against the whole corpus (~12.3k tokens of passages)
+# plus the instructions and up to RETRY_NUM_PREDICT output tokens. One config for every arm and set
+# (raised from 8192 on 2026-12-21; the planted set was re-run on it).
+JUDGE_OPTIONS = {"temperature": 0, "num_ctx": 20480, "num_predict": 1200}
 CACHE_DIR = Path(__file__).parent / "cache" / "judge"
 RETRY_NUM_PREDICT = 3000
 

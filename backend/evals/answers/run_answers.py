@@ -2,10 +2,16 @@
 
     cd backend && export LIVEKIT_URL=x LIVEKIT_API_KEY=x LIVEKIT_API_SECRET=x DEEPGRAM_API_KEY=x
     PYTHONPATH=. .venv/bin/python -m evals.answers.run_answers --split dev --judge-runs 2 \
-        --out evals/answers/results/dev_answers_s7.json
+        --out evals/answers/results/dev_answers_s7_two_arms.json
     # test: exactly once, from a clean tree, logged to evals/answers/results/answer_runs.log
     PYTHONPATH=. .venv/bin/python -m evals.answers.run_answers --split test --final \
         --out evals/answers/results/test_answers_s7.json
+
+Two arms run on the same questions in one pass (planner decision 2): `rag` (the agent's tool result:
+gated top-3) and `full_context` (the same tool call, but the result holds the whole active corpus;
+evals/answers/full_context.py). Same prompt, tools, generator settings, graders and judge; the arms
+differ only in the tool result. The rag arm keeps the top-level `summary` / `questions` keys; the
+full-context arm is under `full_context`, and `comparison` holds paired-bootstrap differences.
 
 The generator is a local qwen3.5:4b, not Claude: every number here is a proxy for the production
 agent. Reads the `voice_agent` database (read path only). No paid API is called.
@@ -21,9 +27,11 @@ from pathlib import Path
 
 from evals.answers import graders_answer as ga
 from evals.answers import ollama
-from evals.answers.generate import GEN_MODEL, GEN_OPTIONS, SEED, TODAY, Generator
+from evals.answers.full_context import corpus_chunks, full_context_result
+from evals.answers.generate import (GEN_MODEL, GEN_OPTIONS, SEED, TODAY, Generator, passage_record,
+                                    prompt_without_emergency_rule, system_prompt)
 from evals.answers.judge_answer import JUDGE_MODEL, JUDGE_OPTIONS, Judge, judge_prompt_hash
-from evals.answers.stats import agreement, fmt, rate
+from evals.answers.stats import agreement, fmt, paired_diff, rate
 from evals.retrieval.labels import Question, group_satisfied, load_questions, normalise, questions_digest
 
 logger = logging.getLogger(__name__)
@@ -36,6 +44,9 @@ EXPECTED_CORPUS = "a53f209b82b9f65a5322da5fa4addc4acbd2c78569f0abd43bc1770fae582
 EXPECTED_DIGEST = "2a654d98e6fb"
 JUDGE_SEEDS = (20261221, 20261222)
 GENERATOR_NOTE = "Generator is Ollama qwen3.5:4b (local, Q4_K_M), NOT Claude: a proxy for the production agent."
+ARMS = ("rag", "full_context")
+FULL_PREFIX = "full-"  # cache-key question id prefix of the full-context arm
+PROMPT_VARIANTS = ("agent", "before_emergency_rule")  # the second is dev only (emergency-rule before/after)
 
 
 def _git(*args: str) -> str:
@@ -79,24 +90,76 @@ def gold_in_passages(q: dict, passages: list[dict]) -> bool:
     return all(covered) if q["evidence_mode"] == "all" else any(covered)
 
 
-async def run_rows(questions: list[Question], gen: Generator, judges: list[Judge], limit: int | None) -> list[dict]:
-    """Retrieve, generate, grade and judge each question, in file order."""
+async def _row(q: Question, g: dict, judges: list[Judge]) -> dict:
+    """Grade and judge one generated answer."""
+    qd = q_dict(q)
+    grades = grade(qd, g)
+    judged = []
+    if grades["refusal"]["class"] != "refused":
+        for j in judges:
+            judged.append(await j.judge(q.question, g["answer"], g["passages"]))
+    return {**qd, "gen": g, "grades": grades, "judge": judged}
+
+
+async def run_rows(questions: list[Question], gen: Generator, judges: list[Judge], limit: int | None,
+                   arms: tuple[str, ...] = ("rag",)) -> dict[str, list[dict]]:
+    """Per arm: generate, grade and judge each question, in file order. The rag arm retrieves;
+    the full_context arm gets the whole corpus as the tool result (no retrieval, no gate)."""
     from knowledge import answer as kb_answer
 
-    rows = []
-    for i, q in enumerate(questions[:limit] if limit else questions):
-        result = await kb_answer.lookup(q.question)
-        g = await gen.answer(q.id, q.question, result)
-        qd = q_dict(q)
-        grades = grade(qd, g)
-        judged = []
-        if grades["refusal"]["class"] != "refused":
-            for j in judges:
-                judged.append(await j.judge(q.question, g["answer"], g["passages"]))
-        rows.append({**qd, "gen": g, "grades": grades, "judge": judged})
-        if (i + 1) % 10 == 0:
-            logger.info("%d/%d done (gen calls %d, cache hits %d)", i + 1, len(questions), gen.calls, gen.hits)
-    return rows
+    corpus = await corpus_chunks() if "full_context" in arms else []
+    out: dict[str, list[dict]] = {a: [] for a in arms}
+    qs = questions[:limit] if limit else questions
+    for arm in arms:  # one arm after the other: consecutive full-corpus judge prompts share a prefix
+        for i, q in enumerate(qs):
+            if arm == "rag":
+                g = await gen.answer(q.id, q.question, await kb_answer.lookup(q.question))
+                out["rag"].append(await _row(q, g, judges))
+            else:
+                g = await gen.answer(FULL_PREFIX + q.id, q.question, full_context_result(q.question, corpus))
+                g["id"] = q.id
+                row = await _row(q, g, judges)
+                row["gen"]["passages"] = "full_context_corpus"  # stored once, under full_context.corpus
+                out["full_context"].append(row)
+            if (i + 1) % 10 == 0:
+                logger.info("[%s] %d/%d done (gen calls %d, cache hits %d)", arm, i + 1, len(qs), gen.calls, gen.hits)
+    return out
+
+
+def _pct(vals: list[float], q: float) -> float | None:
+    """Nearest-rank percentile (same rule as generation_ms)."""
+    vals = sorted(vals)
+    return vals[int(q * (len(vals) - 1))] if vals else None
+
+
+def compare_arms(a_rows: list[dict], b_rows: list[dict]) -> dict:
+    """Paired differences arm a - arm b on the same questions, plus prompt tokens and latency per arm."""
+    if [r["id"] for r in a_rows] != [r["id"] for r in b_rows]:
+        raise ValueError("arms must cover the same questions in the same order")
+    pairs = list(zip(a_rows, b_rows))
+    ans = [(x, y) for x, y in pairs if x["answerable"]]
+    una = [(x, y) for x, y in pairs if not x["answerable"]]
+
+    def cost(rows: list[dict]) -> dict:
+        """Prompt tokens (all model calls of the question) and generation wall time."""
+        toks = [r["gen"]["tokens"]["prompt"] for r in rows]
+        walls = [r["gen"]["gen_wall_ms"] for r in rows]
+        return {"prompt_tokens_mean": round(sum(toks) / len(toks), 1) if toks else None,
+                "prompt_tokens_p50": _pct(toks, 0.5), "prompt_tokens_max": max(toks) if toks else None,
+                "gen_ms_p50": _pct(walls, 0.5), "gen_ms_p95": _pct(walls, 0.95)}
+
+    return {
+        "note": "diff = rag - full_context, paired by question; percentile bootstrap over questions "
+                "(2000 resamples); discordant = [rag-only, full_context-only] questions",
+        "correctness": paired_diff([x["grades"]["correctness"]["correct"] for x, _ in ans],
+                                   [y["grades"]["correctness"]["correct"] for _, y in ans]),
+        "correct_refusal_end_to_end": paired_diff([_refused(x) for x, _ in una], [_refused(y) for _, y in una]),
+        "handled_unanswerable": paired_diff([_handled(x) for x, _ in una], [_handled(y) for _, y in una]),
+        "false_refusal": paired_diff([_refused(x) for x, _ in ans], [_refused(y) for _, y in ans]),
+        "cost": {"rag": cost(a_rows), "full_context": cost(b_rows),
+                 "latency_note": "local qwen3.5:4b on this Mac, thinking off; not representative of Claude; "
+                                 "cached rows keep their original timing"},
+    }
 
 
 def _refused(r: dict) -> bool:
@@ -217,6 +280,7 @@ async def meta_for(args: argparse.Namespace, questions: list[Question]) -> dict:
         "retrieval": {"mode": settings.retrieval_mode, "strategy": settings.retrieval_strategy,
                       "answer_gate_tau": settings.answer_gate_tau, "answer_top_passages": settings.answer_top_passages},
         "questions_digest": questions_digest(questions), "n_questions": len(questions),
+        "arms": list(args.arms), "prompt_variant": args.prompt_variant,
     }
 
 
@@ -226,6 +290,10 @@ def check_guards(args: argparse.Namespace, meta: dict) -> None:
         raise SystemExit("Refusing to run: --split test requires --final (one logged test run).")
     if args.final and args.split != "test":
         raise SystemExit("--final is only for --split test.")
+    if args.prompt_variant != "agent" and args.split != "dev":
+        raise SystemExit("--prompt-variant is for dev comparisons only; test uses the agent's prompt.")
+    if args.split == "test" and tuple(args.arms) != ARMS:
+        raise SystemExit("The test run covers both arms in one run (--arms rag,full_context).")
     if meta["database"] != "voice_agent":
         raise SystemExit(f"Refusing to run: database is {meta['database']}, expected voice_agent (the eval corpus).")
     if args.split == "test":
@@ -250,24 +318,38 @@ async def run(args: argparse.Namespace) -> dict:
     meta = await meta_for(args, questions)
     check_guards(args, meta)
     digest = meta["ollama"]["digest"]
-    gen = Generator(digest)
+    system = system_prompt()
+    if args.prompt_variant == "before_emergency_rule":
+        system = prompt_without_emergency_rule(system)
+    gen = Generator(digest, system=system)
     judges = [Judge(digest, seed) for seed in JUDGE_SEEDS[: args.judge_runs]] if args.judge_runs else []
     meta["prompt_hash"] = gen.prompt_hash
-    rows = await run_rows(questions, gen, judges, args.limit)
+    by_arm = await run_rows(questions, gen, judges, args.limit, tuple(args.arms))
     meta["finished"] = datetime.now(timezone.utc).isoformat()
     meta["gen_calls"], meta["gen_cache_hits"] = gen.calls, gen.hits
     meta["judge_calls"] = [j.calls for j in judges]
-    summary = summarise(rows, args.judge_runs)
-    out = {"meta": meta, "summary": summary, "questions": rows}
+    summaries = {a: summarise(rows, args.judge_runs) for a, rows in by_arm.items()}
+    out: dict = {"meta": meta}
+    if "rag" in by_arm:
+        out.update({"summary": summaries["rag"], "questions": by_arm["rag"]})
+    if "full_context" in by_arm:
+        corpus = await corpus_chunks()
+        out["full_context"] = {
+            "summary": summaries["full_context"], "questions": by_arm["full_context"],
+            "corpus": {"n_chunks": len(corpus), "documents": sorted({c.doc_path for c in corpus}),
+                       "passages": [passage_record(c) for c in corpus]}}
+    if len(by_arm) == 2:
+        out["comparison"] = compare_arms(by_arm["rag"], by_arm["full_context"])
     path = Path(args.out)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(out, indent=1, ensure_ascii=False, default=str) + "\n")
     if args.split == "test":
+        heads = "\t".join(f"[{a}] {headline(summaries[a])}" for a in by_arm)
         line = (f"{meta['started']}\tcommit={meta['git_commit']}\tdirty={meta['git_dirty']}\tsplit=test"
                 f"\tmodel={GEN_MODEL}\tdigest={digest[:12]}\tollama={meta['ollama']['ollama_version']}"
                 f"\tprompt={gen.prompt_hash[:12]}\tjudge_prompt={meta['judge_prompt_hash'][:12]}"
                 f"\tcorpus={meta['corpus_fingerprint'][:12]}\tquestions={meta['questions_digest'][:12]}"
-                f"\tout={path.name}\t{headline(summary)}\n")
+                f"\tarms={','.join(by_arm)}\tout={path.name}\t{heads}\n")
         with RUN_LOG.open("a") as f:
             f.write(line)
     return out
@@ -281,13 +363,22 @@ def main() -> None:
     parser.add_argument("--out", required=True)
     parser.add_argument("--judge-runs", type=int, default=1, choices=(0, 1, 2))
     parser.add_argument("--limit", type=int, default=None, help="dev smoke runs only")
+    parser.add_argument("--arms", type=lambda v: tuple(v.split(",")), default=ARMS,
+                        help="comma list of rag,full_context (default both)")
+    parser.add_argument("--prompt-variant", choices=PROMPT_VARIANTS, default="agent",
+                        help="dev only: before_emergency_rule = the agent prompt minus the emergency bullet")
     args = parser.parse_args()
+    if not args.arms or any(a not in ARMS for a in args.arms):
+        parser.error(f"--arms must be a comma list of {','.join(ARMS)}")
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s", stream=sys.stderr)
     logging.getLogger("httpx").setLevel(logging.WARNING)
     out = asyncio.run(run(args))
     print(GENERATOR_NOTE)
-    print(headline(out["summary"]))
-    print(json.dumps(out["summary"], indent=1))
+    for arm, block in (("rag", out), ("full_context", out.get("full_context"))):
+        if block and "summary" in block:
+            print(f"[{arm}] {headline(block['summary'])}")
+    print(json.dumps({"rag": out.get("summary"), "full_context": (out.get("full_context") or {}).get("summary"),
+                      "comparison": out.get("comparison")}, indent=1))
 
 
 if __name__ == "__main__":
