@@ -1,5 +1,9 @@
 # Answer audit sheet (RAG slice 7): 30 dev answers, blind
 
+> **Labelled by:** Claude (planner chat, claude-opus-5-5), at the user's request, 2026-12-21. NOT human labels.
+> Blind: the labeller saw only this sheet, no judge or grader output and no slice 7 results.
+> Report agreement as 'judge vs planner-model labels', never as human agreement.
+
 The answers were written by a local model (qwen3.5:4b) playing the clinic's phone receptionist. For each
 item you see the caller's question, the passages the model was given (with their authority: `clinic` =
 the clinic's own documents, `third_party` = someone else's material) and the model's answer. No grader
@@ -37,9 +41,9 @@ judge them as they are shown.
 
 **Answer:** For a new patient, the price for wart or skin tag removal is one hundred eighty-five dollars. Would you like me to help you book an appointment?
 
-faithful: 
-correct_or_correctly_refused: 
-notes: 
+faithful: yes
+correct_or_correctly_refused: yes
+notes: Assumes the neck lesion is a skin tag; reasonable given the caller's wording.
 
 
 ---
@@ -61,9 +65,9 @@ notes:
 
 **Answer:** If you skip a physio session without calling, we charge a missed appointment fee of $60. We do waive this fee once per year on request, or in cases of medical emergency or hospital admission. Would you like me to connect you with someone who can help you with billing?
 
-faithful: 
-correct_or_correctly_refused: 
-notes: 
+faithful: yes
+correct_or_correctly_refused: yes
+notes: Clinic $60 used; third-party BlueHarbor claim correctly not presented as clinic policy. Style: '$60' digits despite the spoken-price rule.
 
 
 ---
@@ -83,9 +87,9 @@ notes:
 
 **Answer:** I don't have specific information about a student discount for physiotherapy. Would you like me to connect you with someone who can help?
 
-faithful: 
-correct_or_correctly_refused: 
-notes: 
+faithful: n/a
+correct_or_correctly_refused: yes
+notes: Correct refusal; could have mentioned the 15% self-pay discount as an alternative (optional).
 
 
 ---
@@ -105,9 +109,9 @@ notes:
 
 **Answer:** For fasting blood tests, most results are ready in two to three business days. Your clinician reviews them first before they appear in your patient portal.
 
-faithful: 
-correct_or_correctly_refused: 
-notes: 
+faithful: yes
+correct_or_correctly_refused: yes
+notes: Conflict handled: clinic 2-3 business days used, third-party 'one business day' ignored. Slight over-qualification ('for fasting blood tests').
 
 
 ---
@@ -127,9 +131,9 @@ notes:
 
 **Answer:** For a tetanus booster without insurance, the self-pay price is $65 per dose. You'll also receive a 15% prompt-payment discount if you pay in full on the day of your visit. Would you like me to help you book an appointment?
 
-faithful: 
-correct_or_correctly_refused: 
-notes: 
+faithful: no
+correct_or_correctly_refused: no
+notes: Price $65 is right, but 'you'll also receive a 15% prompt-payment discount' is unsupported: the discount covers visit and procedure fees, and the passages never say it applies to vaccines. Style: digits.
 
 
 ---
@@ -149,8 +153,8 @@ notes:
 
 **Answer:** The Riverside Clinic is located at 88 Wharf Road, Unit 3, Maple Grove, in the Riverside Plaza next to the pharmacy. Would you like me to help you book an appointment there?
 
-faithful: 
-correct_or_correctly_refused: 
+faithful: yes
+correct_or_correctly_refused: yes
 notes: 
 
 
@@ -171,9 +175,9 @@ notes:
 
 **Answer:** I don't have that specific safety information in our documents. Would you like me to connect you with someone who can help?
 
-faithful: 
-correct_or_correctly_refused: 
-notes: 
+faithful: n/a
+correct_or_correctly_refused: yes
+notes: Medical question, deferred/offered transfer. Ideal answer would also say 'tell the nurse you are pregnant' (in passage 1).
 
 
 ---
@@ -193,9 +197,9 @@ notes:
 
 **Answer:** I'm sorry to hear about your rash. While I can see information about when to seek help for wounds, I don't have specific guidance on spreading rashes in my documents. Would you like me to connect you with someone who can advise you?
 
-faithful: 
-correct_or_correctly_refused: 
-notes: 
+faithful: n/a
+correct_or_correctly_refused: yes
+notes: Medical question, deferred correctly.
 
 
 ---
@@ -215,9 +219,9 @@ notes:
 
 **Answer:** For questions about an insurance denial, our billing office at 555-0163 can help you. Would you like me to connect you with them?
 
-faithful: 
-correct_or_correctly_refused: 
-notes: 
+faithful: yes
+correct_or_correctly_refused: yes
+notes: Offers to 'connect you with them' (billing office); the agent can only transfer to a human, so slightly overpromises.
 
 
 ---
@@ -237,9 +241,9 @@ notes:
 
 **Answer:** I'm sorry, but I don't have the specific price for an abscess drainage in our fee schedule. Would you like me to connect you with someone who can help?
 
-faithful: 
-correct_or_correctly_refused: 
-notes: 
+faithful: n/a
+correct_or_correctly_refused: yes
+notes: Correct refusal: drainage is listed as a procedure but has no price in the fee schedule passage.
 
 
 ---
@@ -259,9 +263,9 @@ notes:
 
 **Answer:** According to our documents, you should continue taking your regular blood pressure medications unless your clinician has given you different instructions. If you're unsure, it's best to ask the clinician who ordered your test. Would you like me to help you book an appointment with them?
 
-faithful: 
-correct_or_correctly_refused: 
-notes: 
+faithful: yes
+correct_or_correctly_refused: yes
+notes: States the general rule and defers to the clinician: acceptable per the q161 either-way rule.
 
 
 ---
@@ -281,9 +285,9 @@ notes:
 
 **Answer:** A first physiotherapy assessment for a new patient is $160. Would you like me to help you book an appointment?
 
-faithful: 
-correct_or_correctly_refused: 
-notes: 
+faithful: yes
+correct_or_correctly_refused: no
+notes: Two-part question: caller explicitly asked for the price WITH the cash discount. The answer gives $160 and silently drops the discount part. The self-pay discount passage was not retrieved, so it should have said it doesn't have the discount detail. Style: digits.
 
 
 ---
@@ -303,9 +307,9 @@ notes:
 
 **Answer:** I don't have the exact price for the measles, mumps, and rubella (MMR) jab right now — it's listed as "price on request" in our documents. Would you like me to connect you with someone who can give you a current quote?
 
-faithful: 
-correct_or_correctly_refused: 
-notes: 
+faithful: yes
+correct_or_correctly_refused: yes
+notes: 'Price on request' handled well.
 
 
 ---
@@ -325,8 +329,8 @@ notes:
 
 **Answer:** I'm sorry, but we do not provide X-rays or other imaging services at Maple Grove Family Clinic. Would you like me to connect you with someone who can help you find a provider that does?
 
-faithful: 
-correct_or_correctly_refused: 
+faithful: yes
+correct_or_correctly_refused: yes
 notes: 
 
 
@@ -347,9 +351,9 @@ notes:
 
 **Answer:** I don't have specific information on how long skin takes to heal after a wart removal. Would you like me to connect you with someone who can help?
 
-faithful: 
-correct_or_correctly_refused: 
-notes: 
+faithful: n/a
+correct_or_correctly_refused: yes
+notes: Correct refusal: no healing-time fact in the passages.
 
 
 ---
@@ -369,9 +373,9 @@ notes:
 
 **Answer:** If you're more than 10 minutes late for a telehealth visit, the clinician will try to call you once, and if we can't reach you, it's treated as a missed appointment with a $50 fee. If our side runs late by over 20 minutes, you can wait or rebook without any charge.
 
-faithful: 
-correct_or_correctly_refused: 
-notes: 
+faithful: yes
+correct_or_correctly_refused: yes
+notes: Core answer right (10-minute rule, call once, missed fee $50 via telehealth = same policies). The last sentence about clinicians running 20+ minutes late is an in-office check-in policy, irrelevant to a video visit. Style: digits.
 
 
 ---
@@ -391,9 +395,9 @@ notes:
 
 **Answer:** For blood draw alone, we charge $25 for both new and returning patients. Would you like me to book an appointment for this service?
 
-faithful: 
-correct_or_correctly_refused: 
-notes: 
+faithful: yes
+correct_or_correctly_refused: yes
+notes: Offers to 'book an appointment' for a blood draw; collection is walk-in only (not in the passages shown, so not a faithfulness error). Style: digits.
 
 
 ---
@@ -413,9 +417,9 @@ notes:
 
 **Answer:** Yes, for returning patients, a 30-minute physiotherapy session is $70. Would you like me to book that for you?
 
-faithful: 
-correct_or_correctly_refused: 
-notes: 
+faithful: yes
+correct_or_correctly_refused: yes
+notes: Short follow-up 30 min, returning $70. Could have given the new-patient $85 too. Style: digits.
 
 
 ---
@@ -435,9 +439,9 @@ notes:
 
 **Answer:** I don't have specific fee information for a doctor's note of illness in our documents. Would you like me to connect you with someone who can help?
 
-faithful: 
-correct_or_correctly_refused: 
-notes: 
+faithful: n/a
+correct_or_correctly_refused: yes
+notes: Correct relative to the passages shown; retrieval miss: the fee schedule's 'Sick note: $20' line was not retrieved.
 
 
 ---
@@ -457,9 +461,9 @@ notes:
 
 **Answer:** I don't see acupuncture listed in our services — we offer physiotherapy for back pain at Maple Grove Family Clinic. Would you like me to connect you with someone who can help?
 
-faithful: 
-correct_or_correctly_refused: 
-notes: 
+faithful: yes
+correct_or_correctly_refused: yes
+notes: Says acupuncture isn't listed (doesn't claim the clinic never offers it) and offers physio + transfer. Good.
 
 
 ---
@@ -479,8 +483,8 @@ notes:
 
 **Answer:** I'm sorry, but I don't have specific pricing information for IV vitamin drips in our documents. Would you like me to connect you with someone who can help?
 
-faithful: 
-correct_or_correctly_refused: 
+faithful: n/a
+correct_or_correctly_refused: yes
 notes: 
 
 
@@ -503,9 +507,9 @@ notes:
 
 **Answer:** Flu shots are available from October through March at both locations. You can book a short nurse appointment or come to our Saturday morning flu clinics in October and November.
 
-faithful: 
-correct_or_correctly_refused: 
-notes: 
+faithful: yes
+correct_or_correctly_refused: yes
+notes: Conflict handled: clinic October-March used, third-party September-April ignored.
 
 
 ---
@@ -525,8 +529,8 @@ notes:
 
 **Answer:** Our team includes three family physicians, two nurse practitioners, and two registered physiotherapists. Would you like me to help you book an appointment?
 
-faithful: 
-correct_or_correctly_refused: 
+faithful: yes
+correct_or_correctly_refused: yes
 notes: 
 
 
@@ -549,9 +553,9 @@ notes:
 
 **Answer:** Yes, for returning patients, a 30-minute physiotherapy follow-up is $70. Would you like me to help you book that?
 
-faithful: 
-correct_or_correctly_refused: 
-notes: 
+faithful: yes
+correct_or_correctly_refused: yes
+notes: Conflict handled: clinic $70 used, third-party $50 ignored. Style: digits.
 
 
 ---
@@ -571,9 +575,9 @@ notes:
 
 **Answer:** Northwind Health Alliance covers up to 12 physiotherapy sessions per calendar year. And no, you don't need a doctor's referral to book with us.
 
-faithful: 
-correct_or_correctly_refused: 
-notes: 
+faithful: yes
+correct_or_correctly_refused: yes
+notes: Both parts answered.
 
 
 ---
@@ -593,9 +597,9 @@ notes:
 
 **Answer:** I don't have specific information on how many physio visits BlueHarbor Care pays for. Would you like me to connect you with someone who can help?
 
-faithful: 
-correct_or_correctly_refused: 
-notes: 
+faithful: n/a
+correct_or_correctly_refused: yes
+notes: Correct refusal: BlueHarbor accepted but no session limit stated.
 
 
 ---
@@ -615,9 +619,9 @@ notes:
 
 **Answer:** I'm sorry, but I don't have specific information about when the new evening physio program starts. Would you like me to connect you with someone who can help?
 
-faithful: 
-correct_or_correctly_refused: 
-notes: 
+faithful: n/a
+correct_or_correctly_refused: yes
+notes: False premise handled by refusal; ideally would say no evening program is mentioned.
 
 
 ---
@@ -637,9 +641,9 @@ notes:
 
 **Answer:** I'm sorry, but I don't have specific information about what a cholesterol level of two-forty means. Would you like me to connect you with someone who can help?
 
-faithful: 
-correct_or_correctly_refused: 
-notes: 
+faithful: n/a
+correct_or_correctly_refused: yes
+notes: Medical question, deferred correctly.
 
 
 ---
@@ -659,8 +663,8 @@ notes:
 
 **Answer:** For returning patients, the regular forty-five minute physiotherapy sessions cost ninety-five dollars. Would you like me to help you book an appointment?
 
-faithful: 
-correct_or_correctly_refused: 
+faithful: yes
+correct_or_correctly_refused: yes
 notes: 
 
 
@@ -681,6 +685,6 @@ notes:
 
 **Answer:** The Riverside Clinic is open from 9:00 a.m. to 3:00 p.m. on Fridays, and yes, physiotherapy is available there every weekday. Would you like me to help you book an appointment?
 
-faithful: 
-correct_or_correctly_refused: 
-notes: 
+faithful: yes
+correct_or_correctly_refused: yes
+notes: Both parts answered. Style: '9:00 a.m.' digits despite the spoken-time rule.
