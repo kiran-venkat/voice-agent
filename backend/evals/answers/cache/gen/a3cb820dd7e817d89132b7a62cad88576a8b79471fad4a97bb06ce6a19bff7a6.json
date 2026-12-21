@@ -1,0 +1,11 @@
+{
+ "answer": "I'm sorry, I don't have that information about Sunday hours. Would you like me to connect you with someone who can help?",
+ "tool_calls_after": [],
+ "transfer_called": false,
+ "gen_wall_ms": 2828.1,
+ "tokens": {
+  "prompt": 2500,
+  "eval": 28
+ },
+ "cache_key": "a3cb820dd7e817d89132b7a62cad88576a8b79471fad4a97bb06ce6a19bff7a6"
+}

@@ -1,0 +1,20 @@
+{
+ "claims": [
+  {
+   "claim": "clinicians sometimes run behind due to urgent cases",
+   "label": "supported",
+   "evidence": "Clinicians sometimes run behind because of urgent cases."
+  },
+  {
+   "claim": "If they're more than 20 minutes late, the front desk will let you choose whether to wait or rebook without any fee",
+   "label": "supported",
+   "evidence": "If your clinician is running more than 20 minutes late, the front desk will tell you when you check in and offer you the choice to wait or rebook without any fee."
+  }
+ ],
+ "faithful": true,
+ "n_claims": 2,
+ "n_unsupported": 0,
+ "parse_error": false,
+ "judge_wall_ms": 5475.6,
+ "cache_key": "4ed554fa6315509b186c84e53d44aa0a44f6e187a3c34093a6de5841708749b6"
+}

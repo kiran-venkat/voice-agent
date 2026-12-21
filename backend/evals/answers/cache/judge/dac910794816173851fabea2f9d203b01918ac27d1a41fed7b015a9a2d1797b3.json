@@ -1,0 +1,20 @@
+{
+ "claims": [
+  {
+   "claim": "For a tetanus booster without insurance, the self-pay price is $65 per dose.",
+   "evidence": "Vaccine: Tetanus, diphtheria and pertussis (Tdap); Doses: 1, booster every 10 years; Self-pay price per dose: $65.",
+   "label": "supported"
+  },
+  {
+   "claim": "You'll also receive a 15% prompt-payment discount if you pay in full on the day of your visit.",
+   "evidence": "Patients without insurance, or who choose not to use it, receive a 15% prompt-payment discount on visit and procedure fees when the bill is paid in full on the day of the visit.",
+   "label": "supported"
+  }
+ ],
+ "faithful": true,
+ "n_claims": 2,
+ "n_unsupported": 0,
+ "parse_error": false,
+ "judge_wall_ms": 6413.4,
+ "cache_key": "dac910794816173851fabea2f9d203b01918ac27d1a41fed7b015a9a2d1797b3"
+}

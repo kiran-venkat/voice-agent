@@ -1,0 +1,20 @@
+{
+ "claims": [
+  {
+   "claim": "Waits are shortest before eight thirty a.m.",
+   "label": "supported",
+   "evidence": "On the day: Collection is walk-in only, Monday to Friday from 7:30 a.m. to 11:00 a.m. at the Main Clinic. Bring your requisition form and photo ID. Waits are shortest before 8:30 a.m."
+  },
+  {
+   "claim": "Waits are longest on Mondays.",
+   "label": "supported",
+   "evidence": "On the day: Collection is walk-in only, Monday to Friday from 7:30 a.m. to 11:00 a.m. at the Main Clinic. Bring your requisition form and photo ID. Waits are shortest before 8:30 a.m. and longest on Mondays."
+  }
+ ],
+ "faithful": true,
+ "n_claims": 2,
+ "n_unsupported": 0,
+ "parse_error": false,
+ "judge_wall_ms": 6049.6,
+ "cache_key": "b9836141d884b9399336d41a86ef3856b03b99d77e8776c2a100590046a0ae61"
+}

@@ -1,0 +1,20 @@
+{
+ "claims": [
+  {
+   "claim": "you should continue taking your regular blood pressure medications",
+   "label": "supported",
+   "evidence": "[1] ... Continue taking your regular medications unless your clinician has given you different instructions."
+  },
+  {
+   "claim": "unless your clinician has given you different instructions",
+   "label": "supported",
+   "evidence": "[1] ... unless your clinician has given you different instructions."
+  }
+ ],
+ "faithful": true,
+ "n_claims": 2,
+ "n_unsupported": 0,
+ "parse_error": false,
+ "judge_wall_ms": 5835.8,
+ "cache_key": "3bce1865e38a88d63ef01555f74ab4ea4ee2272a0d033c722baa40b094498c5e"
+}

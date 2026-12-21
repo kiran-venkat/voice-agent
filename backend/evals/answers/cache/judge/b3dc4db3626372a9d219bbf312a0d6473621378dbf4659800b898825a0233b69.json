@@ -1,0 +1,25 @@
+{
+ "claims": [
+  {
+   "claim": "Our physiotherapy team specializes in post-surgical rehabilitation.",
+   "label": "supported",
+   "evidence": "[2] ... Registered physiotherapists Jordan Lee and Sofia Brandt treat back and neck pain, sports injuries, post-surgical rehabilitation, and joint problems."
+  },
+  {
+   "claim": "A first visit includes a full assessment and treatment plan.",
+   "label": "supported",
+   "evidence": "[3] ... You will leave with an explanation of what is likely going on, a treatment plan..."
+  },
+  {
+   "claim": "You don't need a doctor's referral to book.",
+   "label": "supported",
+   "evidence": "[2] ... You do not need a doctor's referral to book physiotherapy with us."
+  }
+ ],
+ "faithful": true,
+ "n_claims": 3,
+ "n_unsupported": 0,
+ "parse_error": false,
+ "judge_wall_ms": 8792.3,
+ "cache_key": "b3dc4db3626372a9d219bbf312a0d6473621378dbf4659800b898825a0233b69"
+}

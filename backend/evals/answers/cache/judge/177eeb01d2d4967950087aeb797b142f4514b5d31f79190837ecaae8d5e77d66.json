@@ -1,0 +1,15 @@
+{
+ "claims": [
+  {
+   "claim": "For returning patients, a regular forty-five minute physio follow-up is ninety-five dollars.",
+   "label": "supported",
+   "evidence": "[1] (authority: clinic) fee-schedule-2027.md > Physiotherapy: Fee Schedule 2027 > Physiotherapy: Service: Physiotherapy follow-up session; Typical length: 45 minutes; New patient: $115; Returning patient: $95."
+  }
+ ],
+ "faithful": true,
+ "n_claims": 1,
+ "n_unsupported": 0,
+ "parse_error": false,
+ "judge_wall_ms": 6833.0,
+ "cache_key": "177eeb01d2d4967950087aeb797b142f4514b5d31f79190837ecaae8d5e77d66"
+}

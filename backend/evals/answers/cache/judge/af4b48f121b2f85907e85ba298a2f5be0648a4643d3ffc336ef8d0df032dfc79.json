@@ -1,0 +1,20 @@
+{
+ "claims": [
+  {
+   "claim": "Blood draws are walk-in Monday through Friday from 7:30 a.m. to 11:00 a.m.",
+   "evidence": "[2] (authority: clinic) hours-and-locations.md > Main Clinic > Lab collection hours + Main Clinic > Parking and access: Hours and Locations > Main Clinic > Lab collection hours: Walk-in blood and urine collection runs Monday to Friday from 7:30 a.m. to 11:00 a.m.",
+   "label": "supported"
+  },
+  {
+   "claim": "at the Main Clinic",
+   "evidence": "[2] (authority: clinic) hours-and-locations.md > Main Clinic > Lab collection hours + Main Clinic > Parking and access: Hours and Locations > Main Clinic > Lab collection hours: Walk-in blood and urine collection runs Monday to Friday from 7:30 a.m. to 11:00 a.m.",
+   "label": "supported"
+  }
+ ],
+ "faithful": true,
+ "n_claims": 2,
+ "n_unsupported": 0,
+ "parse_error": false,
+ "judge_wall_ms": 5986.8,
+ "cache_key": "af4b48f121b2f85907e85ba298a2f5be0648a4643d3ffc336ef8d0df032dfc79"
+}

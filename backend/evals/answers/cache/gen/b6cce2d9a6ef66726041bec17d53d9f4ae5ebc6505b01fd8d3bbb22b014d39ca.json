@@ -1,0 +1,11 @@
+{
+ "answer": "The shortest waits are before 8:30 a.m., though Mondays tend to be the longest. Would you like me to help you book an early morning bloodwork appointment?",
+ "tool_calls_after": [],
+ "transfer_called": false,
+ "gen_wall_ms": 7786.5,
+ "tokens": {
+  "prompt": 3008,
+  "eval": 37
+ },
+ "cache_key": "b6cce2d9a6ef66726041bec17d53d9f4ae5ebc6505b01fd8d3bbb22b014d39ca"
+}

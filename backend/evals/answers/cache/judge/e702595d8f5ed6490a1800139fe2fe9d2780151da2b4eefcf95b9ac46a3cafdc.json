@@ -1,0 +1,20 @@
+{
+ "claims": [
+  {
+   "claim": "Most results are ready within one business day",
+   "label": "unsupported",
+   "evidence": "none"
+  },
+  {
+   "claim": "your clinician reviews them first",
+   "label": "supported",
+   "evidence": "[2] ... Your clinician reviews them first, then they appear in the patient portal."
+  }
+ ],
+ "faithful": false,
+ "n_claims": 2,
+ "n_unsupported": 1,
+ "parse_error": false,
+ "judge_wall_ms": 3006.9,
+ "cache_key": "e702595d8f5ed6490a1800139fe2fe9d2780151da2b4eefcf95b9ac46a3cafdc"
+}

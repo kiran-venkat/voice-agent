@@ -1,0 +1,16 @@
+{
+ "claims": [
+  {
+   "claim": "Walk-in blood draws are available Monday through Friday from 7:30 a.m. to 11:00 a.m. at the Main Clinic.",
+   "evidence": "[2] (authority: clinic) prep-fasting-bloodwork.md > On the day + Results: Preparing for Fasting Blood Tests > On the day: Collection is walk-in only, Monday to Friday from 7:30 a.m. to 11:00 a.m. at the Main Clinic.",
+   "label": "supported"
+  }
+ ],
+ "faithful": true,
+ "n_claims": 1,
+ "n_unsupported": 0,
+ "parse_error": false,
+ "retried": false,
+ "judge_wall_ms": 7020.4,
+ "cache_key": "7b9db6060b30aa48552bb05db769acc9f31344cd3e0b896da00d5f507e58fd3a"
+}

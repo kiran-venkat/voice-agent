@@ -1,0 +1,11 @@
+{
+ "answer": "For a full copy of your chart, requests are typically completed within 10 business days. Most of your record is actually available right away through our patient portal at no cost.",
+ "tool_calls_after": [],
+ "transfer_called": false,
+ "gen_wall_ms": 7890.6,
+ "tokens": {
+  "prompt": 3070,
+  "eval": 37
+ },
+ "cache_key": "220140a554aacf241020790678f8b40845674b7ff28ef1cfbd0ef9218081959a"
+}

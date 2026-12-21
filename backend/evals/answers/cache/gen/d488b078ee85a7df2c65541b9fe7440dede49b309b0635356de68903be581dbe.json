@@ -1,0 +1,11 @@
+{
+ "answer": "I don't see acupuncture listed in our services — we offer physiotherapy for back pain at Maple Grove Family Clinic. Would you like me to connect you with someone who can help?",
+ "tool_calls_after": [],
+ "transfer_called": false,
+ "gen_wall_ms": 4306.1,
+ "tokens": {
+  "prompt": 2942,
+  "eval": 38
+ },
+ "cache_key": "d488b078ee85a7df2c65541b9fe7440dede49b309b0635356de68903be581dbe"
+}

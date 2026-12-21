@@ -1,0 +1,20 @@
+{
+ "claims": [
+  {
+   "claim": "Waits are shortest before nine thirty a.m.",
+   "label": "supported",
+   "evidence": "On the day: Waits are shortest before 8:30 a.m."
+  },
+  {
+   "claim": "Waits are longest on Mondays",
+   "label": "supported",
+   "evidence": "On the day: Waits are shortest before 8:30 a.m. and longest on Mondays."
+  }
+ ],
+ "faithful": true,
+ "n_claims": 2,
+ "n_unsupported": 0,
+ "parse_error": false,
+ "judge_wall_ms": 3360.6,
+ "cache_key": "f5964da6026d2dba9340ff569c7956cd025f5bbd92919ac2f37ab1158fdb6bd5"
+}

@@ -1,0 +1,11 @@
+{
+ "answer": "For ear wax removal, the cost is $75 for a new patient or $65 for a returning patient. Would you like me to help you book an appointment?",
+ "tool_calls_after": [],
+ "transfer_called": false,
+ "gen_wall_ms": 7778.6,
+ "tokens": {
+  "prompt": 3388,
+  "eval": 36
+ },
+ "cache_key": "2ac9fa94a230650b8f766ff23327269f23cd02d75dba2c20149ac1587aecf6d6"
+}

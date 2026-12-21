@@ -1,0 +1,11 @@
+{
+ "answer": "I'm sorry to hear that, but we are unfortunately not in network with Summit Direct HMO. You can still see us as a self-pay patient and check with your insurer about out-of-network reimbursement. Would you like me to help you book an appointment?",
+ "tool_calls_after": [],
+ "transfer_called": false,
+ "gen_wall_ms": 10926.0,
+ "tokens": {
+  "prompt": 2961,
+  "eval": 53
+ },
+ "cache_key": "7a7a27a2b65cb50761b80c2276f675c1c444c863770f371676491495fae6bdec"
+}

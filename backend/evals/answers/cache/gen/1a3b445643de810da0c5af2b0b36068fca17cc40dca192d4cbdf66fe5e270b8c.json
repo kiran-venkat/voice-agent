@@ -1,0 +1,11 @@
+{
+ "answer": "We're closed on Christmas Eve at Riverside, but the Main Clinic closes at 1:00 p.m. on December 24th. Would you like me to connect you with someone for more details?",
+ "tool_calls_after": [],
+ "transfer_called": false,
+ "gen_wall_ms": 4513.4,
+ "tokens": {
+  "prompt": 2972,
+  "eval": 44
+ },
+ "cache_key": "1a3b445643de810da0c5af2b0b36068fca17cc40dca192d4cbdf66fe5e270b8c"
+}

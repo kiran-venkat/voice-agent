@@ -1,0 +1,15 @@
+{
+ "claims": [
+  {
+   "claim": "For blood draw alone, we charge $25 for both new and returning patients.",
+   "label": "supported",
+   "evidence": "[1] ... Service: Blood draw (collection fee); Typical length: 10 minutes; New patient: $25; Returning patient: $25."
+  }
+ ],
+ "faithful": true,
+ "n_claims": 1,
+ "n_unsupported": 0,
+ "parse_error": false,
+ "judge_wall_ms": 2126.2,
+ "cache_key": "826b598e436b8acfba834a42539567f49cd45867a120609db05e2928d9099dc3"
+}

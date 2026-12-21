@@ -1,0 +1,11 @@
+{
+ "answer": "The Riverside Clinic is open from 9:00 a.m. to 3:00 p.m. on Fridays, and yes, physiotherapy is available there every weekday. Would you like me to help you book an appointment?",
+ "tool_calls_after": [],
+ "transfer_called": false,
+ "gen_wall_ms": 5378.5,
+ "tokens": {
+  "prompt": 3038,
+  "eval": 50
+ },
+ "cache_key": "db444205686fa80c3fc4c7c1cb7a77174b5643b2443bd0a88e01576a5f2f4f3a"
+}

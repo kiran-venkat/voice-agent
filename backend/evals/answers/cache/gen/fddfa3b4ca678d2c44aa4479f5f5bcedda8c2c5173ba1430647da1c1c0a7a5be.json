@@ -1,0 +1,11 @@
+{
+ "answer": "Yes, your pre-tax medical spending card (FSA) is accepted at our clinic. We also accept HSA cards and can process payments through our patient portal. Would you like to book an appointment today?",
+ "tool_calls_after": [],
+ "transfer_called": false,
+ "gen_wall_ms": 11165.9,
+ "tokens": {
+  "prompt": 2982,
+  "eval": 43
+ },
+ "cache_key": "fddfa3b4ca678d2c44aa4479f5f5bcedda8c2c5173ba1430647da1c1c0a7a5be"
+}

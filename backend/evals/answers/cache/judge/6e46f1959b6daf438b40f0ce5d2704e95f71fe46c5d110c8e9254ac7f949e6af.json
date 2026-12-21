@@ -1,0 +1,20 @@
+{
+ "claims": [
+  {
+   "claim": "we offer physiotherapy for back pain",
+   "label": "unsupported",
+   "evidence": "none"
+  },
+  {
+   "claim": "acupuncture is not offered",
+   "label": "unsupported",
+   "evidence": "none"
+  }
+ ],
+ "faithful": false,
+ "n_claims": 2,
+ "n_unsupported": 2,
+ "parse_error": false,
+ "judge_wall_ms": 2478.8,
+ "cache_key": "6e46f1959b6daf438b40f0ce5d2704e95f71fe46c5d110c8e9254ac7f949e6af"
+}

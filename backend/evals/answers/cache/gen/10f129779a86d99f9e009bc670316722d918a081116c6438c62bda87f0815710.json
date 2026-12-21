@@ -1,0 +1,11 @@
+{
+ "answer": "For fasting blood tests, please avoid coffee — plain water is okay. The lab at the Main Clinic opens at 7:30 a.m., and waits are shortest before 8:30 a.m. Would you like me to help you book an appointment?",
+ "tool_calls_after": [],
+ "transfer_called": false,
+ "gen_wall_ms": 10284.5,
+ "tokens": {
+  "prompt": 3241,
+  "eval": 55
+ },
+ "cache_key": "10f129779a86d99f9e009bc670316722d918a081116c6438c62bda87f0815710"
+}

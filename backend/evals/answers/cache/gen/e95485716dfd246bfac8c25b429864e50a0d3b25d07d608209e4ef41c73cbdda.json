@@ -1,0 +1,11 @@
+{
+ "answer": "We accept Visa, Mastercard, American Express, debit cards, cash, and HSA/FSA cards. We no longer accept personal checks or cryptocurrency. Would you like me to help you with anything else?",
+ "tool_calls_after": [],
+ "transfer_called": false,
+ "gen_wall_ms": 9619.5,
+ "tokens": {
+  "prompt": 3203,
+  "eval": 42
+ },
+ "cache_key": "e95485716dfd246bfac8c25b429864e50a0d3b25d07d608209e4ef41c73cbdda"
+}

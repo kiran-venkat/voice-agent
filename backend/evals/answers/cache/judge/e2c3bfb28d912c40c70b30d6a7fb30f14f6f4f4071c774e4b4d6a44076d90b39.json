@@ -1,0 +1,15 @@
+{
+ "claims": [
+  {
+   "claim": "Yes, please stay in the clinic for 15 minutes after your shot.",
+   "evidence": "[1] (authority: clinic) vaccinations.md > Vaccine records + Before your vaccination: Vaccinations > Before your vaccination: Tell the nurse if you have ever had a serious reaction to a vaccine, if you are pregnant, or if you have a weakened immune system. Please stay in the clinic for 15 minutes after your shot.",
+   "label": "supported"
+  }
+ ],
+ "faithful": true,
+ "n_claims": 1,
+ "n_unsupported": 0,
+ "parse_error": false,
+ "judge_wall_ms": 4663.1,
+ "cache_key": "e2c3bfb28d912c40c70b30d6a7fb30f14f6f4f4071c774e4b4d6a44076d90b39"
+}

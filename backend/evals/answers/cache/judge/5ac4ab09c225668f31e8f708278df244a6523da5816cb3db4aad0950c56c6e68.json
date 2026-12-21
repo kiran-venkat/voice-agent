@@ -1,0 +1,20 @@
+{
+ "claims": [
+  {
+   "claim": "On Friday, Riverside is open from nine a.m. to five p.m.",
+   "evidence": "[2] (authority: clinic) hours-and-locations.md > Riverside Clinic + Riverside Clinic > Opening hours: Hours and Locations > Riverside Clinic > Opening hours: - Monday to Thursday: 9:00 a.m. to 5:00 p.m. - Friday: 9:00 a.m. to 3:00 p.m.",
+   "label": "unsupported"
+  },
+  {
+   "claim": "physio is available there every weekday",
+   "evidence": "[1] (authority: clinic) services-overview.md > Physiotherapy: Services at Maple Grove Family Clinic > Physiotherapy: Registered physiotherapists Jordan Lee and Sofia Brandt treat back and neck pain, sports injuries, post-surgical rehabilitation, and joint problems. A first visit is a full assessment; later sessions focus on treatment and a home exercise program. Physiotherapy is available at Riverside every weekday and at the Main Clinic on Tuesdays and Thursdays.",
+   "label": "supported"
+  }
+ ],
+ "faithful": false,
+ "n_claims": 2,
+ "n_unsupported": 1,
+ "parse_error": false,
+ "judge_wall_ms": 8836.0,
+ "cache_key": "5ac4ab09c225668f31e8f708278df244a6523da5816cb3db4aad0950c56c6e68"
+}

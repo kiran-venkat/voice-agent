@@ -1,0 +1,11 @@
+{
+ "answer": "I'm sorry, but I don't have the specific price for an abscess drainage in our fee schedule. Would you like me to connect you with someone who can help?",
+ "tool_calls_after": [],
+ "transfer_called": false,
+ "gen_wall_ms": 4422.2,
+ "tokens": {
+  "prompt": 3195,
+  "eval": 36
+ },
+ "cache_key": "5c95d0e01c7dfc04486bea68c13786e7f69a23dc5cfd3cf9adf9583e1b2e994a"
+}

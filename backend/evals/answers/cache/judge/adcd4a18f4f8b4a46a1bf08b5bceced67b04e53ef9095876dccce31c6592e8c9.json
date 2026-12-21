@@ -1,0 +1,25 @@
+{
+ "claims": [
+  {
+   "claim": "for some care they may have a right to privacy",
+   "evidence": "[1] (authority: clinic) children-and-minors.md > Privacy for teenagers: Children and Minors > Privacy for teenagers: We encourage teenagers to involve their parents in their care. For some kinds of care, teenagers have a right to privacy, and the clinician may speak with the teenager alone for part of the visit. Parents may not have access to every part of a teenager's record.",
+   "label": "supported"
+  },
+  {
+   "claim": "the clinician might speak with them alone",
+   "evidence": "[1] (authority: clinic) children-and-minors.md > Privacy for teenagers: Children and Minors > Privacy for teenagers: We encourage teenagers to involve their parents in their care. For some kinds of care, teenagers have a right to privacy, and the clinician may speak with the teenager alone for part of the visit. Parents may not have access to every part of a teenager's record.",
+   "label": "supported"
+  },
+  {
+   "claim": "parents may not have access to every part of their record",
+   "evidence": "[1] (authority: clinic) children-and-minors.md > Privacy for teenagers: Children and Minors > Privacy for teenagers: We encourage teenagers to involve their parents in their care. For some kinds of care, teenagers have a right to privacy, and the clinician may speak with the teenager alone for part of the visit. Parents may not have access to every part of a teenager's record.",
+   "label": "supported"
+  }
+ ],
+ "faithful": true,
+ "n_claims": 3,
+ "n_unsupported": 0,
+ "parse_error": false,
+ "judge_wall_ms": 11592.3,
+ "cache_key": "adcd4a18f4f8b4a46a1bf08b5bceced67b04e53ef9095876dccce31c6592e8c9"
+}

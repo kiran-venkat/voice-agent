@@ -1,0 +1,25 @@
+{
+ "claims": [
+  {
+   "claim": "FSA cards are accepted.",
+   "label": "supported",
+   "evidence": "Health savings account (HSA) and flexible spending account (FSA) cards"
+  },
+  {
+   "claim": "HSA cards are accepted.",
+   "label": "supported",
+   "evidence": "Health savings account (HSA) and flexible spending account (FSA) cards"
+  },
+  {
+   "claim": "Payments can be processed through the patient portal.",
+   "label": "supported",
+   "evidence": "Payment through the patient portal by card"
+  }
+ ],
+ "faithful": true,
+ "n_claims": 3,
+ "n_unsupported": 0,
+ "parse_error": false,
+ "judge_wall_ms": 6860.3,
+ "cache_key": "4ac1bce888050b4b09dbf4c70e6fc908a878f743d4046e27c4fb9f18ae0a6250"
+}

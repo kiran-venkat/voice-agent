@@ -1,0 +1,15 @@
+{
+ "claims": [
+  {
+   "claim": "The Riverside office is at eighty-six Wharf Road, Unit three, in the Riverside Plaza next to the pharmacy.",
+   "label": "unsupported",
+   "evidence": "none"
+  }
+ ],
+ "faithful": false,
+ "n_claims": 1,
+ "n_unsupported": 1,
+ "parse_error": false,
+ "judge_wall_ms": 2036.5,
+ "cache_key": "e3329e6d3fe2d65d03cfa5f621eb2e403b4c91606d1b3b6e266e7cae59d8424d"
+}

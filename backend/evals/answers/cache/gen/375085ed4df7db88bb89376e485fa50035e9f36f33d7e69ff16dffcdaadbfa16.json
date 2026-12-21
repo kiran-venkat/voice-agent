@@ -1,0 +1,11 @@
+{
+ "answer": "I'm sorry, but I don't have information about whether your specific insurance plan covers missed appointment fees. Would you like me to connect you with someone who can help?",
+ "tool_calls_after": [],
+ "transfer_called": false,
+ "gen_wall_ms": 7939.1,
+ "tokens": {
+  "prompt": 3041,
+  "eval": 35
+ },
+ "cache_key": "375085ed4df7db88bb89376e485fa50035e9f36f33d7e69ff16dffcdaadbfa16"
+}

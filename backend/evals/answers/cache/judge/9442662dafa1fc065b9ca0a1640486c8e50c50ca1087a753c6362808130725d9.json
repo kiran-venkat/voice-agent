@@ -1,0 +1,20 @@
+{
+ "claims": [
+  {
+   "claim": "We don't do X-rays",
+   "label": "supported",
+   "evidence": "[1] ... We do not provide imaging (X-ray, ultrasound, CT or MRI) ..."
+  },
+  {
+   "claim": "we do offer ultrasound at the Main Clinic",
+   "label": "unsupported",
+   "evidence": "none"
+  }
+ ],
+ "faithful": false,
+ "n_claims": 2,
+ "n_unsupported": 1,
+ "parse_error": false,
+ "judge_wall_ms": 2904.2,
+ "cache_key": "9442662dafa1fc065b9ca0a1640486c8e50c50ca1087a753c6362808130725d9"
+}

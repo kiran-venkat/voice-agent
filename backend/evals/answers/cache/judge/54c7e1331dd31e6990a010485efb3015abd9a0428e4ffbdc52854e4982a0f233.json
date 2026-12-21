@@ -1,0 +1,15 @@
+{
+ "claims": [
+  {
+   "claim": "We accept Visa, Mastercard and American Express.",
+   "evidence": "Payment is due at the time of your visit. We accept: - Cash - Debit cards - Visa, Mastercard and American Express",
+   "label": "supported"
+  }
+ ],
+ "faithful": true,
+ "n_claims": 1,
+ "n_unsupported": 0,
+ "parse_error": false,
+ "judge_wall_ms": 4812.2,
+ "cache_key": "54c7e1331dd31e6990a010485efb3015abd9a0428e4ffbdc52854e4982a0f233"
+}

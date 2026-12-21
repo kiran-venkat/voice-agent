@@ -1,0 +1,15 @@
+{
+ "claims": [
+  {
+   "claim": "A first physiotherapy assessment for a new patient is $160.",
+   "label": "supported",
+   "evidence": "[3] (authority: clinic) fee-schedule-2027.md > Physiotherapy: Fee Schedule 2027 > Physiotherapy: Service: Physiotherapy initial assessment; Typical length: 60 minutes; New patient: $160"
+  }
+ ],
+ "faithful": true,
+ "n_claims": 1,
+ "n_unsupported": 0,
+ "parse_error": false,
+ "judge_wall_ms": 4895.1,
+ "cache_key": "da777a3ed6e176cb4a62b8c74cdf0a240774eaeff3ec9bda3bb4a5955a41515f"
+}

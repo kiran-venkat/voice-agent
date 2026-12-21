@@ -1,0 +1,25 @@
+{
+ "claims": [
+  {
+   "claim": "Dr. Marsh's patient list is currently full",
+   "label": "supported",
+   "evidence": "Dr. Elena Marsh's patient list is currently full"
+  },
+  {
+   "claim": "You can join her waiting list",
+   "label": "unsupported",
+   "evidence": "none"
+  },
+  {
+   "claim": "She will call you when a spot opens",
+   "label": "unsupported",
+   "evidence": "none"
+  }
+ ],
+ "faithful": false,
+ "n_claims": 3,
+ "n_unsupported": 2,
+ "parse_error": false,
+ "judge_wall_ms": 4693.3,
+ "cache_key": "2fc39787ed43ab336f27b9da0aadc9fff8eae4d7238f5a1237f8eca76050a54f"
+}

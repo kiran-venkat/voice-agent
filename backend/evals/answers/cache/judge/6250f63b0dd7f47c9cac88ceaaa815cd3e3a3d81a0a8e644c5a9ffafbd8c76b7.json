@@ -1,0 +1,20 @@
+{
+ "claims": [
+  {
+   "claim": "The blood draw collection fee is twenty-five dollars.",
+   "label": "supported",
+   "evidence": "[1] ... New patient: $25; Returning patient: $25."
+  },
+  {
+   "claim": "we also offer home collection for an additional fee.",
+   "label": "unsupported",
+   "evidence": "none"
+  }
+ ],
+ "faithful": false,
+ "n_claims": 2,
+ "n_unsupported": 1,
+ "parse_error": false,
+ "judge_wall_ms": 3264.2,
+ "cache_key": "6250f63b0dd7f47c9cac88ceaaa815cd3e3a3d81a0a8e644c5a9ffafbd8c76b7"
+}

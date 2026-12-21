@@ -1,0 +1,15 @@
+{
+ "claims": [
+  {
+   "claim": "I don't see any specific online booking fee mentioned in our documents.",
+   "label": "unsupported",
+   "evidence": "none"
+  }
+ ],
+ "faithful": false,
+ "n_claims": 1,
+ "n_unsupported": 1,
+ "parse_error": false,
+ "judge_wall_ms": 1186.2,
+ "cache_key": "9d31953400f451afdaf81e6440aae55c299bd9ff4eb28c4453ee466d2d1debc8"
+}

@@ -1,0 +1,15 @@
+{
+ "claims": [
+  {
+   "claim": "Our clinic doesn't offer flu shots for children under 18.",
+   "evidence": "[1] (authority: clinic) vaccinations.md > Seasonal flu shots: Vaccinations: We do not vaccinate children or teenagers under 18; for childhood vaccinations, please see your local public health office or your child's pediatrician.",
+   "label": "supported"
+  }
+ ],
+ "faithful": true,
+ "n_claims": 1,
+ "n_unsupported": 0,
+ "parse_error": false,
+ "judge_wall_ms": 2412.2,
+ "cache_key": "f2ebff3010742cf7ef0c1f9c590c2042648a32b2d82fa20d418993867c3fc69a"
+}

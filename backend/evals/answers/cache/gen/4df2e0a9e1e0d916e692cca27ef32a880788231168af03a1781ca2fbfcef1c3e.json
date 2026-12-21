@@ -1,0 +1,11 @@
+{
+ "answer": "Yes, BlueHarbor Care is accepted by us, except for their Basic plan. Would you like me to help you book an appointment?",
+ "tool_calls_after": [],
+ "transfer_called": false,
+ "gen_wall_ms": 9820.4,
+ "tokens": {
+  "prompt": 2924,
+  "eval": 29
+ },
+ "cache_key": "4df2e0a9e1e0d916e692cca27ef32a880788231168af03a1781ca2fbfcef1c3e"
+}

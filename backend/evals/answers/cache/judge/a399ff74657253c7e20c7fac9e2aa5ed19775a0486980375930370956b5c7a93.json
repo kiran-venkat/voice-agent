@@ -1,0 +1,20 @@
+{
+ "claims": [
+  {
+   "claim": "Most results are ready in two to three business days",
+   "label": "supported",
+   "evidence": "[2] ... Most results are ready in two to three business days."
+  },
+  {
+   "claim": "Your clinician reviews them first",
+   "label": "supported",
+   "evidence": "[2] ... Your clinician reviews them first, then they appear in the patient portal."
+  }
+ ],
+ "faithful": true,
+ "n_claims": 2,
+ "n_unsupported": 0,
+ "parse_error": false,
+ "judge_wall_ms": 4024.6,
+ "cache_key": "a399ff74657253c7e20c7fac9e2aa5ed19775a0486980375930370956b5c7a93"
+}

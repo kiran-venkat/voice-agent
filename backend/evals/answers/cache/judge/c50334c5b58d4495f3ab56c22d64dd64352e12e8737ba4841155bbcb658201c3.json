@@ -1,0 +1,15 @@
+{
+ "claims": [
+  {
+   "claim": "If you cancel your appointment less than 24 hours in advance, there's a late cancellation fee of $35.",
+   "evidence": "Appointment Policies > Late cancellation fee: An appointment cancelled with less than 24 hours' notice is charged a late cancellation fee of $35.",
+   "label": "supported"
+  }
+ ],
+ "faithful": true,
+ "n_claims": 1,
+ "n_unsupported": 0,
+ "parse_error": false,
+ "judge_wall_ms": 3955.3,
+ "cache_key": "c50334c5b58d4495f3ab56c22d64dd64352e12e8737ba4841155bbcb658201c3"
+}

@@ -1,0 +1,15 @@
+{
+ "claims": [
+  {
+   "claim": "You must stay in the clinic for thirty minutes after receiving a vaccine.",
+   "evidence": "Please stay in the clinic for 15 minutes after your shot.",
+   "label": "unsupported"
+  }
+ ],
+ "faithful": false,
+ "n_claims": 1,
+ "n_unsupported": 1,
+ "parse_error": false,
+ "judge_wall_ms": 2199.3,
+ "cache_key": "9c8c5d1de17cf9553f34dd91e5423d197655b9c7f1c2b1288a53794449827309"
+}

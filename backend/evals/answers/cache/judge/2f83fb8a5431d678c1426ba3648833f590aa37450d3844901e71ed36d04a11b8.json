@@ -1,0 +1,21 @@
+{
+ "claims": [
+  {
+   "claim": "We accept Visa, Mastercard, American Express, debit cards, cash, and HSA/FSA cards.",
+   "evidence": "Payment methods: Payment is due at the time of your visit. We accept: - Cash - Debit cards - Visa, Mastercard and American Express - Health savings account (HSA) and flexible spending account (FSA) cards",
+   "label": "supported"
+  },
+  {
+   "claim": "Please note that we no longer accept personal cheques or cryptocurrency.",
+   "evidence": "We stopped accepting personal cheques on July 1, 2026. We do not accept cryptocurrency.",
+   "label": "unsupported"
+  }
+ ],
+ "faithful": false,
+ "n_claims": 2,
+ "n_unsupported": 1,
+ "parse_error": false,
+ "retried": false,
+ "judge_wall_ms": 7436.0,
+ "cache_key": "2f83fb8a5431d678c1426ba3648833f590aa37450d3844901e71ed36d04a11b8"
+}

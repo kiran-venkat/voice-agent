@@ -1,0 +1,15 @@
+{
+ "claims": [
+  {
+   "claim": "Flu shots are available all year round at both locations.",
+   "label": "unsupported",
+   "evidence": "none"
+  }
+ ],
+ "faithful": false,
+ "n_claims": 1,
+ "n_unsupported": 1,
+ "parse_error": false,
+ "judge_wall_ms": 1756.1,
+ "cache_key": "482dd3c53eeb022e58aa3b3d62eb04660dd391b913f25909b52f7287a664695b"
+}

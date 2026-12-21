@@ -1,0 +1,15 @@
+{
+ "claims": [
+  {
+   "claim": "The Riverside office is at eighty-eight Wharf Road, Unit three, in the Riverside Plaza next to the pharmacy.",
+   "label": "supported",
+   "evidence": "88 Wharf Road, Unit 3, Maple Grove, in the Riverside Plaza next to the pharmacy."
+  }
+ ],
+ "faithful": true,
+ "n_claims": 1,
+ "n_unsupported": 0,
+ "parse_error": false,
+ "judge_wall_ms": 2942.7,
+ "cache_key": "33f78523bc75ce6b5d2efbce1a8b86e4e948f9b00bbbd4635ab3ac1bb40da15f"
+}

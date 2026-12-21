@@ -1,0 +1,15 @@
+{
+ "claims": [
+  {
+   "claim": "The Riverside office is at eighty-six Wharf Road, Unit three, in the Riverside Plaza next to the pharmacy.",
+   "evidence": "[1] (authority: clinic) hours-and-locations.md > Riverside Clinic + Riverside Clinic > Opening hours: Hours and Locations > Riverside Clinic: 88 Wharf Road, Unit 3, Maple Grove, in the Riverside Plaza next to the pharmacy.",
+   "label": "unsupported"
+  }
+ ],
+ "faithful": false,
+ "n_claims": 1,
+ "n_unsupported": 1,
+ "parse_error": false,
+ "judge_wall_ms": 3988.6,
+ "cache_key": "f3aed7cdb981314354ba7c466b2fa963be0ba9671b5ddd9546a43c972b8d068f"
+}

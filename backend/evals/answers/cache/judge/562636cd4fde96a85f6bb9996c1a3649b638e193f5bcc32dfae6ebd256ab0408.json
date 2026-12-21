@@ -1,0 +1,25 @@
+{
+ "claims": [
+  {
+   "claim": "wear loose, comfortable clothing that lets the therapist see and move the area being treated",
+   "label": "supported",
+   "evidence": "[1] ... Wear loose, comfortable clothing that lets the physiotherapist see and move the area being treated."
+  },
+  {
+   "claim": "For knee or hip issues, shorts are helpful",
+   "label": "supported",
+   "evidence": "[1] ... For knee or hip problems, shorts are helpful"
+  },
+  {
+   "claim": "a tank top or loose t-shirt works well for shoulder or neck problems",
+   "label": "supported",
+   "evidence": "[1] ... for shoulder or neck problems, a tank top or loose t-shirt."
+  }
+ ],
+ "faithful": true,
+ "n_claims": 3,
+ "n_unsupported": 0,
+ "parse_error": false,
+ "judge_wall_ms": 7063.8,
+ "cache_key": "562636cd4fde96a85f6bb9996c1a3649b638e193f5bcc32dfae6ebd256ab0408"
+}

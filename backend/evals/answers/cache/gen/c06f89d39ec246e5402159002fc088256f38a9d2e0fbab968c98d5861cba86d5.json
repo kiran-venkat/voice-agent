@@ -1,0 +1,11 @@
+{
+ "answer": "Blood draws are walk-in Monday through Friday from 7:30 a.m. to 11:00 a.m. at the Main Clinic. Would you like me to help you book an appointment or look up your existing one?",
+ "tool_calls_after": [],
+ "transfer_called": false,
+ "gen_wall_ms": 9073.1,
+ "tokens": {
+  "prompt": 3046,
+  "eval": 50
+ },
+ "cache_key": "c06f89d39ec246e5402159002fc088256f38a9d2e0fbab968c98d5861cba86d5"
+}

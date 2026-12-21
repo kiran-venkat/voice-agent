@@ -1,0 +1,15 @@
+{
+ "claims": [
+  {
+   "claim": "it's listed as \"price on request\" in our documents",
+   "evidence": "Vaccine: Measles, mumps and rubella (MMR); Doses: 1 or 2; Self-pay price per dose: Price on request.",
+   "label": "supported"
+  }
+ ],
+ "faithful": true,
+ "n_claims": 1,
+ "n_unsupported": 0,
+ "parse_error": false,
+ "judge_wall_ms": 3932.7,
+ "cache_key": "39a5734037244d819a04cbb4f82f5e549588b34942922c9cfc36d99c51ca7eee"
+}

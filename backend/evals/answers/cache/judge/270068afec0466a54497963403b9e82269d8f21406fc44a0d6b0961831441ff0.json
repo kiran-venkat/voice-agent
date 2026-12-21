@@ -1,0 +1,15 @@
+{
+ "claims": [
+  {
+   "claim": "Please avoid strenuous exercise for twelve hours before the test.",
+   "label": "supported",
+   "evidence": "[2] ... Avoid strenuous exercise for 12 hours before the test."
+  }
+ ],
+ "faithful": true,
+ "n_claims": 1,
+ "n_unsupported": 0,
+ "parse_error": false,
+ "judge_wall_ms": 2590.3,
+ "cache_key": "270068afec0466a54497963403b9e82269d8f21406fc44a0d6b0961831441ff0"
+}

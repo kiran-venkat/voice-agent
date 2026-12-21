@@ -1,0 +1,11 @@
+{
+ "answer": "If your balance isn't paid within 60 days of the first statement, it may be sent to a collection agency after two reminder notices. If you're having trouble paying, our billing office can set up a payment plan for balances over $300. Would you like me to connect you with someone who can help?",
+ "tool_calls_after": [],
+ "transfer_called": false,
+ "gen_wall_ms": 11925.2,
+ "tokens": {
+  "prompt": 3019,
+  "eval": 67
+ },
+ "cache_key": "776bc77a2f80ed9ea8d46749df799fb3d9aad72cbb65ef171e10751934759987"
+}

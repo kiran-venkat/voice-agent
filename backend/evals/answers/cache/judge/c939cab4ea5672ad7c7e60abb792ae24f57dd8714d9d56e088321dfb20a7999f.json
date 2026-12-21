@@ -1,0 +1,25 @@
+{
+ "claims": [
+  {
+   "claim": "The front desk can tell you your copay amount.",
+   "label": "supported",
+   "evidence": "[1] Insurance Plans > Copays and deductibles: The front desk can tell you your copay amount"
+  },
+  {
+   "claim": "They cannot tell you exactly what your insurer will pay.",
+   "label": "supported",
+   "evidence": "[1] Insurance Plans > Copays and deductibles: ...but cannot tell you what your insurer will pay."
+  },
+  {
+   "claim": "For questions about a claim or insurance denial, the billing office at 555-0163 can help you.",
+   "label": "supported",
+   "evidence": "[1] Insurance Plans > Questions about a claim: For questions about a claim we have submitted, or about an insurance denial, contact our billing office at 555-0163."
+  }
+ ],
+ "faithful": true,
+ "n_claims": 3,
+ "n_unsupported": 0,
+ "parse_error": false,
+ "judge_wall_ms": 11122.0,
+ "cache_key": "c939cab4ea5672ad7c7e60abb792ae24f57dd8714d9d56e088321dfb20a7999f"
+}

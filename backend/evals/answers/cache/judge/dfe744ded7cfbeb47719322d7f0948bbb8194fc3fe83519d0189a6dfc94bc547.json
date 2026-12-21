@@ -1,0 +1,40 @@
+{
+ "claims": [
+  {
+   "claim": "The therapist will examine how you move.",
+   "evidence": "The physiotherapist will ask about your history and goals, then examine how you move, your strength and your range of motion.",
+   "label": "supported"
+  },
+  {
+   "claim": "check your strength",
+   "evidence": "The physiotherapist will ask about your history and goals, then examine how you move, your strength and your range of motion.",
+   "label": "supported"
+  },
+  {
+   "claim": "range of motion",
+   "evidence": "The physiotherapist will ask about your history and goals, then examine how you move, your strength and your range of motion.",
+   "label": "supported"
+  },
+  {
+   "claim": "often start treatment right away if there's time",
+   "evidence": "Treatment may begin during the first visit if there is time.",
+   "label": "supported"
+  },
+  {
+   "claim": "You'll also leave with a treatment plan",
+   "evidence": "You will leave with an explanation of what is likely going on, a treatment plan, and usually two or three exercises to start at home.",
+   "label": "supported"
+  },
+  {
+   "claim": "some home exercises to begin",
+   "evidence": "You will leave with an explanation of what is likely going on, a treatment plan, and usually two or three exercises to start at home.",
+   "label": "supported"
+  }
+ ],
+ "faithful": true,
+ "n_claims": 6,
+ "n_unsupported": 0,
+ "parse_error": false,
+ "judge_wall_ms": 7839.4,
+ "cache_key": "dfe744ded7cfbeb47719322d7f0948bbb8194fc3fe83519d0189a6dfc94bc547"
+}

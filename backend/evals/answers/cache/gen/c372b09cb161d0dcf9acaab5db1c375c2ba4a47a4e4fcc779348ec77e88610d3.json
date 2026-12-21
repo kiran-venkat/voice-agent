@@ -1,0 +1,11 @@
+{
+ "answer": "I'm sorry, but Dr. Marsh's patient list is currently full at the Main Clinic. If you'd like, I can help you book an appointment with another clinician instead. Would that work for you?",
+ "tool_calls_after": [],
+ "transfer_called": false,
+ "gen_wall_ms": 9252.0,
+ "tokens": {
+  "prompt": 3004,
+  "eval": 44
+ },
+ "cache_key": "c372b09cb161d0dcf9acaab5db1c375c2ba4a47a4e4fcc779348ec77e88610d3"
+}

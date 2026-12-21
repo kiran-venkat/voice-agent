@@ -1,0 +1,11 @@
+{
+ "answer": "Flu shots are available from October through March at both locations. Would you like me to help you book a flu shot appointment?",
+ "tool_calls_after": [],
+ "transfer_called": false,
+ "gen_wall_ms": 7247.8,
+ "tokens": {
+  "prompt": 2992,
+  "eval": 27
+ },
+ "cache_key": "cc3983775353544594f06fc9838e944c9941384ea1c967fb28660dcef2e00ebc"
+}

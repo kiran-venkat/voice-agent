@@ -1,0 +1,20 @@
+{
+ "claims": [
+  {
+   "claim": "Northwind Health Alliance covers up to 12 physiotherapy sessions per calendar year.",
+   "label": "supported",
+   "evidence": "[1] (authority: clinic) insurance.md > Physiotherapy coverage: Insurance Plans > Physiotherapy coverage: Cedar Mutual PPO and Lakeshore Employee Health Plan only pay for physiotherapy with a referral from a physician. Northwind Health Alliance covers up to 12 physiotherapy sessions per calendar year."
+  },
+  {
+   "claim": "You don't need a doctor's referral to book with us.",
+   "label": "unsupported",
+   "evidence": "[3] (authority: clinic) services-overview.md > Physiotherapy: Services at Maple Grove Family Clinic > Physiotherapy: Registered physiotherapists Jordan Lee and Sofia Brandt treat back and neck pain, sports injuries, post-surgical rehabilitation, and joint problems. A first visit is a full assessment; later sessions focus on treatment and a home exercise program. Physiotherapy is available at Riverside every weekday and at the Main Clinic on Tuesdays and Thursdays. You do not need a doctor's referral to book physiotherapy with us. Some insurance plans require a referral before they will pay for it, so check your plan first."
+  }
+ ],
+ "faithful": false,
+ "n_claims": 2,
+ "n_unsupported": 1,
+ "parse_error": false,
+ "judge_wall_ms": 14886.4,
+ "cache_key": "0d9ad438f6b9d60fff4e94563e2843cec15c0b0039a0f823dae207ad73933ead"
+}

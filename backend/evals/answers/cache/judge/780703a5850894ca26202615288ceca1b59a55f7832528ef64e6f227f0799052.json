@@ -1,0 +1,25 @@
+{
+ "claims": [
+  {
+   "claim": "We have three family physicians",
+   "label": "supported",
+   "evidence": "Our team of three family physicians"
+  },
+  {
+   "claim": "along with two nurse practitioners",
+   "label": "supported",
+   "evidence": "two nurse practitioners"
+  },
+  {
+   "claim": "and two physiotherapists",
+   "label": "supported",
+   "evidence": "two registered physiotherapists"
+  }
+ ],
+ "faithful": true,
+ "n_claims": 3,
+ "n_unsupported": 0,
+ "parse_error": false,
+ "judge_wall_ms": 3669.1,
+ "cache_key": "780703a5850894ca26202615288ceca1b59a55f7832528ef64e6f227f0799052"
+}

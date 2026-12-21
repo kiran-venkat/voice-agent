@@ -1,0 +1,11 @@
+{
+ "answer": "Yes, our physiotherapy team specializes in post-surgical rehabilitation, including knee surgery recovery. A first visit includes a full assessment and treatment plan, and you don't need a doctor's referral to book. Would you like me to help you schedule an appointment?",
+ "tool_calls_after": [],
+ "transfer_called": false,
+ "gen_wall_ms": 8826.2,
+ "tokens": {
+  "prompt": 2943,
+  "eval": 54
+ },
+ "cache_key": "cfd66e9ee041343f7dcf557c5c4e227eae69adb565bdf9cbb9d3253e617e563f"
+}

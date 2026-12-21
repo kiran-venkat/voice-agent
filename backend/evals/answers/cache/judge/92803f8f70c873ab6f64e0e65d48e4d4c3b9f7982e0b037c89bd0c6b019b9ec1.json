@@ -1,0 +1,25 @@
+{
+ "claims": [
+  {
+   "claim": "The front desk can tell you your copay amount.",
+   "evidence": "Insurance Plans > Copays and deductibles: Your copay is collected when you check in. If you have not met your deductible, you may receive a bill for the remaining amount after your insurer processes the claim. The front desk can tell you your copay amount but cannot tell you what your insurer will pay.",
+   "label": "supported"
+  },
+  {
+   "claim": "They cannot tell you exactly what your insurer will pay.",
+   "evidence": "Insurance Plans > Copays and deductibles: Your copay is collected when you check in. If you have not met your deductible, you may receive a bill for the remaining amount after your insurer processes the claim. The front desk can tell you your copay amount but cannot tell you what your insurer will pay.",
+   "label": "supported"
+  },
+  {
+   "claim": "For questions about a claim or insurance denial, our billing office at 555-0163 can help you.",
+   "evidence": "Insurance Plans > Questions about a claim: For questions about a claim we have submitted, or about an insurance denial, contact our billing office at 555-0163.",
+   "label": "supported"
+  }
+ ],
+ "faithful": true,
+ "n_claims": 3,
+ "n_unsupported": 0,
+ "parse_error": false,
+ "judge_wall_ms": 11532.3,
+ "cache_key": "92803f8f70c873ab6f64e0e65d48e4d4c3b9f7982e0b037c89bd0c6b019b9ec1"
+}

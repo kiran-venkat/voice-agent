@@ -1,0 +1,20 @@
+{
+ "claims": [
+  {
+   "claim": "Waits are shortest before eight thirty a.m.",
+   "label": "supported",
+   "evidence": "On the day: Collection is walk-in only, Monday to Friday from 7:30 a.m. to 11:00 a.m. at the Main Clinic. Bring your requisition form and photo ID. Waits are shortest before 8:30 a.m."
+  },
+  {
+   "claim": "most results are ready in two to three business days",
+   "label": "supported",
+   "evidence": "Preparing for Fasting Blood Tests > Results: Most results are ready in two to three business days."
+  }
+ ],
+ "faithful": true,
+ "n_claims": 2,
+ "n_unsupported": 0,
+ "parse_error": false,
+ "judge_wall_ms": 5058.3,
+ "cache_key": "dd43a6af8f10058746ac1ac5c93a17bf47e1723816b0b1c362fd23bd866ee71f"
+}

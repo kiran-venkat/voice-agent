@@ -1,0 +1,11 @@
+{
+ "answer": "Yes, as a parent you can see most of your teenager's chart, but for some care they may have a right to privacy, meaning the clinician might speak with them alone and parents may not have access to every part of their record. Would you like me to help you book an appointment?",
+ "tool_calls_after": [],
+ "transfer_called": false,
+ "gen_wall_ms": 10788.6,
+ "tokens": {
+  "prompt": 3048,
+  "eval": 61
+ },
+ "cache_key": "edc219da99af42d731a1895b4132cc5516785918159352e8adb531aa9ea42f40"
+}

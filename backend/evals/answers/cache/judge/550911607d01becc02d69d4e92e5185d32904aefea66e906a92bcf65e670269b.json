@@ -1,0 +1,20 @@
+{
+ "claims": [
+  {
+   "claim": "No charge for getting records from previous doctor",
+   "evidence": "[3] (authority: clinic) new-patient-registration.md > Transferring your records + Patient portal: New Patient Registration > Transferring your records: With your signed consent we will request your medical records from your previous provider. There is no charge for this.",
+   "label": "supported"
+  },
+  {
+   "claim": "Send records directly to caller once release form is signed",
+   "evidence": "[1] (authority: clinic) medical-records.md > Sending records to another provider + Records for a third party: Medical Records Requests > Sending records to another provider: If you are moving to another clinic or seeing a specialist, we send your records directly to them free of charge once you sign a release form.",
+   "label": "supported"
+  }
+ ],
+ "faithful": true,
+ "n_claims": 2,
+ "n_unsupported": 0,
+ "parse_error": false,
+ "judge_wall_ms": 14693.3,
+ "cache_key": "550911607d01becc02d69d4e92e5185d32904aefea66e906a92bcf65e670269b"
+}

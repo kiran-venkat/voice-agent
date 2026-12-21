@@ -1,0 +1,11 @@
+{
+ "answer": "I'm sorry, but I don't have information about a new fee for booking online. Would you like me to connect you with someone who can help?",
+ "tool_calls_after": [],
+ "transfer_called": false,
+ "gen_wall_ms": 8270.1,
+ "tokens": {
+  "prompt": 3390,
+  "eval": 32
+ },
+ "cache_key": "0dbec372e35dc308721079c98d53bc51a767cbc72f8c43c611520a87f981df2b"
+}

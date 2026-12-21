@@ -1,0 +1,20 @@
+{
+ "claims": [
+  {
+   "claim": "we don't provide imaging such as X-rays",
+   "evidence": "We do not provide imaging (X-ray, ultrasound, CT or MRI)",
+   "label": "supported"
+  },
+  {
+   "claim": "your clinician will refer you to a trusted provider",
+   "evidence": "Your clinician will refer you to a trusted provider when you need one of these services.",
+   "label": "supported"
+  }
+ ],
+ "faithful": true,
+ "n_claims": 2,
+ "n_unsupported": 0,
+ "parse_error": false,
+ "judge_wall_ms": 4170.4,
+ "cache_key": "00a470902652f3eaaef387d5cef4c1f12305f702719c79fccb8607dd643190a0"
+}

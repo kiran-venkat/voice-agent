@@ -1,0 +1,15 @@
+{
+ "claims": [
+  {
+   "claim": "For a new patient, the cost for wound repair with stitches is $260.",
+   "label": "supported",
+   "evidence": "Fee Schedule 2027 > Minor procedures + Other fees: Fee Schedule 2027 > Minor procedures: Service: Wound repair with stitches; Typical length: 30 minutes; New patient: $260"
+  }
+ ],
+ "faithful": true,
+ "n_claims": 1,
+ "n_unsupported": 0,
+ "parse_error": false,
+ "judge_wall_ms": 3448.0,
+ "cache_key": "900147b02d3e47a057d323fb5ef9305cb89f99f39b5752e9f32e77bb053a96c6"
+}

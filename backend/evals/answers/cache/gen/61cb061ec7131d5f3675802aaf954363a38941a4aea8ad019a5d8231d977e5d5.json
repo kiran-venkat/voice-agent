@@ -1,0 +1,11 @@
+{
+ "answer": "According to our documents, you should continue taking your regular blood pressure medications unless your clinician has given you different instructions. If you're unsure, it's best to ask the clinician who ordered your test. Would you like me to help you book an appointment with them?",
+ "tool_calls_after": [],
+ "transfer_called": false,
+ "gen_wall_ms": 5231.5,
+ "tokens": {
+  "prompt": 2915,
+  "eval": 56
+ },
+ "cache_key": "61cb061ec7131d5f3675802aaf954363a38941a4aea8ad019a5d8231d977e5d5"
+}

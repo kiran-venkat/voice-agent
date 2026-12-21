@@ -1,0 +1,40 @@
+{
+ "claims": [
+  {
+   "claim": "The therapist will examine how you move.",
+   "label": "supported",
+   "evidence": "[2] ... then examine how you move"
+  },
+  {
+   "claim": "The therapist will check your strength.",
+   "label": "supported",
+   "evidence": "[2] ... your strength"
+  },
+  {
+   "claim": "The therapist will check your range of motion.",
+   "label": "supported",
+   "evidence": "[2] ... and your range of motion"
+  },
+  {
+   "claim": "Treatment often starts right away if there is time.",
+   "label": "supported",
+   "evidence": "[2] ... Treatment may begin during the first visit if there is time."
+  },
+  {
+   "claim": "You will leave with a treatment plan.",
+   "label": "supported",
+   "evidence": "[2] ... You will leave with an explanation of what is likely going on, a treatment plan"
+  },
+  {
+   "claim": "You will leave with some home exercises to begin.",
+   "label": "supported",
+   "evidence": "[2] ... and usually two or three exercises to start at home."
+  }
+ ],
+ "faithful": true,
+ "n_claims": 6,
+ "n_unsupported": 0,
+ "parse_error": false,
+ "judge_wall_ms": 10476.8,
+ "cache_key": "3bcd701d84cdf2df37949c30bd17955aca10bf4fcd9e71bdce66f7ffcf2f3510"
+}

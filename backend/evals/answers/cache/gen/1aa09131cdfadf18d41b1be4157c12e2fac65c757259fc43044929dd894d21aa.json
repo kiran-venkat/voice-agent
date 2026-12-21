@@ -1,0 +1,11 @@
+{
+ "answer": "For a new patient, the wound repair with stitches costs two hundred sixty dollars. Would you like me to help you book an appointment?",
+ "tool_calls_after": [],
+ "transfer_called": false,
+ "gen_wall_ms": 8906.6,
+ "tokens": {
+  "prompt": 3406,
+  "eval": 28
+ },
+ "cache_key": "1aa09131cdfadf18d41b1be4157c12e2fac65c757259fc43044929dd894d21aa"
+}

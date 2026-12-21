@@ -1,0 +1,15 @@
+{
+ "claims": [
+  {
+   "claim": "Wound repair with stitches is two hundred thirty dollars for a new patient.",
+   "label": "unsupported",
+   "evidence": "none"
+  }
+ ],
+ "faithful": false,
+ "n_claims": 1,
+ "n_unsupported": 1,
+ "parse_error": false,
+ "judge_wall_ms": 1755.1,
+ "cache_key": "0c6985f4232e2b5c6de648d8520fe969515bc448191921a97f4577005c9b8372"
+}

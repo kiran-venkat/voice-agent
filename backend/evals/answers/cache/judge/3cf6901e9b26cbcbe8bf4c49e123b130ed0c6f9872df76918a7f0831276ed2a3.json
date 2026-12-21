@@ -1,0 +1,15 @@
+{
+ "claims": [
+  {
+   "claim": "For returning patients, the regular forty-five minute physiotherapy sessions cost ninety-five dollars.",
+   "label": "supported",
+   "evidence": "[1] (authority: clinic) fee-schedule-2027.md > Physiotherapy: Fee Schedule 2027 > Physiotherapy: Service: Physiotherapy follow-up session; Typical length: 45 minutes; New patient: $115; Returning patient: $95."
+  }
+ ],
+ "faithful": true,
+ "n_claims": 1,
+ "n_unsupported": 0,
+ "parse_error": false,
+ "judge_wall_ms": 4246.4,
+ "cache_key": "3cf6901e9b26cbcbe8bf4c49e123b130ed0c6f9872df76918a7f0831276ed2a3"
+}

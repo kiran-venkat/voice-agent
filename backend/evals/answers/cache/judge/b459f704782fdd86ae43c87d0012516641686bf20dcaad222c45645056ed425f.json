@@ -1,0 +1,30 @@
+{
+ "claims": [
+  {
+   "claim": "The lab opens at 7:30 a.m.",
+   "label": "supported",
+   "evidence": "[2] ... Collection is walk-in only, Monday to Friday from 7:30 a.m. to 11:00 a.m. at the Main Clinic."
+  },
+  {
+   "claim": "for fasting blood tests, no coffee or tea is allowed—even black.",
+   "label": "supported",
+   "evidence": "[1] ... No coffee or tea, even black."
+  },
+  {
+   "claim": "Plain water is fine",
+   "label": "supported",
+   "evidence": "[1] ... Plain water is fine and helps make the draw easier."
+  },
+  {
+   "claim": "you should bring a snack to eat after your draw.",
+   "label": "supported",
+   "evidence": "[2] ... Bring a snack to eat after your draw."
+  }
+ ],
+ "faithful": true,
+ "n_claims": 4,
+ "n_unsupported": 0,
+ "parse_error": false,
+ "judge_wall_ms": 8483.7,
+ "cache_key": "b459f704782fdd86ae43c87d0012516641686bf20dcaad222c45645056ed425f"
+}

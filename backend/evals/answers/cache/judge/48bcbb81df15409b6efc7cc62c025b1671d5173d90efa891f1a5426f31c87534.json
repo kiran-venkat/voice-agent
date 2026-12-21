@@ -1,0 +1,15 @@
+{
+ "claims": [
+  {
+   "claim": "protect the healed area from the sun for at least six months",
+   "label": "supported",
+   "evidence": "Protect the healed scar from the sun for at least six months to reduce darkening."
+  }
+ ],
+ "faithful": true,
+ "n_claims": 1,
+ "n_unsupported": 0,
+ "parse_error": false,
+ "judge_wall_ms": 2316.4,
+ "cache_key": "48bcbb81df15409b6efc7cc62c025b1671d5173d90efa891f1a5426f31c87534"
+}

@@ -1,0 +1,11 @@
+{
+ "answer": "No, there is no charge for us to get your records from your previous doctor. We'll send them directly to you once you sign a release form. Would you like me to help you set that up?",
+ "tool_calls_after": [],
+ "transfer_called": false,
+ "gen_wall_ms": 4937.2,
+ "tokens": {
+  "prompt": 3065,
+  "eval": 43
+ },
+ "cache_key": "69ef89501e3a13d515044283636c943cd72e53a90726aae53f38b2305700f0cd"
+}

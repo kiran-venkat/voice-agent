@@ -1,0 +1,25 @@
+{
+ "claims": [
+  {
+   "claim": "BlueHarbor Care is accepted by us",
+   "label": "supported",
+   "evidence": "[2] (authority: clinic) insurance.md > Plans we accept: Insurance Plans: We bill most major local plans directly. ... - BlueHarbor Care (all plans except BlueHarbor Basic)"
+  },
+  {
+   "claim": "BlueHarbor Basic plan is not accepted",
+   "label": "supported",
+   "evidence": "[2] (authority: clinic) insurance.md > Plans we accept: Insurance Plans: We bill most major local plans directly. ... - BlueHarbor Care (all plans except BlueHarbor Basic)"
+  },
+  {
+   "claim": "We are not in network with BlueHarbor Basic",
+   "label": "unsupported",
+   "evidence": "[1] (authority: clinic) insurance.md > Plans we do not accept: Insurance Plans > Plans we do not accept: We are not in network with Summit Direct HMO, BlueHarbor Basic, or any plan that requires you to use a different assigned primary care clinic."
+  }
+ ],
+ "faithful": false,
+ "n_claims": 3,
+ "n_unsupported": 1,
+ "parse_error": false,
+ "judge_wall_ms": 13112.6,
+ "cache_key": "64882df4010a93f159abffa224df24e92b49951b4d83fdbe2ba4ccc8f9ad8749"
+}

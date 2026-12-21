@@ -1,0 +1,11 @@
+{
+ "answer": "Northwind Health Alliance covers up to 12 physiotherapy sessions per calendar year. And no, you don't need a doctor's referral to book with us.",
+ "tool_calls_after": [],
+ "transfer_called": false,
+ "gen_wall_ms": 8484.2,
+ "tokens": {
+  "prompt": 3019,
+  "eval": 35
+ },
+ "cache_key": "9cbf072d4d55955d2f9c1f589cb84fc1c99155ba23af86f891a146ee12fe6c38"
+}

@@ -1,0 +1,20 @@
+{
+ "claims": [
+  {
+   "claim": "If you're more than 15 minutes late for a standard visit, we may ask you to rebook.",
+   "label": "supported",
+   "evidence": "Arriving late: Please arrive 10 minutes before your appointment time, or 15 minutes before your first visit. If you arrive more than 15 minutes late for a standard office visit, we may ask you to rebook"
+  },
+  {
+   "claim": "If it's a physiotherapy session, your appointment will end at its scheduled time.",
+   "label": "supported",
+   "evidence": "If you arrive late for a physiotherapy session, your session will end at its scheduled time"
+  }
+ ],
+ "faithful": true,
+ "n_claims": 2,
+ "n_unsupported": 0,
+ "parse_error": false,
+ "judge_wall_ms": 9785.3,
+ "cache_key": "c26d24689962009dd7a9789da4ee6e20fb34a3f83123506f8a65f6ff48293fd6"
+}

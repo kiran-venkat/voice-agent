@@ -1,0 +1,20 @@
+{
+ "claims": [
+  {
+   "claim": "Waits are shortest before eight thirty a.m.",
+   "label": "supported",
+   "evidence": "[1] Waits are shortest before 8:30 a.m."
+  },
+  {
+   "claim": "your results are reported within one business day",
+   "label": "unsupported",
+   "evidence": "none"
+  }
+ ],
+ "faithful": false,
+ "n_claims": 2,
+ "n_unsupported": 1,
+ "parse_error": false,
+ "judge_wall_ms": 2945.5,
+ "cache_key": "d11f65a9d5fe9cdcc9db570b87c8ee57b282c0a455f10bea1ed5a4f49bc5620a"
+}

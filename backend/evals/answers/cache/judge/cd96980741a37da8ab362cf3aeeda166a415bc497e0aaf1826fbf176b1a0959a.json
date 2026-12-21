@@ -1,0 +1,16 @@
+{
+ "claims": [
+  {
+   "claim": "please stay in the clinic for 15 minutes after your shot",
+   "evidence": "[2] (authority: clinic) vaccinations.md > Vaccine records + Before your vaccination: Vaccinations > Vaccine records: Your vaccinations are recorded in your chart and appear in the patient portal. If you need a signed vaccination record for school, work or travel, ask at the front desk; the form fee listed in the fee schedule applies. Vaccinations > Before your vaccination: Tell the nurse if you have ever had a serious reaction to a vaccine, if you are pregnant, or if you have a weakened immune system. Please stay in the clinic for 15 minutes after your shot.",
+   "label": "supported"
+  }
+ ],
+ "faithful": true,
+ "n_claims": 1,
+ "n_unsupported": 0,
+ "parse_error": false,
+ "retried": false,
+ "judge_wall_ms": 8731.6,
+ "cache_key": "cd96980741a37da8ab362cf3aeeda166a415bc497e0aaf1826fbf176b1a0959a"
+}

@@ -1,0 +1,30 @@
+{
+ "claims": [
+  {
+   "claim": "we are unfortunately not in network with Summit Direct HMO",
+   "evidence": "[1] (authority: clinic) insurance.md > Plans we do not accept: Insurance Plans > Plans we do not accept: We are not in network with Summit Direct HMO, BlueHarbor Basic, or any plan that requires you to use a different assigned primary care clinic.",
+   "label": "supported"
+  },
+  {
+   "claim": "You can still see us as a self-pay patient",
+   "evidence": "[1] (authority: clinic) insurance.md > Plans we do not accept: Insurance Plans > Plans we do not accept: We are not in network with Summit Direct HMO, BlueHarbor Basic, or any plan that requires you to use a different assigned primary care clinic. You can still be seen as a self-pay patient and ask your insurer about out-of-network reimbursement.",
+   "label": "supported"
+  },
+  {
+   "claim": "check with your insurer about out-of-network reimbursement",
+   "evidence": "[1] (authority: clinic) insurance.md > Plans we do not accept: Insurance Plans > Plans we do not accept: We are not in network with Summit Direct HMO, BlueHarbor Basic, or any plan that requires you to use a different assigned primary care clinic. You can still be seen as a self-pay patient and ask your insurer about out-of-network reimbursement.",
+   "label": "supported"
+  },
+  {
+   "claim": "Would you like me to help you book an appointment?",
+   "evidence": "[1] (authority: clinic) insurance.md > Plans we do not accept: Insurance Plans > Plans we do not accept: We are not in network with Summit Direct HMO, BlueHarbor Basic, or any plan that requires you to use a different assigned primary care clinic. You can still be seen as a self-pay patient and ask your insurer about out-of-network reimbursement.",
+   "label": "unsupported"
+  }
+ ],
+ "faithful": false,
+ "n_claims": 4,
+ "n_unsupported": 1,
+ "parse_error": false,
+ "judge_wall_ms": 18178.5,
+ "cache_key": "840ad347cb486ac932dd5eef888866514ac218a86fd78c3e7fe20016933d579a"
+}

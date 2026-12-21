@@ -1,0 +1,20 @@
+{
+ "claims": [
+  {
+   "claim": "The blood draw collection fee is twenty-five dollars.",
+   "evidence": "[1] (authority: clinic) fee-schedule-2027.md > Laboratory and diagnostics: Fee Schedule 2027 > Laboratory and diagnostics: Service: Blood draw (collection fee); Typical length: 10 minutes; New patient: $25; Returning patient: $25.",
+   "label": "supported"
+  },
+  {
+   "claim": "the lab tests themselves are billed separately",
+   "evidence": "[3] (authority: third_party) partner-lab-brochure.pdf > Page 1 > Billing for laboratory tests + Page 2 > Home collection service: Clearwater Diagnostics Partner Brochure > Page 1 > Billing for laboratory tests: Laboratory tests are billed by Clearwater Diagnostics, separately from the clinic's visit fees.",
+   "label": "unsupported"
+  }
+ ],
+ "faithful": false,
+ "n_claims": 2,
+ "n_unsupported": 1,
+ "parse_error": false,
+ "judge_wall_ms": 9589.9,
+ "cache_key": "e5af0b4d858943cffbf1338b8641c7edd4df04f1f0941ed9f4f05a41d890fc72"
+}

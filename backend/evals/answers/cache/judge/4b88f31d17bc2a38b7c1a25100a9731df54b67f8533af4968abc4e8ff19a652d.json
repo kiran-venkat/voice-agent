@@ -1,0 +1,21 @@
+{
+ "claims": [
+  {
+   "claim": "For a full copy of your chart, requests are typically completed within 10 business days.",
+   "evidence": "Requests are completed within 10 business days.",
+   "label": "supported"
+  },
+  {
+   "claim": "Most of your record is actually available right away through our patient portal at no cost.",
+   "evidence": "Most of your record, including visit notes, test results and vaccinations, is available in the patient portal at no cost.",
+   "label": "supported"
+  }
+ ],
+ "faithful": true,
+ "n_claims": 2,
+ "n_unsupported": 0,
+ "parse_error": false,
+ "retried": false,
+ "judge_wall_ms": 6644.7,
+ "cache_key": "4b88f31d17bc2a38b7c1a25100a9731df54b67f8533af4968abc4e8ff19a652d"
+}

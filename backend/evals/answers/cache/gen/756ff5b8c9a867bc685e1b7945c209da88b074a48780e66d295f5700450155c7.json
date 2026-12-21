@@ -1,0 +1,11 @@
+{
+ "answer": "I don't have specific information about a student discount for physiotherapy. Would you like me to connect you with someone who can help?",
+ "tool_calls_after": [],
+ "transfer_called": false,
+ "gen_wall_ms": 3606.1,
+ "tokens": {
+  "prompt": 2991,
+  "eval": 29
+ },
+ "cache_key": "756ff5b8c9a867bc685e1b7945c209da88b074a48780e66d295f5700450155c7"
+}

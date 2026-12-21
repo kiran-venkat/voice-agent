@@ -1,0 +1,20 @@
+{
+ "claims": [
+  {
+   "claim": "There is a thirty-minute short follow-up option.",
+   "label": "supported",
+   "evidence": "[1] ... Service: Physiotherapy short follow-up; Typical length: 30 minutes"
+  },
+  {
+   "claim": "The price for this option is seventy dollars for returning patients.",
+   "label": "supported",
+   "evidence": "[1] ... Returning patient: $70"
+  }
+ ],
+ "faithful": true,
+ "n_claims": 2,
+ "n_unsupported": 0,
+ "parse_error": false,
+ "judge_wall_ms": 3644.4,
+ "cache_key": "6a6a887a1d91046f5f3503636bea3f0717d9735b791c8ff5cbe14bc206ed28ab"
+}

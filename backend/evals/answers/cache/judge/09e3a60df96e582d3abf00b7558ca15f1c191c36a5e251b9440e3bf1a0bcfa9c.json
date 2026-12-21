@@ -1,0 +1,20 @@
+{
+ "claims": [
+  {
+   "claim": "There is no charge for getting old doctor's files moved over.",
+   "label": "supported",
+   "evidence": "[3] ... There is no charge for this."
+  },
+  {
+   "claim": "You must wait for your records to arrive before your first visit.",
+   "label": "unsupported",
+   "evidence": "none"
+  }
+ ],
+ "faithful": false,
+ "n_claims": 2,
+ "n_unsupported": 1,
+ "parse_error": false,
+ "judge_wall_ms": 2960.5,
+ "cache_key": "09e3a60df96e582d3abf00b7558ca15f1c191c36a5e251b9440e3bf1a0bcfa9c"
+}

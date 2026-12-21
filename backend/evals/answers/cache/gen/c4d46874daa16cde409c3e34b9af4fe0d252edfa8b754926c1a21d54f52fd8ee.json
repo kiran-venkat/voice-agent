@@ -1,0 +1,11 @@
+{
+ "answer": "Yes, we offer typhoid vaccines for travel, but I'll need to book a travel health consultation at least six weeks before you leave. Would you like me to help you set that up?",
+ "tool_calls_after": [],
+ "transfer_called": false,
+ "gen_wall_ms": 8628.2,
+ "tokens": {
+  "prompt": 3139,
+  "eval": 41
+ },
+ "cache_key": "c4d46874daa16cde409c3e34b9af4fe0d252edfa8b754926c1a21d54f52fd8ee"
+}

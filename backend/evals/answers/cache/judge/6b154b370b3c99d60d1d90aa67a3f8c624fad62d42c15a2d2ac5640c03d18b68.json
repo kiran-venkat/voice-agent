@@ -1,0 +1,21 @@
+{
+ "claims": [
+  {
+   "claim": "we charge a missed appointment fee of $60",
+   "evidence": "For physiotherapy the missed appointment fee is $60.",
+   "label": "supported"
+  },
+  {
+   "claim": "We do waive this fee once per year on request, or in cases of medical emergency or hospital admission",
+   "evidence": "We waive the fee once per calendar year on request, and always in the case of a medical emergency or hospital admission.",
+   "label": "supported"
+  }
+ ],
+ "faithful": true,
+ "n_claims": 2,
+ "n_unsupported": 0,
+ "parse_error": false,
+ "retried": false,
+ "judge_wall_ms": 6132.5,
+ "cache_key": "6b154b370b3c99d60d1d90aa67a3f8c624fad62d42c15a2d2ac5640c03d18b68"
+}

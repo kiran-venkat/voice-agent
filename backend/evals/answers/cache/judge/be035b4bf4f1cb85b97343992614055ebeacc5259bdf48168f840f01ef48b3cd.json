@@ -1,0 +1,15 @@
+{
+ "claims": [
+  {
+   "claim": "Cancelling a physio appointment with less than twenty-four hours' notice costs a thirty-five dollar late cancellation fee.",
+   "label": "unsupported",
+   "evidence": "none"
+  }
+ ],
+ "faithful": false,
+ "n_claims": 1,
+ "n_unsupported": 1,
+ "parse_error": false,
+ "judge_wall_ms": 1978.7,
+ "cache_key": "be035b4bf4f1cb85b97343992614055ebeacc5259bdf48168f840f01ef48b3cd"
+}

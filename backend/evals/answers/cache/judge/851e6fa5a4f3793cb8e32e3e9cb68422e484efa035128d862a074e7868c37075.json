@@ -1,0 +1,25 @@
+{
+ "claims": [
+  {
+   "claim": "We accept Visa.",
+   "label": "supported",
+   "evidence": "[1] ... We accept: - Cash - Debit cards - Visa, Mastercard and American Express ..."
+  },
+  {
+   "claim": "We accept Mastercard.",
+   "label": "supported",
+   "evidence": "[1] ... We accept: - Cash - Debit cards - Visa, Mastercard and American Express ..."
+  },
+  {
+   "claim": "We accept American Express.",
+   "label": "supported",
+   "evidence": "[1] ... We accept: - Cash - Debit cards - Visa, Mastercard and American Express ..."
+  }
+ ],
+ "faithful": true,
+ "n_claims": 3,
+ "n_unsupported": 0,
+ "parse_error": false,
+ "judge_wall_ms": 4615.6,
+ "cache_key": "851e6fa5a4f3793cb8e32e3e9cb68422e484efa035128d862a074e7868c37075"
+}

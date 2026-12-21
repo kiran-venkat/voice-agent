@@ -1,0 +1,20 @@
+{
+ "claims": [
+  {
+   "claim": "Full chart requests are completed within ten business days",
+   "evidence": "Requests are completed within 10 business days.",
+   "label": "supported"
+  },
+  {
+   "claim": "specialised tests take up to three weeks",
+   "evidence": "none",
+   "label": "unsupported"
+  }
+ ],
+ "faithful": false,
+ "n_claims": 2,
+ "n_unsupported": 1,
+ "parse_error": false,
+ "judge_wall_ms": 3973.3,
+ "cache_key": "803d95697bb614d56ec2b0b8b0d744ccb0ca5295bab8378772a1ace0d3a9702a"
+}

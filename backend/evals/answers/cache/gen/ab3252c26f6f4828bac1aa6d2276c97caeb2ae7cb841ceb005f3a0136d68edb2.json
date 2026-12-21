@@ -1,0 +1,11 @@
+{
+ "answer": "I don't have specific information on how many physio visits BlueHarbor Care pays for. Would you like me to connect you with someone who can help?",
+ "tool_calls_after": [],
+ "transfer_called": false,
+ "gen_wall_ms": 8095.2,
+ "tokens": {
+  "prompt": 3109,
+  "eval": 33
+ },
+ "cache_key": "ab3252c26f6f4828bac1aa6d2276c97caeb2ae7cb841ceb005f3a0136d68edb2"
+}

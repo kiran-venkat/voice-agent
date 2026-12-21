@@ -1,0 +1,11 @@
+{
+ "answer": "It's best to avoid strenuous exercise for 12 hours before your bloodwork. Would you like me to help you book an appointment?",
+ "tool_calls_after": [],
+ "transfer_called": false,
+ "gen_wall_ms": 7484.7,
+ "tokens": {
+  "prompt": 3005,
+  "eval": 30
+ },
+ "cache_key": "fa67f399295695fd9431e46fa930eb9c722a1c4cdd4ea9b6bb6c5d57ddf73fe6"
+}

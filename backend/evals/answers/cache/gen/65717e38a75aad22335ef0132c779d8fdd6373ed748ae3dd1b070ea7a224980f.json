@@ -1,0 +1,11 @@
+{
+ "answer": "I'm sorry, but our clinic doesn't offer flu shots for children under 18. You'll need to see your child's pediatrician or a local public health office for that. Would you like me to connect you with someone who can help find one?",
+ "tool_calls_after": [],
+ "transfer_called": false,
+ "gen_wall_ms": 9217.3,
+ "tokens": {
+  "prompt": 3127,
+  "eval": 54
+ },
+ "cache_key": "65717e38a75aad22335ef0132c779d8fdd6373ed748ae3dd1b070ea7a224980f"
+}

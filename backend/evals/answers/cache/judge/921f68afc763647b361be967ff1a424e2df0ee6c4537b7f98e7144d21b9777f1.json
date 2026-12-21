@@ -1,0 +1,20 @@
+{
+ "claims": [
+  {
+   "claim": "There is no charge for moving records from a previous provider.",
+   "label": "supported",
+   "evidence": "[3] ... There is no charge for this."
+  },
+  {
+   "claim": "Records are moved with the patient's signed consent.",
+   "label": "supported",
+   "evidence": "[3] ... With your signed consent we will request your medical records from your previous provider."
+  }
+ ],
+ "faithful": true,
+ "n_claims": 2,
+ "n_unsupported": 0,
+ "parse_error": false,
+ "judge_wall_ms": 3818.9,
+ "cache_key": "921f68afc763647b361be967ff1a424e2df0ee6c4537b7f98e7144d21b9777f1"
+}

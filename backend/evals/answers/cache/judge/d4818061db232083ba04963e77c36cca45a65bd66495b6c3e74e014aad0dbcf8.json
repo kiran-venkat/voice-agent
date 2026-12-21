@@ -1,0 +1,15 @@
+{
+ "claims": [
+  {
+   "claim": "Full chart requests are completed within ten business days.",
+   "label": "supported",
+   "evidence": "Requests are completed within 10 business days."
+  }
+ ],
+ "faithful": true,
+ "n_claims": 1,
+ "n_unsupported": 0,
+ "parse_error": false,
+ "judge_wall_ms": 2734.6,
+ "cache_key": "d4818061db232083ba04963e77c36cca45a65bd66495b6c3e74e014aad0dbcf8"
+}

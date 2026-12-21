@@ -1,0 +1,15 @@
+{
+ "claims": [
+  {
+   "claim": "Yes, please stay in the clinic for 15 minutes after your shot.",
+   "label": "supported",
+   "evidence": "[1] ... Please stay in the clinic for 15 minutes after your shot."
+  }
+ ],
+ "faithful": true,
+ "n_claims": 1,
+ "n_unsupported": 0,
+ "parse_error": false,
+ "judge_wall_ms": 2543.4,
+ "cache_key": "3646b413118c15d1963c46fc30b9593257e3be254abc5e89220f72cd58d6317e"
+}

@@ -1,0 +1,20 @@
+{
+ "claims": [
+  {
+   "claim": "chest pain is something we can help with in person",
+   "label": "supported",
+   "evidence": "[1] ... Anything needing a physical exam, such as chest pain ..."
+  },
+  {
+   "claim": "If your clinician decides during a telehealth visit that you need to be seen in person, you will be offered an in-person appointment",
+   "label": "unsupported",
+   "evidence": "none"
+  }
+ ],
+ "faithful": false,
+ "n_claims": 2,
+ "n_unsupported": 1,
+ "parse_error": false,
+ "judge_wall_ms": 6169.1,
+ "cache_key": "e8832a16f897e7b3207ad712eb75cf9d936850d0a150624832c7ace0eaa8eda0"
+}

@@ -1,0 +1,25 @@
+{
+ "claims": [
+  {
+   "claim": "we do not provide X-rays",
+   "label": "supported",
+   "evidence": "[1] ... We do not provide imaging (X-ray, ultrasound, CT or MRI)..."
+  },
+  {
+   "claim": "we do not provide other imaging services",
+   "label": "supported",
+   "evidence": "[1] ... We do not provide imaging (X-ray, ultrasound, CT or MRI)..."
+  },
+  {
+   "claim": "Maple Grove Family Clinic does not provide X-rays or other imaging services",
+   "label": "supported",
+   "evidence": "[1] ... We do not provide imaging (X-ray, ultrasound, CT or MRI)..."
+  }
+ ],
+ "faithful": true,
+ "n_claims": 3,
+ "n_unsupported": 0,
+ "parse_error": false,
+ "judge_wall_ms": 7589.4,
+ "cache_key": "23e4be05c34ceb3f199e72905608f7ced24d89ef90adf14fbda2484125c53993"
+}

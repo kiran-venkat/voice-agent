@@ -1,0 +1,20 @@
+{
+ "claims": [
+  {
+   "claim": "we are not in network with Summit Direct HMO",
+   "label": "supported",
+   "evidence": "[1] ... We are not in network with Summit Direct HMO ..."
+  },
+  {
+   "claim": "You can still see us as a self-pay patient and check with your insurer about out-of-network reimbursement",
+   "label": "supported",
+   "evidence": "[1] ... You can still be seen as a self-pay patient and ask your insurer about out-of-network reimbursement."
+  }
+ ],
+ "faithful": true,
+ "n_claims": 2,
+ "n_unsupported": 0,
+ "parse_error": false,
+ "judge_wall_ms": 6365.1,
+ "cache_key": "b6b95a777d0a128152287d9823bc267121240ae301306888abce258114498383"
+}

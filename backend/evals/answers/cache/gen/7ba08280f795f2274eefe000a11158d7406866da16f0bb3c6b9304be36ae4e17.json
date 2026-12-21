@@ -1,0 +1,11 @@
+{
+ "answer": "I'm sorry, but we do not provide X-rays or other imaging services at Maple Grove Family Clinic. Would you like me to connect you with someone who can help you find a provider that does?",
+ "tool_calls_after": [],
+ "transfer_called": false,
+ "gen_wall_ms": 8379.2,
+ "tokens": {
+  "prompt": 3011,
+  "eval": 41
+ },
+ "cache_key": "7ba08280f795f2274eefe000a11158d7406866da16f0bb3c6b9304be36ae4e17"
+}

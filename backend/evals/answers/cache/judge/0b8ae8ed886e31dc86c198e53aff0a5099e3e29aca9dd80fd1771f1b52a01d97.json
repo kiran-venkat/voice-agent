@@ -1,0 +1,15 @@
+{
+ "claims": [
+  {
+   "claim": "Wound repair with stitches is two hundred sixty dollars for a new patient.",
+   "label": "supported",
+   "evidence": "Fee Schedule 2027 > Minor procedures: Service: Wound repair with stitches; Typical length: 30 minutes; New patient: $260"
+  }
+ ],
+ "faithful": true,
+ "n_claims": 1,
+ "n_unsupported": 0,
+ "parse_error": false,
+ "judge_wall_ms": 3211.0,
+ "cache_key": "0b8ae8ed886e31dc86c198e53aff0a5099e3e29aca9dd80fd1771f1b52a01d97"
+}

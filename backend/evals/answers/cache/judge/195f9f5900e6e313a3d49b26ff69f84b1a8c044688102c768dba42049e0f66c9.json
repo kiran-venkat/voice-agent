@@ -1,0 +1,15 @@
+{
+ "claims": [
+  {
+   "claim": "a 30-minute physiotherapy session is $70",
+   "evidence": "Service: Physiotherapy short follow-up; Typical length: 30 minutes; New patient: $85; Returning patient: $70.",
+   "label": "supported"
+  }
+ ],
+ "faithful": true,
+ "n_claims": 1,
+ "n_unsupported": 0,
+ "parse_error": false,
+ "judge_wall_ms": 3637.9,
+ "cache_key": "195f9f5900e6e313a3d49b26ff69f84b1a8c044688102c768dba42049e0f66c9"
+}

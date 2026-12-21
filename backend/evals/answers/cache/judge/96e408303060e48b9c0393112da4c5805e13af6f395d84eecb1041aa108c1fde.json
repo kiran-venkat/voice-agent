@@ -1,0 +1,20 @@
+{
+ "claims": [
+  {
+   "claim": "We offer typhoid vaccines for travel.",
+   "label": "supported",
+   "evidence": "[1] ... We offer hepatitis A and typhoid vaccines."
+  },
+  {
+   "claim": "I'll need to book a travel health consultation at least six weeks before you leave.",
+   "label": "supported",
+   "evidence": "[1] ... Book a travel health consultation at least six weeks before you leave."
+  }
+ ],
+ "faithful": true,
+ "n_claims": 2,
+ "n_unsupported": 0,
+ "parse_error": false,
+ "judge_wall_ms": 4283.1,
+ "cache_key": "96e408303060e48b9c0393112da4c5805e13af6f395d84eecb1041aa108c1fde"
+}

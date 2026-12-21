@@ -1,0 +1,11 @@
+{
+ "answer": "I don't have the exact price for the measles, mumps, and rubella (MMR) jab right now — it's listed as \"price on request\" in our documents. Would you like me to connect you with someone who can give you a current quote?",
+ "tool_calls_after": [],
+ "transfer_called": false,
+ "gen_wall_ms": 9049.2,
+ "tokens": {
+  "prompt": 3264,
+  "eval": 56
+ },
+ "cache_key": "9456bf12522747b6c9fc7e6074ebb82ade747aaa463b7ca062e5f449691a838a"
+}

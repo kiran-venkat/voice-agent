@@ -1,0 +1,20 @@
+{
+ "claims": [
+  {
+   "claim": "On Friday, Riverside is open from nine a.m. to five p.m.",
+   "label": "supported",
+   "evidence": "[2] ... - Friday: 9:00 a.m. to 5:00 p.m."
+  },
+  {
+   "claim": "physio is available there every weekday",
+   "label": "unsupported",
+   "evidence": "none"
+  }
+ ],
+ "faithful": false,
+ "n_claims": 2,
+ "n_unsupported": 1,
+ "parse_error": false,
+ "judge_wall_ms": 3117.5,
+ "cache_key": "5edee9f979e53169820523f0cbebdfa419756756382b157dbf99b86b225de4cb"
+}

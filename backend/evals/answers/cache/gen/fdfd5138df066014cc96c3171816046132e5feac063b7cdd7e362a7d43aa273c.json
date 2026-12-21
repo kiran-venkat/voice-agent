@@ -1,0 +1,11 @@
+{
+ "answer": "For a tetanus booster without insurance, the self-pay price is $65 per dose. You'll also receive a 15% prompt-payment discount if you pay in full on the day of your visit. Would you like me to help you book an appointment?",
+ "tool_calls_after": [],
+ "transfer_called": false,
+ "gen_wall_ms": 7292.4,
+ "tokens": {
+  "prompt": 3059,
+  "eval": 55
+ },
+ "cache_key": "fdfd5138df066014cc96c3171816046132e5feac063b7cdd7e362a7d43aa273c"
+}

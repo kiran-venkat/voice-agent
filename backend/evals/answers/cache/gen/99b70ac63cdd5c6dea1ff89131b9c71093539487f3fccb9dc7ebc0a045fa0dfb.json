@@ -1,0 +1,11 @@
+{
+ "answer": "For a new patient, the cost for wound repair with stitches is $260. Would you like me to help you book an appointment?",
+ "tool_calls_after": [],
+ "transfer_called": false,
+ "gen_wall_ms": 6155.0,
+ "tokens": {
+  "prompt": 3193,
+  "eval": 30
+ },
+ "cache_key": "99b70ac63cdd5c6dea1ff89131b9c71093539487f3fccb9dc7ebc0a045fa0dfb"
+}

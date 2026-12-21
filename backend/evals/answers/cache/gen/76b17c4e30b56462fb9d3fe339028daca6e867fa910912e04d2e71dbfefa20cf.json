@@ -1,0 +1,11 @@
+{
+ "answer": "For blood draw alone, we charge $25 for both new and returning patients. Would you like me to book an appointment for this service?",
+ "tool_calls_after": [],
+ "transfer_called": false,
+ "gen_wall_ms": 5599.3,
+ "tokens": {
+  "prompt": 3024,
+  "eval": 30
+ },
+ "cache_key": "76b17c4e30b56462fb9d3fe339028daca6e867fa910912e04d2e71dbfefa20cf"
+}

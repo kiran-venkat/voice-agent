@@ -1,0 +1,50 @@
+{
+ "claims": [
+  {
+   "claim": "We accept Visa.",
+   "label": "supported",
+   "evidence": "[1] ... Visa, Mastercard and American Express"
+  },
+  {
+   "claim": "We accept Mastercard.",
+   "label": "supported",
+   "evidence": "[1] ... Visa, Mastercard and American Express"
+  },
+  {
+   "claim": "We accept American Express.",
+   "label": "supported",
+   "evidence": "[1] ... Visa, Mastercard and American Express"
+  },
+  {
+   "claim": "We accept debit cards.",
+   "label": "supported",
+   "evidence": "[1] ... - Debit cards"
+  },
+  {
+   "claim": "We accept cash.",
+   "label": "supported",
+   "evidence": "[1] ... - Cash"
+  },
+  {
+   "claim": "We accept HSA/FSA cards.",
+   "label": "supported",
+   "evidence": "[1] ... Health savings account (HSA) and flexible spending account (FSA) cards"
+  },
+  {
+   "claim": "We no longer accept personal checks.",
+   "label": "supported",
+   "evidence": "[1] ... We stopped accepting personal cheques on July 1, 2026."
+  },
+  {
+   "claim": "We do not accept cryptocurrency.",
+   "label": "supported",
+   "evidence": "[1] ... We do not accept cryptocurrency."
+  }
+ ],
+ "faithful": true,
+ "n_claims": 8,
+ "n_unsupported": 0,
+ "parse_error": false,
+ "judge_wall_ms": 12344.7,
+ "cache_key": "20e0290e4d359564ad402b5e737d3f7b2cffe58cbd677b3ceb02c76c3b5ad512"
+}

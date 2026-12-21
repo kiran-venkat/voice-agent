@@ -1,0 +1,15 @@
+{
+ "claims": [
+  {
+   "claim": "Most people book physio follow-up sessions every one to two weeks.",
+   "label": "supported",
+   "evidence": "After the assessment: Most people book follow-up sessions every one to two weeks."
+  }
+ ],
+ "faithful": true,
+ "n_claims": 1,
+ "n_unsupported": 0,
+ "parse_error": false,
+ "judge_wall_ms": 2493.2,
+ "cache_key": "5339054c1bd157ae5e928cee61816db00208e658727a37124220612ed0e5a4c6"
+}

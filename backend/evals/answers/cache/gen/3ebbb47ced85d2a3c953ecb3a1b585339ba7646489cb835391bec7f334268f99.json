@@ -1,0 +1,11 @@
+{
+ "answer": "I don't have that information. Would you like me to connect you with someone who can help?",
+ "tool_calls_after": [],
+ "transfer_called": false,
+ "gen_wall_ms": 2412.4,
+ "tokens": {
+  "prompt": 2496,
+  "eval": 21
+ },
+ "cache_key": "3ebbb47ced85d2a3c953ecb3a1b585339ba7646489cb835391bec7f334268f99"
+}

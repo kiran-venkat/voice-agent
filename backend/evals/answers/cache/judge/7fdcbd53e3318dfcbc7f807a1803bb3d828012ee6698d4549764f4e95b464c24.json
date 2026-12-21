@@ -1,0 +1,20 @@
+{
+ "claims": [
+  {
+   "claim": "BlueHarbor Care is accepted by us",
+   "evidence": "[2] (authority: clinic) insurance.md > Plans we accept: Insurance Plans: We bill most major local plans directly. Coverage depends on your specific plan, so please check with your insurer before your visit, especially for physiotherapy and minor procedures. Insurance Plans > Plans we accept: - Northwind Health Alliance (PPO and EPO plans) - Cedar Mutual PPO - BlueHarbor Care (all plans except BlueHarbor Basic) - Lakeshore Employee Health Plan - Evergreen Community Health Plan - Pinecrest Senior Advantage",
+   "label": "supported"
+  },
+  {
+   "claim": "except for their Basic plan",
+   "evidence": "[2] (authority: clinic) insurance.md > Plans we accept: Insurance Plans: We bill most major local plans directly. Coverage depends on your specific plan, so please check with your insurer before your visit, especially for physiotherapy and minor procedures. Insurance Plans > Plans we accept: - Northwind Health Alliance (PPO and EPO plans) - Cedar Mutual PPO - BlueHarbor Care (all plans except BlueHarbor Basic) - Lakeshore Employee Health Plan - Evergreen Community Health Plan - Pinecrest Senior Advantage",
+   "label": "supported"
+  }
+ ],
+ "faithful": true,
+ "n_claims": 2,
+ "n_unsupported": 0,
+ "parse_error": false,
+ "judge_wall_ms": 9960.0,
+ "cache_key": "7fdcbd53e3318dfcbc7f807a1803bb3d828012ee6698d4549764f4e95b464c24"
+}

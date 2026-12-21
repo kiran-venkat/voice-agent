@@ -1,0 +1,11 @@
+{
+ "answer": "I'm sorry, but the front desk can tell you your copay amount, but they cannot tell you exactly what your insurer will pay. For questions about a claim or insurance denial, our billing office at 555-0163 can help you. Would you like me to connect you with someone who can assist further?",
+ "tool_calls_after": [],
+ "transfer_called": false,
+ "gen_wall_ms": 12049.9,
+ "tokens": {
+  "prompt": 3058,
+  "eval": 69
+ },
+ "cache_key": "065d4ca63288ade8535df7ef528b7ad4cfaa62c9d621176f28b110da04c18eea"
+}

@@ -1,0 +1,11 @@
+{
+ "answer": "If you skip a physio session without calling, we charge a missed appointment fee of $60. We do waive this fee once per year on request, or in cases of medical emergency or hospital admission. Would you like me to connect you with someone who can help you with billing?",
+ "tool_calls_after": [],
+ "transfer_called": false,
+ "gen_wall_ms": 9578.1,
+ "tokens": {
+  "prompt": 3233,
+  "eval": 59
+ },
+ "cache_key": "2ac5d68daaef71c2edb20db6a273c241c9fcc88e7868e6574376710365c98ca1"
+}

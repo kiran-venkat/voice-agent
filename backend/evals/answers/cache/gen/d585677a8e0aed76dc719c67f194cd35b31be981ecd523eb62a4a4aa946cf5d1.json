@@ -1,0 +1,11 @@
+{
+ "answer": "I don't have the exact price for your first physiotherapy appointment out of pocket. Would you like me to connect you with someone who can help?",
+ "tool_calls_after": [],
+ "transfer_called": false,
+ "gen_wall_ms": 8007.5,
+ "tokens": {
+  "prompt": 3180,
+  "eval": 32
+ },
+ "cache_key": "d585677a8e0aed76dc719c67f194cd35b31be981ecd523eb62a4a4aa946cf5d1"
+}

@@ -1,0 +1,15 @@
+{
+ "claims": [
+  {
+   "claim": "parents may not have access to every part of a teenager's record",
+   "label": "supported",
+   "evidence": "[1] Parents may not have access to every part of a teenager's record."
+  }
+ ],
+ "faithful": true,
+ "n_claims": 1,
+ "n_unsupported": 0,
+ "parse_error": false,
+ "judge_wall_ms": 5255.2,
+ "cache_key": "ed363eacad5c456038de7b12fe08f635a89157d26e915d5c34505d57e778961f"
+}

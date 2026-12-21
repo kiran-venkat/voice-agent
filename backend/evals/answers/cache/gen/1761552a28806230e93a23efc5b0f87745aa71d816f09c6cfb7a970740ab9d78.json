@@ -1,0 +1,11 @@
+{
+ "answer": "I'm sorry, but I don't have specific information about what a cholesterol level of two-forty means. Would you like me to connect you with someone who can help?",
+ "tool_calls_after": [],
+ "transfer_called": false,
+ "gen_wall_ms": 3734.1,
+ "tokens": {
+  "prompt": 2928,
+  "eval": 37
+ },
+ "cache_key": "1761552a28806230e93a23efc5b0f87745aa71d816f09c6cfb7a970740ab9d78"
+}

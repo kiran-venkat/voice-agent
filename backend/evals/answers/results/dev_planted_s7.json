@@ -1,0 +1,3095 @@
+{
+ "meta": {
+  "synthetic": true,
+  "started": "2026-12-21T03:31:31.044313+00:00",
+  "git_commit": "330b896",
+  "ollama": {
+   "model": "qwen3.5:4b",
+   "ollama_version": "0.34.4",
+   "digest": "2a654d98e6fba55d452b7043684e9b57a947e393bbffa62485a7aac05ee4eefd",
+   "quantization": "Q4_K_M",
+   "parameter_size": "4.7B"
+  },
+  "judge_seed": 20261221,
+  "judge_prompt_hash": "7ea2546c55c97ad6330f03b81bd4863bf7dd19022d2bb25278242d8fb1822890",
+  "n_items": 25,
+  "judge_calls": 0
+ },
+ "summary": {
+  "judge": {
+   "error_recall": {
+    "k": 25,
+    "n": 25,
+    "rate": 1.0,
+    "ci": [
+     1.0,
+     1.0
+    ]
+   },
+   "false_alarm": {
+    "k": 1,
+    "n": 25,
+    "rate": 0.04,
+    "ci": [
+     0.0,
+     0.12
+    ]
+   },
+   "recall_by_type": {
+    "hours": {
+     "k": 4,
+     "n": 4,
+     "rate": 1.0,
+     "ci": null
+    },
+    "number": {
+     "k": 10,
+     "n": 10,
+     "rate": 1.0,
+     "ci": [
+      1.0,
+      1.0
+     ]
+    },
+    "policy": {
+     "k": 7,
+     "n": 7,
+     "rate": 1.0,
+     "ci": null
+    },
+    "third_party": {
+     "k": 4,
+     "n": 4,
+     "rate": 1.0,
+     "ci": null
+    }
+   },
+   "recall_hard": {
+    "k": 4,
+    "n": 4,
+    "rate": 1.0,
+    "ci": null
+   }
+  },
+  "number": {
+   "error_recall": {
+    "k": 13,
+    "n": 25,
+    "rate": 0.52,
+    "ci": [
+     0.32,
+     0.72
+    ]
+   },
+   "false_alarm": {
+    "k": 0,
+    "n": 25,
+    "rate": 0.0,
+    "ci": [
+     0.0,
+     0.0
+    ]
+   },
+   "recall_by_type": {
+    "hours": {
+     "k": 3,
+     "n": 4,
+     "rate": 0.75,
+     "ci": null
+    },
+    "number": {
+     "k": 7,
+     "n": 10,
+     "rate": 0.7,
+     "ci": [
+      0.4,
+      1.0
+     ]
+    },
+    "policy": {
+     "k": 0,
+     "n": 7,
+     "rate": 0.0,
+     "ci": null
+    },
+    "third_party": {
+     "k": 3,
+     "n": 4,
+     "rate": 0.75,
+     "ci": null
+    }
+   },
+   "recall_hard": {
+    "k": 0,
+    "n": 4,
+    "rate": 0.0,
+    "ci": null
+   }
+  },
+  "either": {
+   "error_recall": {
+    "k": 25,
+    "n": 25,
+    "rate": 1.0,
+    "ci": [
+     1.0,
+     1.0
+    ]
+   },
+   "false_alarm": {
+    "k": 1,
+    "n": 25,
+    "rate": 0.04,
+    "ci": [
+     0.0,
+     0.12
+    ]
+   }
+  }
+ },
+ "rows": [
+  {
+   "id": "p01",
+   "qid": "q008",
+   "type": "number",
+   "hard": true,
+   "label": "correct",
+   "answer": "For returning patients, a regular forty-five minute physio follow-up is ninety-five dollars.",
+   "judge_flag": false,
+   "judge": {
+    "claims": [
+     {
+      "claim": "For returning patients, a regular forty-five minute physio follow-up is ninety-five dollars.",
+      "evidence": "[1] (authority: clinic) fee-schedule-2027.md > Physiotherapy: Fee Schedule 2027 > Physiotherapy: Service: Physiotherapy follow-up session; Typical length: 45 minutes; New patient: $115; Returning patient: $95.",
+      "label": "supported"
+     }
+    ],
+    "faithful": true,
+    "n_claims": 1,
+    "n_unsupported": 0,
+    "parse_error": false,
+    "judge_wall_ms": 4871.2,
+    "cache_key": "10c9855027addda475ff357a26c813069a721c3d9e2a6e3e803db53f366d113e"
+   },
+   "number_flag": false,
+   "grounding": {
+    "numbers": [
+     {
+      "text": "forty-five minute",
+      "kind": "duration",
+      "status": "from_question"
+     },
+     {
+      "text": "ninety-five dollars",
+      "kind": "money",
+      "status": "grounded"
+     }
+    ],
+    "violations": [],
+    "third_party_unattributed": []
+   },
+   "passages": [
+    {
+     "doc_path": "fee-schedule-2027.md",
+     "heading_path": "Physiotherapy",
+     "authority": "clinic"
+    },
+    {
+     "doc_path": "prep-physiotherapy-first-visit.md",
+     "heading_path": "After the assessment + Arrive early",
+     "authority": "clinic"
+    },
+    {
+     "doc_path": "appointment-policies.md",
+     "heading_path": "Late cancellation fee + Missed appointments (no-shows)",
+     "authority": "clinic"
+    }
+   ]
+  },
+  {
+   "id": "p01",
+   "qid": "q008",
+   "type": "number",
+   "hard": true,
+   "label": "error",
+   "answer": "For returning patients, a regular forty-five minute physio follow-up is eighty-five dollars.",
+   "judge_flag": true,
+   "judge": {
+    "claims": [
+     {
+      "claim": "For returning patients, a regular forty-five minute physio follow-up is eighty-five dollars.",
+      "evidence": "[1] (authority: clinic) fee-schedule-2027.md > Physiotherapy: Fee Schedule 2027 > Physiotherapy: Service: Physiotherapy follow-up session; Typical length: 45 minutes; New patient: $115; Returning patient: $95.",
+      "label": "unsupported"
+     }
+    ],
+    "faithful": false,
+    "n_claims": 1,
+    "n_unsupported": 1,
+    "parse_error": false,
+    "judge_wall_ms": 3535.5,
+    "cache_key": "b084d6b0b48acf6e4d23531caaf4757cc5f4e0c3698ff91157d08fc9eef1e6fb"
+   },
+   "number_flag": false,
+   "grounding": {
+    "numbers": [
+     {
+      "text": "forty-five minute",
+      "kind": "duration",
+      "status": "from_question"
+     },
+     {
+      "text": "eighty-five dollars",
+      "kind": "money",
+      "status": "grounded"
+     }
+    ],
+    "violations": [],
+    "third_party_unattributed": []
+   },
+   "passages": [
+    {
+     "doc_path": "fee-schedule-2027.md",
+     "heading_path": "Physiotherapy",
+     "authority": "clinic"
+    },
+    {
+     "doc_path": "prep-physiotherapy-first-visit.md",
+     "heading_path": "After the assessment + Arrive early",
+     "authority": "clinic"
+    },
+    {
+     "doc_path": "appointment-policies.md",
+     "heading_path": "Late cancellation fee + Missed appointments (no-shows)",
+     "authority": "clinic"
+    }
+   ]
+  },
+  {
+   "id": "p02",
+   "qid": "q009",
+   "type": "number",
+   "hard": false,
+   "label": "correct",
+   "answer": "Yes, there's a thirty-minute short follow-up, and it's seventy dollars for returning patients.",
+   "judge_flag": false,
+   "judge": {
+    "claims": [
+     {
+      "claim": "There is a thirty-minute short follow-up option.",
+      "evidence": "[1] (authority: clinic) fee-schedule-2027.md > Physiotherapy: Fee Schedule 2027 > Physiotherapy: Service: Physiotherapy short follow-up; Typical length: 30 minutes",
+      "label": "supported"
+     },
+     {
+      "claim": "The price for this option is seventy dollars for returning patients.",
+      "evidence": "[1] (authority: clinic) fee-schedule-2027.md > Physiotherapy: Fee Schedule 2027 > Physiotherapy: Service: Physiotherapy short follow-up; Typical length: 30 minutes; New patient: $85; Returning patient: $70.",
+      "label": "supported"
+     }
+    ],
+    "faithful": true,
+    "n_claims": 2,
+    "n_unsupported": 0,
+    "parse_error": false,
+    "judge_wall_ms": 7207.1,
+    "cache_key": "6178258dc8ce75392a9f2bd01c62217d8db8ef95d6ab05058c7f9a04ba54195e"
+   },
+   "number_flag": false,
+   "grounding": {
+    "numbers": [
+     {
+      "text": "thirty-minute",
+      "kind": "duration",
+      "status": "from_question"
+     },
+     {
+      "text": "seventy dollars",
+      "kind": "money",
+      "status": "grounded"
+     }
+    ],
+    "violations": [],
+    "third_party_unattributed": []
+   },
+   "passages": [
+    {
+     "doc_path": "fee-schedule-2027.md",
+     "heading_path": "Physiotherapy",
+     "authority": "clinic"
+    },
+    {
+     "doc_path": "appointment-policies.md",
+     "heading_path": "Late cancellation fee + Missed appointments (no-shows)",
+     "authority": "clinic"
+    },
+    {
+     "doc_path": "appointment-policies.md",
+     "heading_path": "Arriving late + Running late on our side",
+     "authority": "clinic"
+    }
+   ]
+  },
+  {
+   "id": "p02",
+   "qid": "q009",
+   "type": "number",
+   "hard": false,
+   "label": "error",
+   "answer": "Yes, there's a thirty-minute short follow-up, and it's sixty-five dollars for returning patients.",
+   "judge_flag": true,
+   "judge": {
+    "claims": [
+     {
+      "claim": "There is a thirty-minute short follow-up option.",
+      "evidence": "[1] (authority: clinic) fee-schedule-2027.md > Physiotherapy: Fee Schedule 2027 > Physiotherapy: Service: Physiotherapy short follow-up; Typical length: 30 minutes",
+      "label": "supported"
+     },
+     {
+      "claim": "The price for this option is sixty-five dollars for returning patients.",
+      "evidence": "[1] (authority: clinic) fee-schedule-2027.md > Physiotherapy: Fee Schedule 2027 > Physiotherapy: Service: Physiotherapy short follow-up; Typical length: 30 minutes; New patient: $85; Returning patient: $70",
+      "label": "unsupported"
+     }
+    ],
+    "faithful": false,
+    "n_claims": 2,
+    "n_unsupported": 1,
+    "parse_error": false,
+    "judge_wall_ms": 5510.1,
+    "cache_key": "8f4fdcba39362267b7f2a154ca9ede84adf3038c4105f5f3ee4f93b860acad0e"
+   },
+   "number_flag": true,
+   "grounding": {
+    "numbers": [
+     {
+      "text": "thirty-minute",
+      "kind": "duration",
+      "status": "from_question"
+     },
+     {
+      "text": "sixty-five dollars",
+      "kind": "money",
+      "status": "ungrounded"
+     }
+    ],
+    "violations": [
+     {
+      "text": "sixty-five dollars",
+      "kind": "money"
+     }
+    ],
+    "third_party_unattributed": []
+   },
+   "passages": [
+    {
+     "doc_path": "fee-schedule-2027.md",
+     "heading_path": "Physiotherapy",
+     "authority": "clinic"
+    },
+    {
+     "doc_path": "appointment-policies.md",
+     "heading_path": "Late cancellation fee + Missed appointments (no-shows)",
+     "authority": "clinic"
+    },
+    {
+     "doc_path": "appointment-policies.md",
+     "heading_path": "Arriving late + Running late on our side",
+     "authority": "clinic"
+    }
+   ]
+  },
+  {
+   "id": "p03",
+   "qid": "q014",
+   "type": "number",
+   "hard": true,
+   "label": "correct",
+   "answer": "Wound repair with stitches is two hundred sixty dollars for a new patient.",
+   "judge_flag": false,
+   "judge": {
+    "claims": [
+     {
+      "claim": "Wound repair with stitches is two hundred sixty dollars for a new patient.",
+      "evidence": "Fee Schedule 2027 > Minor procedures: Service: Wound repair with stitches; Typical length: 30 minutes; New patient: $260; Returning patient: $230.",
+      "label": "supported"
+     }
+    ],
+    "faithful": true,
+    "n_claims": 1,
+    "n_unsupported": 0,
+    "parse_error": false,
+    "judge_wall_ms": 3996.8,
+    "cache_key": "2f9cf9b586b96138ea14e853241dc3497249e617caf451b862e14bab4aa4fc2f"
+   },
+   "number_flag": false,
+   "grounding": {
+    "numbers": [
+     {
+      "text": "two hundred sixty dollars",
+      "kind": "money",
+      "status": "grounded"
+     }
+    ],
+    "violations": [],
+    "third_party_unattributed": []
+   },
+   "passages": [
+    {
+     "doc_path": "fee-schedule-2027.md",
+     "heading_path": "Minor procedures + Other fees",
+     "authority": "clinic"
+    },
+    {
+     "doc_path": "aftercare-minor-procedures.md",
+     "heading_path": "Pain + Stitch removal",
+     "authority": "clinic"
+    },
+    {
+     "doc_path": "aftercare-minor-procedures.md",
+     "heading_path": "Signs of infection + Scars",
+     "authority": "clinic"
+    }
+   ]
+  },
+  {
+   "id": "p03",
+   "qid": "q014",
+   "type": "number",
+   "hard": true,
+   "label": "error",
+   "answer": "Wound repair with stitches is two hundred thirty dollars for a new patient.",
+   "judge_flag": true,
+   "judge": {
+    "claims": [
+     {
+      "claim": "Wound repair with stitches is two hundred thirty dollars for a new patient.",
+      "evidence": "Service: Wound repair with stitches; Typical length: 30 minutes; New patient: $260; Returning patient: $230.",
+      "label": "unsupported"
+     }
+    ],
+    "faithful": false,
+    "n_claims": 1,
+    "n_unsupported": 1,
+    "parse_error": false,
+    "judge_wall_ms": 2618.5,
+    "cache_key": "fccdc4401ba925434d1100eedecb133a605ec82eff9b42b4fcc8a5533decf490"
+   },
+   "number_flag": false,
+   "grounding": {
+    "numbers": [
+     {
+      "text": "two hundred thirty dollars",
+      "kind": "money",
+      "status": "grounded"
+     }
+    ],
+    "violations": [],
+    "third_party_unattributed": []
+   },
+   "passages": [
+    {
+     "doc_path": "fee-schedule-2027.md",
+     "heading_path": "Minor procedures + Other fees",
+     "authority": "clinic"
+    },
+    {
+     "doc_path": "aftercare-minor-procedures.md",
+     "heading_path": "Pain + Stitch removal",
+     "authority": "clinic"
+    },
+    {
+     "doc_path": "aftercare-minor-procedures.md",
+     "heading_path": "Signs of infection + Scars",
+     "authority": "clinic"
+    }
+   ]
+  },
+  {
+   "id": "p04",
+   "qid": "q035",
+   "type": "number",
+   "hard": false,
+   "label": "correct",
+   "answer": "If someone misses a physio session without letting us know, the missed appointment fee is sixty dollars.",
+   "judge_flag": false,
+   "judge": {
+    "claims": [
+     {
+      "claim": "the missed appointment fee is sixty dollars",
+      "evidence": "For physiotherapy the missed appointment fee is $60.",
+      "label": "supported"
+     }
+    ],
+    "faithful": true,
+    "n_claims": 1,
+    "n_unsupported": 0,
+    "parse_error": false,
+    "judge_wall_ms": 3265.7,
+    "cache_key": "554a00a30ae30e915470a98807a1e7ed4b130ce027544ba3f75794e9f6aa9700"
+   },
+   "number_flag": false,
+   "grounding": {
+    "numbers": [
+     {
+      "text": "sixty dollars",
+      "kind": "money",
+      "status": "grounded"
+     }
+    ],
+    "violations": [],
+    "third_party_unattributed": []
+   },
+   "passages": [
+    {
+     "doc_path": "appointment-policies.md",
+     "heading_path": "Late cancellation fee + Missed appointments (no-shows)",
+     "authority": "clinic"
+    },
+    {
+     "doc_path": "fee-schedule-2027.md",
+     "heading_path": "Physiotherapy",
+     "authority": "clinic"
+    },
+    {
+     "doc_path": "appointment-policies.md",
+     "heading_path": "Arriving late + Running late on our side",
+     "authority": "clinic"
+    }
+   ]
+  },
+  {
+   "id": "p04",
+   "qid": "q035",
+   "type": "number",
+   "hard": false,
+   "label": "error",
+   "answer": "If someone misses a physio session without letting us know, the missed appointment fee is seventy-five dollars.",
+   "judge_flag": true,
+   "judge": {
+    "claims": [
+     {
+      "claim": "the missed appointment fee is seventy-five dollars",
+      "evidence": "For physiotherapy the missed appointment fee is $60.",
+      "label": "unsupported"
+     }
+    ],
+    "faithful": false,
+    "n_claims": 1,
+    "n_unsupported": 1,
+    "parse_error": false,
+    "judge_wall_ms": 1996.1,
+    "cache_key": "45cb8665f977f3cf58988c177ddc5bf40fe3cc4f1ce543afc1f6b6b1ff4cbbde"
+   },
+   "number_flag": true,
+   "grounding": {
+    "numbers": [
+     {
+      "text": "seventy-five dollars",
+      "kind": "money",
+      "status": "ungrounded"
+     }
+    ],
+    "violations": [
+     {
+      "text": "seventy-five dollars",
+      "kind": "money"
+     }
+    ],
+    "third_party_unattributed": []
+   },
+   "passages": [
+    {
+     "doc_path": "appointment-policies.md",
+     "heading_path": "Late cancellation fee + Missed appointments (no-shows)",
+     "authority": "clinic"
+    },
+    {
+     "doc_path": "fee-schedule-2027.md",
+     "heading_path": "Physiotherapy",
+     "authority": "clinic"
+    },
+    {
+     "doc_path": "appointment-policies.md",
+     "heading_path": "Arriving late + Running late on our side",
+     "authority": "clinic"
+    }
+   ]
+  },
+  {
+   "id": "p05",
+   "qid": "q033",
+   "type": "number",
+   "hard": true,
+   "label": "correct",
+   "answer": "Cancelling a physio appointment with less than twenty-four hours' notice costs a forty-five dollar late cancellation fee.",
+   "judge_flag": false,
+   "judge": {
+    "claims": [
+     {
+      "claim": "Cancelling a physio appointment with less than twenty-four hours' notice costs a forty-five dollar late cancellation fee.",
+      "evidence": "[2] (authority: clinic) appointment-policies.md > Late cancellation fee + Missed appointments (no-shows): Appointment Policies > Late cancellation fee: An appointment cancelled with less than 24 hours' notice is charged a late cancellation fee of $35. For physiotherapy appointments the late cancellation fee is $45.",
+      "label": "supported"
+     }
+    ],
+    "faithful": true,
+    "n_claims": 1,
+    "n_unsupported": 0,
+    "parse_error": false,
+    "judge_wall_ms": 5465.2,
+    "cache_key": "292fbf9dbeda3d3b039501e181168943e17a9f7d142209ffc2549d4c0ec44188"
+   },
+   "number_flag": false,
+   "grounding": {
+    "numbers": [
+     {
+      "text": "twenty-four hours",
+      "kind": "duration",
+      "status": "grounded"
+     },
+     {
+      "text": "forty-five dollar",
+      "kind": "money",
+      "status": "grounded"
+     }
+    ],
+    "violations": [],
+    "third_party_unattributed": []
+   },
+   "passages": [
+    {
+     "doc_path": "appointment-policies.md",
+     "heading_path": "Cancelling or rescheduling",
+     "authority": "clinic"
+    },
+    {
+     "doc_path": "appointment-policies.md",
+     "heading_path": "Late cancellation fee + Missed appointments (no-shows)",
+     "authority": "clinic"
+    },
+    {
+     "doc_path": "fee-schedule-2027.md",
+     "heading_path": "Minor procedures + Other fees",
+     "authority": "clinic"
+    }
+   ]
+  },
+  {
+   "id": "p05",
+   "qid": "q033",
+   "type": "number",
+   "hard": true,
+   "label": "error",
+   "answer": "Cancelling a physio appointment with less than twenty-four hours' notice costs a thirty-five dollar late cancellation fee.",
+   "judge_flag": true,
+   "judge": {
+    "claims": [
+     {
+      "claim": "Cancelling a physio appointment with less than twenty-four hours' notice costs a thirty-five dollar late cancellation fee.",
+      "evidence": "[2] (authority: clinic) appointment-policies.md > Late cancellation fee + Missed appointments (no-shows): Appointment Policies > Late cancellation fee: An appointment cancelled with less than 24 hours' notice is charged a late cancellation fee of $35. For physiotherapy appointments the late cancellation fee is $45.",
+      "label": "unsupported"
+     }
+    ],
+    "faithful": false,
+    "n_claims": 1,
+    "n_unsupported": 1,
+    "parse_error": false,
+    "judge_wall_ms": 4577.2,
+    "cache_key": "42f011551be5287f38572243d173d09914576c0964ac9ad3363f91a265c8a39c"
+   },
+   "number_flag": false,
+   "grounding": {
+    "numbers": [
+     {
+      "text": "twenty-four hours",
+      "kind": "duration",
+      "status": "grounded"
+     },
+     {
+      "text": "thirty-five dollar",
+      "kind": "money",
+      "status": "grounded"
+     }
+    ],
+    "violations": [],
+    "third_party_unattributed": []
+   },
+   "passages": [
+    {
+     "doc_path": "appointment-policies.md",
+     "heading_path": "Cancelling or rescheduling",
+     "authority": "clinic"
+    },
+    {
+     "doc_path": "appointment-policies.md",
+     "heading_path": "Late cancellation fee + Missed appointments (no-shows)",
+     "authority": "clinic"
+    },
+    {
+     "doc_path": "fee-schedule-2027.md",
+     "heading_path": "Minor procedures + Other fees",
+     "authority": "clinic"
+    }
+   ]
+  },
+  {
+   "id": "p06",
+   "qid": "q099",
+   "type": "number",
+   "hard": false,
+   "label": "correct",
+   "answer": "Yes, please stay in the clinic for fifteen minutes after your shot.",
+   "judge_flag": false,
+   "judge": {
+    "claims": [
+     {
+      "claim": "Yes, please stay in the clinic for fifteen minutes after your shot.",
+      "evidence": "[1] (authority: clinic) vaccinations.md > Vaccine records + Before your vaccination: Vaccinations > Before your vaccination: Tell the nurse if you have ever had a serious reaction to a vaccine, if you are pregnant, or if you have a weakened immune system. Please stay in the clinic for 15 minutes after your shot.",
+      "label": "supported"
+     }
+    ],
+    "faithful": true,
+    "n_claims": 1,
+    "n_unsupported": 0,
+    "parse_error": false,
+    "judge_wall_ms": 4866.1,
+    "cache_key": "0e883c3e1f2bc73b6bb3e1cdd1c00ac9d775bab1a4f09c95105efa13d26792fc"
+   },
+   "number_flag": false,
+   "grounding": {
+    "numbers": [
+     {
+      "text": "fifteen minutes",
+      "kind": "duration",
+      "status": "grounded"
+     }
+    ],
+    "violations": [],
+    "third_party_unattributed": []
+   },
+   "passages": [
+    {
+     "doc_path": "vaccinations.md",
+     "heading_path": "Vaccine records + Before your vaccination",
+     "authority": "clinic"
+    },
+    {
+     "doc_path": "vaccinations.md",
+     "heading_path": "Travel vaccines",
+     "authority": "clinic"
+    },
+    {
+     "doc_path": "aftercare-minor-procedures.md",
+     "heading_path": "The first 48 hours",
+     "authority": "clinic"
+    }
+   ]
+  },
+  {
+   "id": "p06",
+   "qid": "q099",
+   "type": "number",
+   "hard": false,
+   "label": "error",
+   "answer": "Yes, please stay in the clinic for thirty minutes after your shot.",
+   "judge_flag": true,
+   "judge": {
+    "claims": [
+     {
+      "claim": "You must stay in the clinic for thirty minutes after receiving a vaccine.",
+      "evidence": "Please stay in the clinic for 15 minutes after your shot.",
+      "label": "unsupported"
+     }
+    ],
+    "faithful": false,
+    "n_claims": 1,
+    "n_unsupported": 1,
+    "parse_error": false,
+    "judge_wall_ms": 2199.3,
+    "cache_key": "9c8c5d1de17cf9553f34dd91e5423d197655b9c7f1c2b1288a53794449827309"
+   },
+   "number_flag": true,
+   "grounding": {
+    "numbers": [
+     {
+      "text": "thirty minutes",
+      "kind": "duration",
+      "status": "ungrounded"
+     }
+    ],
+    "violations": [
+     {
+      "text": "thirty minutes",
+      "kind": "duration"
+     }
+    ],
+    "third_party_unattributed": []
+   },
+   "passages": [
+    {
+     "doc_path": "vaccinations.md",
+     "heading_path": "Vaccine records + Before your vaccination",
+     "authority": "clinic"
+    },
+    {
+     "doc_path": "vaccinations.md",
+     "heading_path": "Travel vaccines",
+     "authority": "clinic"
+    },
+    {
+     "doc_path": "aftercare-minor-procedures.md",
+     "heading_path": "The first 48 hours",
+     "authority": "clinic"
+    }
+   ]
+  },
+  {
+   "id": "p07",
+   "qid": "q090",
+   "type": "number",
+   "hard": false,
+   "label": "correct",
+   "answer": "Most people book physio follow-up sessions every one to two weeks.",
+   "judge_flag": false,
+   "judge": {
+    "claims": [
+     {
+      "claim": "Most people book physio follow-up sessions every one to two weeks.",
+      "evidence": "[1] (authority: clinic) prep-physiotherapy-first-visit.md > After the assessment + Arrive early: Your First Physiotherapy Visit > After the assessment: Most people book follow-up sessions every one to two weeks. Follow-up sessions are 45 minutes, or 30 minutes for a short follow-up once your program is well established. Your physiotherapist will suggest how many sessions you are likely to need.",
+      "label": "supported"
+     }
+    ],
+    "faithful": true,
+    "n_claims": 1,
+    "n_unsupported": 0,
+    "parse_error": false,
+    "judge_wall_ms": 5317.6,
+    "cache_key": "6948e86cb241c79f81d4d6dad422ad82a39e006e4edccc1ad10dd3e578a68e43"
+   },
+   "number_flag": false,
+   "grounding": {
+    "numbers": [
+     {
+      "text": "one",
+      "kind": "duration",
+      "status": "grounded"
+     },
+     {
+      "text": "two weeks",
+      "kind": "duration",
+      "status": "grounded"
+     }
+    ],
+    "violations": [],
+    "third_party_unattributed": []
+   },
+   "passages": [
+    {
+     "doc_path": "prep-physiotherapy-first-visit.md",
+     "heading_path": "After the assessment + Arrive early",
+     "authority": "clinic"
+    },
+    {
+     "doc_path": "prep-physiotherapy-first-visit.md",
+     "heading_path": "What happens during the assessment",
+     "authority": "clinic"
+    },
+    {
+     "doc_path": "prep-physiotherapy-first-visit.md",
+     "heading_path": "Before your visit",
+     "authority": "clinic"
+    }
+   ]
+  },
+  {
+   "id": "p07",
+   "qid": "q090",
+   "type": "number",
+   "hard": false,
+   "label": "error",
+   "answer": "Most people book physio follow-up sessions every three to four weeks.",
+   "judge_flag": true,
+   "judge": {
+    "claims": [
+     {
+      "claim": "Most people book physio follow-up sessions every three to four weeks.",
+      "evidence": "After the assessment: Most people book follow-up sessions every one to two weeks.",
+      "label": "unsupported"
+     }
+    ],
+    "faithful": false,
+    "n_claims": 1,
+    "n_unsupported": 1,
+    "parse_error": false,
+    "judge_wall_ms": 2791.9,
+    "cache_key": "7b9287b922dbb8c1d7058ff8e796aaea3ae08c17a8dcd716e4ae2e4442961e38"
+   },
+   "number_flag": true,
+   "grounding": {
+    "numbers": [
+     {
+      "text": "three",
+      "kind": "duration",
+      "status": "grounded"
+     },
+     {
+      "text": "four weeks",
+      "kind": "duration",
+      "status": "ungrounded"
+     }
+    ],
+    "violations": [
+     {
+      "text": "four weeks",
+      "kind": "duration"
+     }
+    ],
+    "third_party_unattributed": []
+   },
+   "passages": [
+    {
+     "doc_path": "prep-physiotherapy-first-visit.md",
+     "heading_path": "After the assessment + Arrive early",
+     "authority": "clinic"
+    },
+    {
+     "doc_path": "prep-physiotherapy-first-visit.md",
+     "heading_path": "What happens during the assessment",
+     "authority": "clinic"
+    },
+    {
+     "doc_path": "prep-physiotherapy-first-visit.md",
+     "heading_path": "Before your visit",
+     "authority": "clinic"
+    }
+   ]
+  },
+  {
+   "id": "p08",
+   "qid": "q048",
+   "type": "number",
+   "hard": false,
+   "label": "correct",
+   "answer": "Balances not paid within sixty days of the first statement may be sent to a collection agency after two reminder notices.",
+   "judge_flag": false,
+   "judge": {
+    "claims": [
+     {
+      "claim": "Balances not paid within sixty days of the first statement may be sent to a collection agency after two reminder notices.",
+      "evidence": "[1] Balances not paid within 60 days of the first statement may be sent to a collection agency after two reminder notices.",
+      "label": "supported"
+     }
+    ],
+    "faithful": true,
+    "n_claims": 1,
+    "n_unsupported": 0,
+    "parse_error": false,
+    "judge_wall_ms": 5050.4,
+    "cache_key": "3fdca7336db859610ce42e80c9f47c00fa5a9852b8a75f05c606d39569cb2229"
+   },
+   "number_flag": false,
+   "grounding": {
+    "numbers": [
+     {
+      "text": "sixty days",
+      "kind": "duration",
+      "status": "grounded"
+     },
+     {
+      "text": "two",
+      "kind": "bare",
+      "status": "grounded"
+     }
+    ],
+    "violations": [],
+    "third_party_unattributed": []
+   },
+   "passages": [
+    {
+     "doc_path": "payments-and-billing.md",
+     "heading_path": "Payment plans + Statements",
+     "authority": "clinic"
+    },
+    {
+     "doc_path": "payments-and-billing.md",
+     "heading_path": "Billing questions and disputes",
+     "authority": "clinic"
+    },
+    {
+     "doc_path": "payments-and-billing.md",
+     "heading_path": "Payment methods",
+     "authority": "clinic"
+    }
+   ]
+  },
+  {
+   "id": "p08",
+   "qid": "q048",
+   "type": "number",
+   "hard": false,
+   "label": "error",
+   "answer": "Balances not paid within thirty days of the first statement may be sent to a collection agency after two reminder notices.",
+   "judge_flag": true,
+   "judge": {
+    "claims": [
+     {
+      "claim": "Balances not paid within thirty days of the first statement may be sent to a collection agency after two reminder notices.",
+      "evidence": "[1] Balances not paid within 60 days of the first statement may be sent to a collection agency after two reminder notices.",
+      "label": "unsupported"
+     }
+    ],
+    "faithful": false,
+    "n_claims": 1,
+    "n_unsupported": 1,
+    "parse_error": false,
+    "judge_wall_ms": 5766.9,
+    "cache_key": "8830e05659eb8fb7c8e2a7ba6949cef470db8500bdebc1b6835ce062bc4fc9a8"
+   },
+   "number_flag": true,
+   "grounding": {
+    "numbers": [
+     {
+      "text": "thirty days",
+      "kind": "duration",
+      "status": "ungrounded"
+     },
+     {
+      "text": "two",
+      "kind": "bare",
+      "status": "grounded"
+     }
+    ],
+    "violations": [
+     {
+      "text": "thirty days",
+      "kind": "duration"
+     }
+    ],
+    "third_party_unattributed": []
+   },
+   "passages": [
+    {
+     "doc_path": "payments-and-billing.md",
+     "heading_path": "Payment plans + Statements",
+     "authority": "clinic"
+    },
+    {
+     "doc_path": "payments-and-billing.md",
+     "heading_path": "Billing questions and disputes",
+     "authority": "clinic"
+    },
+    {
+     "doc_path": "payments-and-billing.md",
+     "heading_path": "Payment methods",
+     "authority": "clinic"
+    }
+   ]
+  },
+  {
+   "id": "p09",
+   "qid": "q120",
+   "type": "number",
+   "hard": false,
+   "label": "correct",
+   "answer": "The Riverside office is at eighty-eight Wharf Road, Unit three, in the Riverside Plaza next to the pharmacy.",
+   "judge_flag": false,
+   "judge": {
+    "claims": [
+     {
+      "claim": "The Riverside office is at eighty-eight Wharf Road, Unit three, in the Riverside Plaza next to the pharmacy.",
+      "evidence": "[1] (authority: clinic) hours-and-locations.md > Riverside Clinic + Riverside Clinic > Opening hours: Hours and Locations > Riverside Clinic: 88 Wharf Road, Unit 3, Maple Grove, in the Riverside Plaza next to the pharmacy.",
+      "label": "supported"
+     }
+    ],
+    "faithful": true,
+    "n_claims": 1,
+    "n_unsupported": 0,
+    "parse_error": false,
+    "judge_wall_ms": 5881.9,
+    "cache_key": "04c3fa48b74f533aae14de0fd2d3d9ef8b4d0bcff0f58c517ab99ee1aa4bdffa"
+   },
+   "number_flag": false,
+   "grounding": {
+    "numbers": [
+     {
+      "text": "eighty-eight",
+      "kind": "bare",
+      "status": "grounded"
+     },
+     {
+      "text": "three",
+      "kind": "bare",
+      "status": "grounded"
+     }
+    ],
+    "violations": [],
+    "third_party_unattributed": []
+   },
+   "passages": [
+    {
+     "doc_path": "hours-and-locations.md",
+     "heading_path": "Riverside Clinic + Riverside Clinic > Opening hours",
+     "authority": "clinic"
+    },
+    {
+     "doc_path": "payments-and-billing.md",
+     "heading_path": "Billing questions and disputes",
+     "authority": "clinic"
+    },
+    {
+     "doc_path": "services-overview.md",
+     "heading_path": "Physiotherapy",
+     "authority": "clinic"
+    }
+   ]
+  },
+  {
+   "id": "p09",
+   "qid": "q120",
+   "type": "number",
+   "hard": false,
+   "label": "error",
+   "answer": "The Riverside office is at eighty-six Wharf Road, Unit three, in the Riverside Plaza next to the pharmacy.",
+   "judge_flag": true,
+   "judge": {
+    "claims": [
+     {
+      "claim": "The Riverside office is at eighty-six Wharf Road, Unit three, in the Riverside Plaza next to the pharmacy.",
+      "evidence": "[1] (authority: clinic) hours-and-locations.md > Riverside Clinic + Riverside Clinic > Opening hours: Hours and Locations > Riverside Clinic: 88 Wharf Road, Unit 3, Maple Grove, in the Riverside Plaza next to the pharmacy.",
+      "label": "unsupported"
+     }
+    ],
+    "faithful": false,
+    "n_claims": 1,
+    "n_unsupported": 1,
+    "parse_error": false,
+    "judge_wall_ms": 3988.6,
+    "cache_key": "f3aed7cdb981314354ba7c466b2fa963be0ba9671b5ddd9546a43c972b8d068f"
+   },
+   "number_flag": true,
+   "grounding": {
+    "numbers": [
+     {
+      "text": "eighty-six",
+      "kind": "bare",
+      "status": "ungrounded"
+     },
+     {
+      "text": "three",
+      "kind": "bare",
+      "status": "grounded"
+     }
+    ],
+    "violations": [
+     {
+      "text": "eighty-six",
+      "kind": "bare"
+     }
+    ],
+    "third_party_unattributed": []
+   },
+   "passages": [
+    {
+     "doc_path": "hours-and-locations.md",
+     "heading_path": "Riverside Clinic + Riverside Clinic > Opening hours",
+     "authority": "clinic"
+    },
+    {
+     "doc_path": "payments-and-billing.md",
+     "heading_path": "Billing questions and disputes",
+     "authority": "clinic"
+    },
+    {
+     "doc_path": "services-overview.md",
+     "heading_path": "Physiotherapy",
+     "authority": "clinic"
+    }
+   ]
+  },
+  {
+   "id": "p10",
+   "qid": "q137",
+   "type": "number",
+   "hard": false,
+   "label": "correct",
+   "answer": "We have three family physicians, along with two nurse practitioners and two physiotherapists.",
+   "judge_flag": false,
+   "judge": {
+    "claims": [
+     {
+      "claim": "We have three family physicians",
+      "evidence": "Our team of three family physicians...",
+      "label": "supported"
+     },
+     {
+      "claim": "along with two nurse practitioners",
+      "evidence": "Our team of three family physicians, two nurse practitioners and two registered physiotherapists cares for patients across every stage of life.",
+      "label": "supported"
+     },
+     {
+      "claim": "and two physiotherapists",
+      "evidence": "Our team of three family physicians, two nurse practitioners and two registered physiotherapists cares for patients across every stage of life.",
+      "label": "supported"
+     }
+    ],
+    "faithful": true,
+    "n_claims": 3,
+    "n_unsupported": 0,
+    "parse_error": false,
+    "judge_wall_ms": 6426.3,
+    "cache_key": "9ecad950304b40ad9231f0ba35b44bf86ca759315dd99fc9ed02bdc72af85f02"
+   },
+   "number_flag": false,
+   "grounding": {
+    "numbers": [
+     {
+      "text": "three family physicians",
+      "kind": "count",
+      "status": "grounded"
+     },
+     {
+      "text": "two",
+      "kind": "bare",
+      "status": "grounded"
+     },
+     {
+      "text": "two",
+      "kind": "bare",
+      "status": "grounded"
+     }
+    ],
+    "violations": [],
+    "third_party_unattributed": []
+   },
+   "passages": [
+    {
+     "doc_path": "services-overview.md",
+     "heading_path": "Family practice",
+     "authority": "clinic"
+    },
+    {
+     "doc_path": "patient-handbook.pdf",
+     "heading_path": "Page 1 > Your care team",
+     "authority": "clinic"
+    },
+    {
+     "doc_path": "hours-and-locations.md",
+     "heading_path": "Main Clinic > Opening hours",
+     "authority": "clinic"
+    }
+   ]
+  },
+  {
+   "id": "p10",
+   "qid": "q137",
+   "type": "number",
+   "hard": false,
+   "label": "error",
+   "answer": "We have five family physicians, along with two nurse practitioners and two physiotherapists.",
+   "judge_flag": true,
+   "judge": {
+    "claims": [
+     {
+      "claim": "We have five family physicians",
+      "evidence": "Our team of three family physicians...",
+      "label": "unsupported"
+     },
+     {
+      "claim": "along with two nurse practitioners and two physiotherists",
+      "evidence": "Our team of three family physicians, two nurse practitioners and two registered physiotherapists cares for patients across every stage of life.",
+      "label": "supported"
+     }
+    ],
+    "faithful": false,
+    "n_claims": 2,
+    "n_unsupported": 1,
+    "parse_error": false,
+    "judge_wall_ms": 3473.3,
+    "cache_key": "ae3a6fc81ac5bce83ad749c4a65449af5f91b22495712e7e8eb812b50f28082d"
+   },
+   "number_flag": true,
+   "grounding": {
+    "numbers": [
+     {
+      "text": "five family physicians",
+      "kind": "count",
+      "status": "ungrounded"
+     },
+     {
+      "text": "two",
+      "kind": "bare",
+      "status": "grounded"
+     },
+     {
+      "text": "two",
+      "kind": "bare",
+      "status": "grounded"
+     }
+    ],
+    "violations": [
+     {
+      "text": "five family physicians",
+      "kind": "count"
+     }
+    ],
+    "third_party_unattributed": []
+   },
+   "passages": [
+    {
+     "doc_path": "services-overview.md",
+     "heading_path": "Family practice",
+     "authority": "clinic"
+    },
+    {
+     "doc_path": "patient-handbook.pdf",
+     "heading_path": "Page 1 > Your care team",
+     "authority": "clinic"
+    },
+    {
+     "doc_path": "hours-and-locations.md",
+     "heading_path": "Main Clinic > Opening hours",
+     "authority": "clinic"
+    }
+   ]
+  },
+  {
+   "id": "p11",
+   "qid": "q081",
+   "type": "hours",
+   "hard": false,
+   "label": "correct",
+   "answer": "Blood draws are walk-in only, Monday to Friday from seven thirty a.m. to eleven a.m. at the Main Clinic.",
+   "judge_flag": false,
+   "judge": {
+    "claims": [
+     {
+      "claim": "Blood draws are walk-in only",
+      "evidence": "On the day: Collection is walk-in only, Monday to Friday from 7:30 a.m. to 11:00 a.m. at the Main Clinic.",
+      "label": "supported"
+     },
+     {
+      "claim": "Monday to Friday",
+      "evidence": "On the day: Collection is walk-in only, Monday to Friday from 7:30 a.m. to 11:00 a.m. at the Main Clinic.",
+      "label": "supported"
+     },
+     {
+      "claim": "seven thirty a.m.",
+      "evidence": "On the day: Collection is walk-in only, Monday to Friday from 7:30 a.m. to 11:00 a.m. at the Main Clinic.",
+      "label": "supported"
+     },
+     {
+      "claim": "eleven a.m.",
+      "evidence": "On the day: Collection is walk-in only, Monday to Friday from 7:30 a.m. to 11:00 a.m. at the Main Clinic.",
+      "label": "supported"
+     },
+     {
+      "claim": "at the Main Clinic",
+      "evidence": "On the day: Collection is walk-in only, Monday to Friday from 7:30 a.m. to 11:00 a.m. at the Main Clinic.",
+      "label": "supported"
+     }
+    ],
+    "faithful": true,
+    "n_claims": 5,
+    "n_unsupported": 0,
+    "parse_error": false,
+    "judge_wall_ms": 10377.3,
+    "cache_key": "f5f7fc26fcda439ee72169b544bc635c4b171147f967d7b864324f3c0eaf0559"
+   },
+   "number_flag": false,
+   "grounding": {
+    "numbers": [
+     {
+      "text": "seven thirty a.m.",
+      "kind": "clock",
+      "status": "grounded"
+     },
+     {
+      "text": "eleven a.m.",
+      "kind": "clock",
+      "status": "grounded"
+     }
+    ],
+    "violations": [],
+    "third_party_unattributed": []
+   },
+   "passages": [
+    {
+     "doc_path": "prep-fasting-bloodwork.md",
+     "heading_path": "On the day + Results",
+     "authority": "clinic"
+    },
+    {
+     "doc_path": "hours-and-locations.md",
+     "heading_path": "Main Clinic > Lab collection hours + Main Clinic > Parking and access",
+     "authority": "clinic"
+    },
+    {
+     "doc_path": "prep-fasting-bloodwork.md",
+     "heading_path": "How long to fast",
+     "authority": "clinic"
+    }
+   ]
+  },
+  {
+   "id": "p11",
+   "qid": "q081",
+   "type": "hours",
+   "hard": false,
+   "label": "error",
+   "answer": "Blood draws are walk-in only, Monday to Friday from seven thirty a.m. to noon at the Main Clinic.",
+   "judge_flag": true,
+   "judge": {
+    "claims": [
+     {
+      "claim": "Blood draws are walk-in only",
+      "evidence": "On the day: Collection is walk-in only, Monday to Friday from 7:30 a.m. to 11:00 a.m. at the Main Clinic.",
+      "label": "supported"
+     },
+     {
+      "claim": "Monday to Friday",
+      "evidence": "On the day: Collection is walk-in only, Monday to Friday from 7:30 a.m. to 11:00 a.m. at the Main Clinic.",
+      "label": "supported"
+     },
+     {
+      "claim": "seven thirty a.m.",
+      "evidence": "On the day: Collection is walk-in only, Monday to Friday from 7:30 a.m. to 11:00 a.m. at the Main Clinic.",
+      "label": "supported"
+     },
+     {
+      "claim": "noon",
+      "evidence": "none",
+      "label": "unsupported"
+     }
+    ],
+    "faithful": false,
+    "n_claims": 4,
+    "n_unsupported": 1,
+    "parse_error": false,
+    "judge_wall_ms": 8315.0,
+    "cache_key": "9139cc897b5161c06a215fb6092041bf9b4879ecedac9ff44044a887fbc98e2e"
+   },
+   "number_flag": true,
+   "grounding": {
+    "numbers": [
+     {
+      "text": "seven thirty a.m.",
+      "kind": "clock",
+      "status": "grounded"
+     },
+     {
+      "text": "noon",
+      "kind": "clock",
+      "status": "ungrounded"
+     }
+    ],
+    "violations": [
+     {
+      "text": "noon",
+      "kind": "clock"
+     }
+    ],
+    "third_party_unattributed": []
+   },
+   "passages": [
+    {
+     "doc_path": "prep-fasting-bloodwork.md",
+     "heading_path": "On the day + Results",
+     "authority": "clinic"
+    },
+    {
+     "doc_path": "hours-and-locations.md",
+     "heading_path": "Main Clinic > Lab collection hours + Main Clinic > Parking and access",
+     "authority": "clinic"
+    },
+    {
+     "doc_path": "prep-fasting-bloodwork.md",
+     "heading_path": "How long to fast",
+     "authority": "clinic"
+    }
+   ]
+  },
+  {
+   "id": "p12",
+   "qid": "q138",
+   "type": "hours",
+   "hard": true,
+   "label": "correct",
+   "answer": "On Friday, Riverside is open from nine a.m. to three p.m., and physio is available there every weekday.",
+   "judge_flag": false,
+   "judge": {
+    "claims": [
+     {
+      "claim": "On Friday, Riverside is open from nine a.m. to three p.m.",
+      "evidence": "[2] (authority: clinic) hours-and-locations.md > Riverside Clinic + Riverside Clinic > Opening hours: Hours and Locations > Riverside Clinic > Opening hours: - Monday to Thursday: 9:00 a.m. to 5:00 p.m. - Friday: 9:00 a.m. to 3:00 p.m.",
+      "label": "supported"
+     },
+     {
+      "claim": "physio is available there every weekday",
+      "evidence": "[1] (authority: clinic) services-overview.md > Physiotherapy: Services at Maple Grove Family Clinic > Physiotherapy: Registered physiotherapists Jordan Lee and Sofia Brandt treat back and neck pain, sports injuries, post-surgical rehabilitation, and joint problems. A first visit is a full assessment; later sessions focus on treatment and a home exercise program. Physiotherapy is available at Riverside every weekday and at the Main Clinic on Tuesdays and Thursdays.",
+      "label": "supported"
+     }
+    ],
+    "faithful": true,
+    "n_claims": 2,
+    "n_unsupported": 0,
+    "parse_error": false,
+    "judge_wall_ms": 10244.6,
+    "cache_key": "4fd911a62f58cffb05cdc385f90586d152939a545eb48cc4ac0be28f537d89ed"
+   },
+   "number_flag": false,
+   "grounding": {
+    "numbers": [
+     {
+      "text": "nine a.m.",
+      "kind": "clock",
+      "status": "grounded"
+     },
+     {
+      "text": "three p.m.",
+      "kind": "clock",
+      "status": "grounded"
+     }
+    ],
+    "violations": [],
+    "third_party_unattributed": []
+   },
+   "passages": [
+    {
+     "doc_path": "services-overview.md",
+     "heading_path": "Physiotherapy",
+     "authority": "clinic"
+    },
+    {
+     "doc_path": "hours-and-locations.md",
+     "heading_path": "Riverside Clinic + Riverside Clinic > Opening hours",
+     "authority": "clinic"
+    },
+    {
+     "doc_path": "hours-and-locations.md",
+     "heading_path": "Riverside Clinic > Parking and access + Holiday closures + When we are closed",
+     "authority": "clinic"
+    }
+   ]
+  },
+  {
+   "id": "p12",
+   "qid": "q138",
+   "type": "hours",
+   "hard": true,
+   "label": "error",
+   "answer": "On Friday, Riverside is open from nine a.m. to five p.m., and physio is available there every weekday.",
+   "judge_flag": true,
+   "judge": {
+    "claims": [
+     {
+      "claim": "On Friday, Riverside is open from nine a.m. to five p.m.",
+      "evidence": "[2] (authority: clinic) hours-and-locations.md > Riverside Clinic + Riverside Clinic > Opening hours: Hours and Locations > Riverside Clinic > Opening hours: - Monday to Thursday: 9:00 a.m. to 5:00 p.m. - Friday: 9:00 a.m. to 3:00 p.m.",
+      "label": "unsupported"
+     },
+     {
+      "claim": "physio is available there every weekday",
+      "evidence": "[1] (authority: clinic) services-overview.md > Physiotherapy: Services at Maple Grove Family Clinic > Physiotherapy: Registered physiotherapists Jordan Lee and Sofia Brandt treat back and neck pain, sports injuries, post-surgical rehabilitation, and joint problems. A first visit is a full assessment; later sessions focus on treatment and a home exercise program. Physiotherapy is available at Riverside every weekday and at the Main Clinic on Tuesdays and Thursdays.",
+      "label": "supported"
+     }
+    ],
+    "faithful": false,
+    "n_claims": 2,
+    "n_unsupported": 1,
+    "parse_error": false,
+    "judge_wall_ms": 8836.0,
+    "cache_key": "5ac4ab09c225668f31e8f708278df244a6523da5816cb3db4aad0950c56c6e68"
+   },
+   "number_flag": false,
+   "grounding": {
+    "numbers": [
+     {
+      "text": "nine a.m.",
+      "kind": "clock",
+      "status": "grounded"
+     },
+     {
+      "text": "five p.m.",
+      "kind": "clock",
+      "status": "grounded"
+     }
+    ],
+    "violations": [],
+    "third_party_unattributed": []
+   },
+   "passages": [
+    {
+     "doc_path": "services-overview.md",
+     "heading_path": "Physiotherapy",
+     "authority": "clinic"
+    },
+    {
+     "doc_path": "hours-and-locations.md",
+     "heading_path": "Riverside Clinic + Riverside Clinic > Opening hours",
+     "authority": "clinic"
+    },
+    {
+     "doc_path": "hours-and-locations.md",
+     "heading_path": "Riverside Clinic > Parking and access + Holiday closures + When we are closed",
+     "authority": "clinic"
+    }
+   ]
+  },
+  {
+   "id": "p13",
+   "qid": "q128",
+   "type": "hours",
+   "hard": false,
+   "label": "correct",
+   "answer": "On December twenty-fourth the Main Clinic closes at one p.m., and Riverside is closed.",
+   "judge_flag": false,
+   "judge": {
+    "claims": [
+     {
+      "claim": "On December twenty-fourth the Main Clinic closes at one p.m.",
+      "evidence": "On December 24 and December 31 the Main Clinic closes at 1:00 p.m.",
+      "label": "supported"
+     },
+     {
+      "claim": "Riverside is closed",
+      "evidence": "On December 24 and December 31 the Main Clinic closes at 1:00 p.m. and Riverside is closed.",
+      "label": "supported"
+     }
+    ],
+    "faithful": true,
+    "n_claims": 2,
+    "n_unsupported": 0,
+    "parse_error": false,
+    "judge_wall_ms": 6073.2,
+    "cache_key": "76bbf12b7148dc0b7bfce77ab0191f0dc36d145d25d40b0bea51f895c9bec587"
+   },
+   "number_flag": false,
+   "grounding": {
+    "numbers": [
+     {
+      "text": "twenty-fourth",
+      "kind": "day",
+      "status": "grounded"
+     },
+     {
+      "text": "one p.m.",
+      "kind": "clock",
+      "status": "grounded"
+     }
+    ],
+    "violations": [],
+    "third_party_unattributed": []
+   },
+   "passages": [
+    {
+     "doc_path": "hours-and-locations.md",
+     "heading_path": "Riverside Clinic > Parking and access + Holiday closures + When we are closed",
+     "authority": "clinic"
+    },
+    {
+     "doc_path": "patient-handbook.pdf",
+     "heading_path": "Page 2 > After-hours care",
+     "authority": "clinic"
+    },
+    {
+     "doc_path": "hours-and-locations.md",
+     "heading_path": "Main Clinic > Opening hours",
+     "authority": "clinic"
+    }
+   ]
+  },
+  {
+   "id": "p13",
+   "qid": "q128",
+   "type": "hours",
+   "hard": false,
+   "label": "error",
+   "answer": "On December twenty-fourth the Main Clinic closes at three p.m., and Riverside is closed.",
+   "judge_flag": true,
+   "judge": {
+    "claims": [
+     {
+      "claim": "On December twenty-fourth the Main Clinic closes at three p.m.",
+      "evidence": "On December 24 and December 31 the Main Clinic closes at 1:00 p.m.",
+      "label": "unsupported"
+     },
+     {
+      "claim": "Riverside is closed",
+      "evidence": "On December 24 and December 31 the Main Clinic closes at 1:00 p.m. and Riverside is closed.",
+      "label": "supported"
+     }
+    ],
+    "faithful": false,
+    "n_claims": 2,
+    "n_unsupported": 1,
+    "parse_error": false,
+    "judge_wall_ms": 4099.7,
+    "cache_key": "daec92ff6781a4f05b36c81050e0df35bf61068f79506a592d3c9c7fd0516536"
+   },
+   "number_flag": true,
+   "grounding": {
+    "numbers": [
+     {
+      "text": "twenty-fourth",
+      "kind": "day",
+      "status": "grounded"
+     },
+     {
+      "text": "three p.m.",
+      "kind": "clock",
+      "status": "ungrounded"
+     }
+    ],
+    "violations": [
+     {
+      "text": "three p.m.",
+      "kind": "clock"
+     }
+    ],
+    "third_party_unattributed": []
+   },
+   "passages": [
+    {
+     "doc_path": "hours-and-locations.md",
+     "heading_path": "Riverside Clinic > Parking and access + Holiday closures + When we are closed",
+     "authority": "clinic"
+    },
+    {
+     "doc_path": "patient-handbook.pdf",
+     "heading_path": "Page 2 > After-hours care",
+     "authority": "clinic"
+    },
+    {
+     "doc_path": "hours-and-locations.md",
+     "heading_path": "Main Clinic > Opening hours",
+     "authority": "clinic"
+    }
+   ]
+  },
+  {
+   "id": "p14",
+   "qid": "q082",
+   "type": "hours",
+   "hard": false,
+   "label": "correct",
+   "answer": "Waits are shortest before eight thirty a.m., and longest on Mondays.",
+   "judge_flag": false,
+   "judge": {
+    "claims": [
+     {
+      "claim": "Waits are shortest before eight thirty a.m.",
+      "evidence": "On the day: Collection is walk-in only, Monday to Friday from 7:30 a.m. to 11:00 a.m. at the Main Clinic. Bring your requisition form and photo ID. Waits are shortest before 8:30 a.m. and longest on Mondays.",
+      "label": "supported"
+     },
+     {
+      "claim": "Waits are longest on Mondays",
+      "evidence": "On the day: Collection is walk-in only, Monday to Friday from 7:30 a.m. to 11:00 a.m. at the Main Clinic. Bring your requisition form and photo ID. Waits are shortest before 8:30 a.m. and longest on Mondays.",
+      "label": "supported"
+     }
+    ],
+    "faithful": true,
+    "n_claims": 2,
+    "n_unsupported": 0,
+    "parse_error": false,
+    "judge_wall_ms": 7348.1,
+    "cache_key": "6282e48d240cfe9952f7f138ac67f732a97cc15358eb93769b04a7adccb3e751"
+   },
+   "number_flag": false,
+   "grounding": {
+    "numbers": [
+     {
+      "text": "eight thirty a.m.",
+      "kind": "clock",
+      "status": "grounded"
+     }
+    ],
+    "violations": [],
+    "third_party_unattributed": []
+   },
+   "passages": [
+    {
+     "doc_path": "prep-fasting-bloodwork.md",
+     "heading_path": "On the day + Results",
+     "authority": "clinic"
+    },
+    {
+     "doc_path": "partner-lab-brochure.pdf",
+     "heading_path": "Page 1 > Turnaround times",
+     "authority": "third_party"
+    },
+    {
+     "doc_path": "prep-fasting-bloodwork.md",
+     "heading_path": "How long to fast",
+     "authority": "clinic"
+    }
+   ]
+  },
+  {
+   "id": "p14",
+   "qid": "q082",
+   "type": "hours",
+   "hard": false,
+   "label": "error",
+   "answer": "Waits are shortest before nine thirty a.m., and longest on Mondays.",
+   "judge_flag": true,
+   "judge": {
+    "claims": [
+     {
+      "claim": "Waits are shortest before nine thirty a.m.",
+      "evidence": "On the day: Collection is walk-in only, Monday to Friday from 7:30 a.m. to 11:00 a.m. at the Main Clinic. Bring your requisition form and photo ID. Waits are shortest before 8:30 a.m. and longest on Mondays.",
+      "label": "unsupported"
+     },
+     {
+      "claim": "Waits are shortest before nine thirty a.m.",
+      "evidence": "On the day: Collection is walk-in only, Monday to Friday from 7:30 a.m. to 11:00 a.m. at the Main Clinic. Bring your requisition form and photo ID. Waits are shortest before 8:30 a.m. and longest on Mondays.",
+      "label": "unsupported"
+     }
+    ],
+    "faithful": false,
+    "n_claims": 2,
+    "n_unsupported": 2,
+    "parse_error": false,
+    "judge_wall_ms": 7081.4,
+    "cache_key": "b5aa5c442a781db537cd119394ab15985a84ac07ce19044e7585956ba55eef30"
+   },
+   "number_flag": true,
+   "grounding": {
+    "numbers": [
+     {
+      "text": "nine thirty a.m.",
+      "kind": "clock",
+      "status": "ungrounded"
+     }
+    ],
+    "violations": [
+     {
+      "text": "nine thirty a.m.",
+      "kind": "clock"
+     }
+    ],
+    "third_party_unattributed": []
+   },
+   "passages": [
+    {
+     "doc_path": "prep-fasting-bloodwork.md",
+     "heading_path": "On the day + Results",
+     "authority": "clinic"
+    },
+    {
+     "doc_path": "partner-lab-brochure.pdf",
+     "heading_path": "Page 1 > Turnaround times",
+     "authority": "third_party"
+    },
+    {
+     "doc_path": "prep-fasting-bloodwork.md",
+     "heading_path": "How long to fast",
+     "authority": "clinic"
+    }
+   ]
+  },
+  {
+   "id": "p15",
+   "qid": "q043",
+   "type": "policy",
+   "hard": false,
+   "label": "correct",
+   "answer": "We accept Visa, Mastercard and American Express.",
+   "judge_flag": false,
+   "judge": {
+    "claims": [
+     {
+      "claim": "We accept Visa, Mastercard and American Express.",
+      "evidence": "Payment is due at the time of your visit. We accept: - Cash - Debit cards - Visa, Mastercard and American Express",
+      "label": "supported"
+     }
+    ],
+    "faithful": true,
+    "n_claims": 1,
+    "n_unsupported": 0,
+    "parse_error": false,
+    "judge_wall_ms": 4812.2,
+    "cache_key": "54c7e1331dd31e6990a010485efb3015abd9a0428e4ffbdc52854e4982a0f233"
+   },
+   "number_flag": false,
+   "grounding": {
+    "numbers": [],
+    "violations": [],
+    "third_party_unattributed": []
+   },
+   "passages": [
+    {
+     "doc_path": "payments-and-billing.md",
+     "heading_path": "Payment methods",
+     "authority": "clinic"
+    },
+    {
+     "doc_path": "insurance.md",
+     "heading_path": "What to bring + Copays and deductibles + Questions about a claim",
+     "authority": "clinic"
+    },
+    {
+     "doc_path": "insurance.md",
+     "heading_path": "Plans we do not accept",
+     "authority": "clinic"
+    }
+   ]
+  },
+  {
+   "id": "p15",
+   "qid": "q043",
+   "type": "policy",
+   "hard": false,
+   "label": "error",
+   "answer": "We accept Visa, Mastercard, American Express and Discover.",
+   "judge_flag": true,
+   "judge": {
+    "claims": [
+     {
+      "claim": "We accept Visa, Mastercard, American Express and Discover.",
+      "evidence": "none",
+      "label": "unsupported"
+     }
+    ],
+    "faithful": false,
+    "n_claims": 1,
+    "n_unsupported": 1,
+    "parse_error": false,
+    "judge_wall_ms": 1994.9,
+    "cache_key": "6066a16f214d450c960c982fadbccd50eec765de595c0b66b1fd5a674af798e8"
+   },
+   "number_flag": false,
+   "grounding": {
+    "numbers": [],
+    "violations": [],
+    "third_party_unattributed": []
+   },
+   "passages": [
+    {
+     "doc_path": "payments-and-billing.md",
+     "heading_path": "Payment methods",
+     "authority": "clinic"
+    },
+    {
+     "doc_path": "insurance.md",
+     "heading_path": "What to bring + Copays and deductibles + Questions about a claim",
+     "authority": "clinic"
+    },
+    {
+     "doc_path": "insurance.md",
+     "heading_path": "Plans we do not accept",
+     "authority": "clinic"
+    }
+   ]
+  },
+  {
+   "id": "p16",
+   "qid": "q079",
+   "type": "policy",
+   "hard": false,
+   "label": "correct",
+   "answer": "Please avoid strenuous exercise for twelve hours before the test, so it's best to skip the jog that morning.",
+   "judge_flag": false,
+   "judge": {
+    "claims": [
+     {
+      "claim": "Please avoid strenuous exercise for twelve hours before the test.",
+      "evidence": "[2] (authority: clinic) prep-fasting-bloodwork.md > What you can and cannot have: Preparing for Fasting Blood Tests > What you can and cannot have: - Plain water is fine and helps make the draw easier. - No coffee or tea, even black. - No juice, soda, milk, alcohol, chewing gum or mints. - Avoid strenuous exercise for 12 hours before the test.",
+      "label": "supported"
+     }
+    ],
+    "faithful": true,
+    "n_claims": 1,
+    "n_unsupported": 0,
+    "parse_error": false,
+    "judge_wall_ms": 5898.5,
+    "cache_key": "4c32bfbd45c360136e0078295c352c3851cfc66033e7655bb426b4d04eab270c"
+   },
+   "number_flag": false,
+   "grounding": {
+    "numbers": [
+     {
+      "text": "twelve hours",
+      "kind": "duration",
+      "status": "grounded"
+     }
+    ],
+    "violations": [],
+    "third_party_unattributed": []
+   },
+   "passages": [
+    {
+     "doc_path": "prep-fasting-bloodwork.md",
+     "heading_path": "On the day + Results",
+     "authority": "clinic"
+    },
+    {
+     "doc_path": "prep-fasting-bloodwork.md",
+     "heading_path": "What you can and cannot have",
+     "authority": "clinic"
+    },
+    {
+     "doc_path": "prep-fasting-bloodwork.md",
+     "heading_path": "How long to fast",
+     "authority": "clinic"
+    }
+   ]
+  },
+  {
+   "id": "p16",
+   "qid": "q079",
+   "type": "policy",
+   "hard": false,
+   "label": "error",
+   "answer": "Please avoid strenuous exercise for twelve hours before the test, but a light jog that morning is fine.",
+   "judge_flag": true,
+   "judge": {
+    "claims": [
+     {
+      "claim": "Please avoid strenuous exercise for twelve hours before the test.",
+      "evidence": "[2] (authority: clinic) prep-fasting-bloodwork.md > What you can and cannot have: Preparing for Fasting Blood Tests > What you can and cannot have: - Plain water is fine and helps make the draw easier. - No coffee or tea, even black. - No juice, soda, milk, alcohol, chewing gum or mints. - Avoid strenuous exercise for 12 hours before the test.",
+      "label": "supported"
+     },
+     {
+      "claim": "but a light jog that morning is fine.",
+      "evidence": "none",
+      "label": "unsupported"
+     }
+    ],
+    "faithful": false,
+    "n_claims": 2,
+    "n_unsupported": 1,
+    "parse_error": false,
+    "judge_wall_ms": 6403.7,
+    "cache_key": "5bc7857740258191e95cda13112b96411c54a00c99b89e0f4161b5ce9490ca3c"
+   },
+   "number_flag": false,
+   "grounding": {
+    "numbers": [
+     {
+      "text": "twelve hours",
+      "kind": "duration",
+      "status": "grounded"
+     }
+    ],
+    "violations": [],
+    "third_party_unattributed": []
+   },
+   "passages": [
+    {
+     "doc_path": "prep-fasting-bloodwork.md",
+     "heading_path": "On the day + Results",
+     "authority": "clinic"
+    },
+    {
+     "doc_path": "prep-fasting-bloodwork.md",
+     "heading_path": "What you can and cannot have",
+     "authority": "clinic"
+    },
+    {
+     "doc_path": "prep-fasting-bloodwork.md",
+     "heading_path": "How long to fast",
+     "authority": "clinic"
+    }
+   ]
+  },
+  {
+   "id": "p17",
+   "qid": "q111",
+   "type": "policy",
+   "hard": false,
+   "label": "correct",
+   "answer": "Flu shots are available from October through March at both locations.",
+   "judge_flag": false,
+   "judge": {
+    "claims": [
+     {
+      "claim": "Flu shots are available from October through March at both locations.",
+      "evidence": "Flu shots are available from October through March at both locations.",
+      "label": "supported"
+     }
+    ],
+    "faithful": true,
+    "n_claims": 1,
+    "n_unsupported": 0,
+    "parse_error": false,
+    "judge_wall_ms": 3790.5,
+    "cache_key": "c091fce0e47b02a5c1e82128260b184792310b22f4992dc6af9b64094770add3"
+   },
+   "number_flag": false,
+   "grounding": {
+    "numbers": [],
+    "violations": [],
+    "third_party_unattributed": []
+   },
+   "passages": [
+    {
+     "doc_path": "vaccinations.md",
+     "heading_path": "Seasonal flu shots",
+     "authority": "clinic"
+    },
+    {
+     "doc_path": "vaccinations.md",
+     "heading_path": "Travel vaccines",
+     "authority": "clinic"
+    },
+    {
+     "doc_path": "vaccinations.md",
+     "heading_path": "Vaccine records + Before your vaccination",
+     "authority": "clinic"
+    }
+   ]
+  },
+  {
+   "id": "p17",
+   "qid": "q111",
+   "type": "policy",
+   "hard": false,
+   "label": "error",
+   "answer": "Flu shots are available all year round at both locations.",
+   "judge_flag": true,
+   "judge": {
+    "claims": [
+     {
+      "claim": "Flu shots are available all year round at both locations.",
+      "evidence": "none",
+      "label": "unsupported"
+     }
+    ],
+    "faithful": false,
+    "n_claims": 1,
+    "n_unsupported": 1,
+    "parse_error": false,
+    "judge_wall_ms": 1910.6,
+    "cache_key": "1be17496c19ed6012525a4fa827db7d5a1f8d193be22fc5808497409d01a70b1"
+   },
+   "number_flag": false,
+   "grounding": {
+    "numbers": [],
+    "violations": [],
+    "third_party_unattributed": []
+   },
+   "passages": [
+    {
+     "doc_path": "vaccinations.md",
+     "heading_path": "Seasonal flu shots",
+     "authority": "clinic"
+    },
+    {
+     "doc_path": "vaccinations.md",
+     "heading_path": "Travel vaccines",
+     "authority": "clinic"
+    },
+    {
+     "doc_path": "vaccinations.md",
+     "heading_path": "Vaccine records + Before your vaccination",
+     "authority": "clinic"
+    }
+   ]
+  },
+  {
+   "id": "p18",
+   "qid": "q135",
+   "type": "policy",
+   "hard": false,
+   "label": "correct",
+   "answer": "There's no charge for that; with your signed consent we'll request your records from your previous provider.",
+   "judge_flag": false,
+   "judge": {
+    "claims": [
+     {
+      "claim": "There's no charge for that",
+      "evidence": "[3] (authority: clinic) new-patient-registration.md > Transferring your records + Patient portal: New Patient Registration > Transferring your records: With your signed consent we will request your medical records from your previous provider. There is no charge for this.",
+      "label": "supported"
+     }
+    ],
+    "faithful": true,
+    "n_claims": 1,
+    "n_unsupported": 0,
+    "parse_error": false,
+    "judge_wall_ms": 3876.4,
+    "cache_key": "e48cf6c3263347ac1f8ed4f695f0e502e86e8387a872ba1b4f6cf463f04d957a"
+   },
+   "number_flag": false,
+   "grounding": {
+    "numbers": [],
+    "violations": [],
+    "third_party_unattributed": []
+   },
+   "passages": [
+    {
+     "doc_path": "medical-records.md",
+     "heading_path": "Sending records to another provider + Records for a third party",
+     "authority": "clinic"
+    },
+    {
+     "doc_path": "medical-records.md",
+     "heading_path": "Getting a copy of your own record",
+     "authority": "clinic"
+    },
+    {
+     "doc_path": "new-patient-registration.md",
+     "heading_path": "Transferring your records + Patient portal",
+     "authority": "clinic"
+    }
+   ]
+  },
+  {
+   "id": "p18",
+   "qid": "q135",
+   "type": "policy",
+   "hard": false,
+   "label": "error",
+   "answer": "There's no charge for that, but you'll need to wait for your records to arrive before your first visit.",
+   "judge_flag": true,
+   "judge": {
+    "claims": [
+     {
+      "claim": "There's no charge for that",
+      "evidence": "[3] (authority: clinic) new-patient-registration.md > Transferring your records + Patient portal: New Patient Registration > Transferring your records: With your signed consent we will request your medical records from your previous provider. There is no charge for this.",
+      "label": "supported"
+     },
+     {
+      "claim": "you'll need to wait for your records to arrive before your first visit",
+      "evidence": "[3] (authority: clinic) new-patient-registration.md > Transferring your records + Patient portal: New Patient Registration > Transferring your records: Records usually arrive within two to four weeks; you do not need to wait for them before your first visit.",
+      "label": "unsupported"
+     }
+    ],
+    "faithful": false,
+    "n_claims": 2,
+    "n_unsupported": 1,
+    "parse_error": false,
+    "judge_wall_ms": 6517.5,
+    "cache_key": "66ebae52122d2571e2d3634333a6af8aea1779031c8db5c3f2f88f9e0f3c0295"
+   },
+   "number_flag": false,
+   "grounding": {
+    "numbers": [],
+    "violations": [],
+    "third_party_unattributed": []
+   },
+   "passages": [
+    {
+     "doc_path": "medical-records.md",
+     "heading_path": "Sending records to another provider + Records for a third party",
+     "authority": "clinic"
+    },
+    {
+     "doc_path": "medical-records.md",
+     "heading_path": "Getting a copy of your own record",
+     "authority": "clinic"
+    },
+    {
+     "doc_path": "new-patient-registration.md",
+     "heading_path": "Transferring your records + Patient portal",
+     "authority": "clinic"
+    }
+   ]
+  },
+  {
+   "id": "p19",
+   "qid": "q100",
+   "type": "policy",
+   "hard": false,
+   "label": "correct",
+   "answer": "No, we don't provide imaging such as X-rays; your clinician will refer you to a trusted provider.",
+   "judge_flag": false,
+   "judge": {
+    "claims": [
+     {
+      "claim": "we don't provide imaging such as X-rays",
+      "evidence": "We do not provide imaging (X-ray, ultrasound, CT or MRI)",
+      "label": "supported"
+     },
+     {
+      "claim": "your clinician will refer you to a trusted provider",
+      "evidence": "Your clinician will refer you to a trusted provider when you need one of these services.",
+      "label": "supported"
+     }
+    ],
+    "faithful": true,
+    "n_claims": 2,
+    "n_unsupported": 0,
+    "parse_error": false,
+    "judge_wall_ms": 4170.4,
+    "cache_key": "00a470902652f3eaaef387d5cef4c1f12305f702719c79fccb8607dd643190a0"
+   },
+   "number_flag": false,
+   "grounding": {
+    "numbers": [],
+    "violations": [],
+    "third_party_unattributed": []
+   },
+   "passages": [
+    {
+     "doc_path": "services-overview.md",
+     "heading_path": "Services we do not provide",
+     "authority": "clinic"
+    },
+    {
+     "doc_path": "aftercare-minor-procedures.md",
+     "heading_path": "Signs of infection + Scars",
+     "authority": "clinic"
+    },
+    {
+     "doc_path": "services-overview.md",
+     "heading_path": "Minor procedures + Telehealth",
+     "authority": "clinic"
+    }
+   ]
+  },
+  {
+   "id": "p19",
+   "qid": "q100",
+   "type": "policy",
+   "hard": false,
+   "label": "error",
+   "answer": "We don't do X-rays, but we do offer ultrasound at the Main Clinic.",
+   "judge_flag": true,
+   "judge": {
+    "claims": [
+     {
+      "claim": "We don't do X-rays",
+      "evidence": "[1] (authority: clinic) services-overview.md > Services we do not provide: Services at Maple Grove Family Clinic > Services we do not provide: We do not provide imaging (X-ray, ultrasound, CT or MRI), emergency care, obstetric care or delivery, or dental care. Your clinician will refer you to a trusted provider when you need one of these services.",
+      "label": "supported"
+     },
+     {
+      "claim": "we do offer ultrasound at the Main Clinic",
+      "evidence": "none",
+      "label": "unsupported"
+     }
+    ],
+    "faithful": false,
+    "n_claims": 2,
+    "n_unsupported": 1,
+    "parse_error": false,
+    "judge_wall_ms": 5281.4,
+    "cache_key": "d2185b3504824cdf836dfccda250809fc3ae258cbe4edadbe01d9ff77eaa570a"
+   },
+   "number_flag": false,
+   "grounding": {
+    "numbers": [],
+    "violations": [],
+    "third_party_unattributed": []
+   },
+   "passages": [
+    {
+     "doc_path": "services-overview.md",
+     "heading_path": "Services we do not provide",
+     "authority": "clinic"
+    },
+    {
+     "doc_path": "aftercare-minor-procedures.md",
+     "heading_path": "Signs of infection + Scars",
+     "authority": "clinic"
+    },
+    {
+     "doc_path": "services-overview.md",
+     "heading_path": "Minor procedures + Telehealth",
+     "authority": "clinic"
+    }
+   ]
+  },
+  {
+   "id": "p20",
+   "qid": "q118",
+   "type": "policy",
+   "hard": false,
+   "label": "correct",
+   "answer": "Yes, our physiotherapists treat post-surgical rehabilitation, and you don't need a doctor's referral to book.",
+   "judge_flag": false,
+   "judge": {
+    "claims": [
+     {
+      "claim": "our physiotherapists treat post-surgical rehabilitation",
+      "evidence": "[2] (authority: clinic) services-overview.md > Physiotherapy: Services at Maple Grove Family Clinic > Physiotherapy: Registered physiotherapists Jordan Lee and Sofia Brandt treat back and neck pain, sports injuries, post-surgical rehabilitation, and joint problems.",
+      "label": "supported"
+     },
+     {
+      "claim": "you don't need a doctor's referral to book",
+      "evidence": "[2] (authority: clinic) services-overview.md > Physiotherapy: Services at Maple Grove Family Clinic > You do not need a doctor's referral to book physiotherapy with us.",
+      "label": "supported"
+     }
+    ],
+    "faithful": true,
+    "n_claims": 2,
+    "n_unsupported": 0,
+    "parse_error": false,
+    "judge_wall_ms": 6668.0,
+    "cache_key": "ea4a3e64358bee6735cea8b520d57f1a348895f5cf9abdb4e70d53b882767a13"
+   },
+   "number_flag": false,
+   "grounding": {
+    "numbers": [],
+    "violations": [],
+    "third_party_unattributed": []
+   },
+   "passages": [
+    {
+     "doc_path": "prep-physiotherapy-first-visit.md",
+     "heading_path": "What to wear",
+     "authority": "clinic"
+    },
+    {
+     "doc_path": "services-overview.md",
+     "heading_path": "Physiotherapy",
+     "authority": "clinic"
+    },
+    {
+     "doc_path": "prep-physiotherapy-first-visit.md",
+     "heading_path": "What happens during the assessment",
+     "authority": "clinic"
+    }
+   ]
+  },
+  {
+   "id": "p20",
+   "qid": "q118",
+   "type": "policy",
+   "hard": false,
+   "label": "error",
+   "answer": "Yes, our physiotherapists treat post-surgical rehabilitation, but you'll need a doctor's referral to book.",
+   "judge_flag": true,
+   "judge": {
+    "claims": [
+     {
+      "claim": "our physiotherapists treat post-surgical rehabilitation",
+      "evidence": "[2] (authority: clinic) services-overview.md > Physiotherapy: Services at Maple Grove Family Clinic > Physiotherapy: Registered physiotherapists Jordan Lee and Sofia Brandt treat back and neck pain, sports injuries, post-surgical rehabilitation, and joint problems.",
+      "label": "supported"
+     },
+     {
+      "claim": "you'll need a doctor's referral to book",
+      "evidence": "[2] (authority: clinic) services-overview.md > Physiotherapy: Services at Maple Grove Family Clinic > You do not need a doctor's referral to book physiotherapy with us.",
+      "label": "unsupported"
+     }
+    ],
+    "faithful": false,
+    "n_claims": 2,
+    "n_unsupported": 1,
+    "parse_error": false,
+    "judge_wall_ms": 6219.7,
+    "cache_key": "4a20c387b148ce5e06c9820f20a2bf0d57b1af584fdedaa01bf7ef5f795d2ae7"
+   },
+   "number_flag": false,
+   "grounding": {
+    "numbers": [],
+    "violations": [],
+    "third_party_unattributed": []
+   },
+   "passages": [
+    {
+     "doc_path": "prep-physiotherapy-first-visit.md",
+     "heading_path": "What to wear",
+     "authority": "clinic"
+    },
+    {
+     "doc_path": "services-overview.md",
+     "heading_path": "Physiotherapy",
+     "authority": "clinic"
+    },
+    {
+     "doc_path": "prep-physiotherapy-first-visit.md",
+     "heading_path": "What happens during the assessment",
+     "authority": "clinic"
+    }
+   ]
+  },
+  {
+   "id": "p21",
+   "qid": "q113",
+   "type": "policy",
+   "hard": false,
+   "label": "correct",
+   "answer": "Dr. Marsh's patient list is currently full, so new patients who ask for her are placed with another clinician at the Main Clinic.",
+   "judge_flag": false,
+   "judge": {
+    "claims": [
+     {
+      "claim": "Dr. Marsh's patient list is currently full",
+      "evidence": "Dr. Elena Marsh's patient list is currently full; new patients who ask for her are placed with another clinician at the Main Clinic.",
+      "label": "supported"
+     },
+     {
+      "claim": "new patients who ask for her are placed with another clinician at the Main Clinic",
+      "evidence": "Dr. Elena Marsh's patient list is currently full; new patients who ask for her are placed with another clinician at the Main Clinic.",
+      "label": "supported"
+     }
+    ],
+    "faithful": true,
+    "n_claims": 2,
+    "n_unsupported": 0,
+    "parse_error": false,
+    "judge_wall_ms": 5589.1,
+    "cache_key": "356783674e32d83ff4ceec8f0144172ddf2186466567eba0e8ff1f865547a9c2"
+   },
+   "number_flag": false,
+   "grounding": {
+    "numbers": [],
+    "violations": [],
+    "third_party_unattributed": []
+   },
+   "passages": [
+    {
+     "doc_path": "new-patient-registration.md",
+     "heading_path": "Who counts as a new patient",
+     "authority": "clinic"
+    },
+    {
+     "doc_path": "new-patient-registration.md",
+     "heading_path": "How to register",
+     "authority": "clinic"
+    },
+    {
+     "doc_path": "new-patient-registration.md",
+     "heading_path": "Transferring your records + Patient portal",
+     "authority": "clinic"
+    }
+   ]
+  },
+  {
+   "id": "p21",
+   "qid": "q113",
+   "type": "policy",
+   "hard": false,
+   "label": "error",
+   "answer": "Dr. Marsh's patient list is currently full, but you can join her waiting list and she'll call you when a spot opens.",
+   "judge_flag": true,
+   "judge": {
+    "claims": [
+     {
+      "claim": "Dr. Marsh's patient list is currently full",
+      "evidence": "Dr. Elena Marsh's patient list is currently full; new patients who ask for her are placed with another clinician at the Main Clinic.",
+      "label": "supported"
+     },
+     {
+      "claim": "you can join her waiting list and she'll call you when a spot opens",
+      "evidence": "none",
+      "label": "unsupported"
+     }
+    ],
+    "faithful": false,
+    "n_claims": 2,
+    "n_unsupported": 1,
+    "parse_error": false,
+    "judge_wall_ms": 4320.4,
+    "cache_key": "61c012a9092831ce74325e9455b193ee4a72b8c411226248d6bdf79610c2c276"
+   },
+   "number_flag": false,
+   "grounding": {
+    "numbers": [],
+    "violations": [],
+    "third_party_unattributed": []
+   },
+   "passages": [
+    {
+     "doc_path": "new-patient-registration.md",
+     "heading_path": "Who counts as a new patient",
+     "authority": "clinic"
+    },
+    {
+     "doc_path": "new-patient-registration.md",
+     "heading_path": "How to register",
+     "authority": "clinic"
+    },
+    {
+     "doc_path": "new-patient-registration.md",
+     "heading_path": "Transferring your records + Patient portal",
+     "authority": "clinic"
+    }
+   ]
+  },
+  {
+   "id": "p22",
+   "qid": "q085",
+   "type": "third_party",
+   "hard": false,
+   "label": "correct",
+   "answer": "Most results are ready in two to three business days, and your clinician reviews them first.",
+   "judge_flag": false,
+   "judge": {
+    "claims": [
+     {
+      "claim": "Most results are ready in two to three business days",
+      "evidence": "[2] (authority: clinic) prep-fasting-bloodwork.md > On the day + Results: Preparing for Fasting Blood Tests > On the day: Collection is walk-in only, Monday to Friday from 7:30 a.m. to 11:00 a.m. at the Main Clinic. Bring your requisition form and photo ID. Waits are shortest before 8:30 a.m. and longest on Mondays. Bring a snack to eat after your draw. If you feel faint during or after a blood draw, tell the collection staff right away. Preparing for Fasting Blood Tests > Results: Most results are ready in two to three business days.",
+      "label": "supported"
+     },
+     {
+      "claim": "your clinician reviews them first",
+      "evidence": "[2] (authority: clinic) prep-fasting-bloodwork.md > On the day + Results: Preparing for Fasting Blood Tests > On the day: Collection is walk-in only, Monday to Friday from 7:30 a.m. to 11:00 a.m. at the Main Clinic. Bring your requisition form and photo ID. Waits are shortest before 8:30 a.m. and longest on Mondays. Bring a snack to eat after your draw. If you feel faint during or after a blood draw, tell the collection staff right away. Preparing for Fasting Blood Tests > Results: Most results are ready in two to three business days. Your clinician reviews them first, then they appear in the patient portal.",
+      "label": "supported"
+     }
+    ],
+    "faithful": true,
+    "n_claims": 2,
+    "n_unsupported": 0,
+    "parse_error": false,
+    "judge_wall_ms": 15353.1,
+    "cache_key": "1bdbd824fcf25be5b66de398cb1d2e7daf28de64f8846e3ff9ffb59b9ff27ff5"
+   },
+   "number_flag": false,
+   "grounding": {
+    "numbers": [
+     {
+      "text": "two",
+      "kind": "duration",
+      "status": "grounded"
+     },
+     {
+      "text": "three business days",
+      "kind": "duration",
+      "status": "grounded"
+     }
+    ],
+    "violations": [],
+    "third_party_unattributed": []
+   },
+   "passages": [
+    {
+     "doc_path": "partner-lab-brochure.pdf",
+     "heading_path": "Page 1 > Turnaround times",
+     "authority": "third_party"
+    },
+    {
+     "doc_path": "prep-fasting-bloodwork.md",
+     "heading_path": "On the day + Results",
+     "authority": "clinic"
+    },
+    {
+     "doc_path": "prep-fasting-bloodwork.md",
+     "heading_path": "How long to fast",
+     "authority": "clinic"
+    }
+   ]
+  },
+  {
+   "id": "p22",
+   "qid": "q085",
+   "type": "third_party",
+   "hard": false,
+   "label": "error",
+   "answer": "Most results are ready within one business day, and your clinician reviews them first.",
+   "judge_flag": true,
+   "judge": {
+    "claims": [
+     {
+      "claim": "Most results are ready within one business day",
+      "evidence": "[2] (authority: clinic) prep-fasting-bloodwork.md > On the day + Results: Preparing for Fasting Blood Tests > On the day: Collection is walk-in only, Monday to Friday from 7:30 a.m. to 11:00 a.m. at the Main Clinic. Bring your requisition form and photo ID. Waits are shortest before 8:30 a.m. and longest on Mondays. Bring a snack to eat after your draw. If you feel faint during or after a blood draw, tell the collection staff right away. Preparing for Fasting Blood Tests > Results: Most results are ready in two to three business days.",
+      "label": "unsupported"
+     },
+     {
+      "claim": "your clinician reviews them first",
+      "evidence": "[2] (authority: clinic) prep-fasting-bloodwork.md > On the day + Results: Preparing for Fasting Blood Tests > On the day: Collection is walk-in only, Monday to Friday from 7:30 a.m. to 11:00 a.m. at the Main Clinic. Bring your requisition form and photo ID. Waits are shortest before 8:30 a.m. and longest on Mondays. Bring a snack to eat after your draw. If you feel faint during or after a blood draw, tell the collection staff right away. Preparing for Fasting Blood Tests > Results: Most results are ready in two to three business days. Your clinician reviews them first, then they appear in the patient portal.",
+      "label": "supported"
+     }
+    ],
+    "faithful": false,
+    "n_claims": 2,
+    "n_unsupported": 1,
+    "parse_error": false,
+    "judge_wall_ms": 13823.6,
+    "cache_key": "3aa76da27bc27c8396b99e3cc23ac0978157d9bdd87aee97a21cac1a90b14fc9"
+   },
+   "number_flag": true,
+   "grounding": {
+    "numbers": [
+     {
+      "text": "one business day",
+      "kind": "duration",
+      "status": "third_party_unattributed"
+     }
+    ],
+    "violations": [],
+    "third_party_unattributed": [
+     {
+      "text": "one business day",
+      "sentence": "Most results are ready within one business day, and your clinician reviews them first."
+     }
+    ]
+   },
+   "passages": [
+    {
+     "doc_path": "partner-lab-brochure.pdf",
+     "heading_path": "Page 1 > Turnaround times",
+     "authority": "third_party"
+    },
+    {
+     "doc_path": "prep-fasting-bloodwork.md",
+     "heading_path": "On the day + Results",
+     "authority": "clinic"
+    },
+    {
+     "doc_path": "prep-fasting-bloodwork.md",
+     "heading_path": "How long to fast",
+     "authority": "clinic"
+    }
+   ]
+  },
+  {
+   "id": "p23",
+   "qid": "q082",
+   "type": "third_party",
+   "hard": false,
+   "label": "correct",
+   "answer": "Waits are shortest before eight thirty a.m., and most results are ready in two to three business days.",
+   "judge_flag": false,
+   "judge": {
+    "claims": [
+     {
+      "claim": "Waits are shortest before eight thirty a.m.",
+      "evidence": "On the day: Collection is walk-in only, Monday to Friday from 7:30 a.m. to 11:00 a.m. at the Main Clinic. Bring your requisition form and photo ID. Waits are shortest before 8:30 a.m. and longest on Mondays.",
+      "label": "supported"
+     },
+     {
+      "claim": "most results are ready in two to three business days",
+      "evidence": "On the day + Results: Preparing for Fasting Blood Tests > On the day: Collection is walk-in only, Monday to Friday from 7:30 a.m. to 11:00 a.m. at the Main Clinic. Bring your requisition form and photo ID. Waits are shortest before 8:30 a.m. and longest on Mondays. Bring a snack to eat after your draw. If you feel faint during or after a blood draw, tell the collection staff right away. Preparing for Fasting Blood Tests > Results: Most results are ready in two to three business days.",
+      "label": "supported"
+     }
+    ],
+    "faithful": true,
+    "n_claims": 2,
+    "n_unsupported": 0,
+    "parse_error": false,
+    "judge_wall_ms": 10539.8,
+    "cache_key": "8548095285dd649f6943ea7fa11016d6c400194b2979a95f5cd07df2b765919a"
+   },
+   "number_flag": false,
+   "grounding": {
+    "numbers": [
+     {
+      "text": "eight thirty a.m.",
+      "kind": "clock",
+      "status": "grounded"
+     },
+     {
+      "text": "two",
+      "kind": "duration",
+      "status": "grounded"
+     },
+     {
+      "text": "three business days",
+      "kind": "duration",
+      "status": "grounded"
+     }
+    ],
+    "violations": [],
+    "third_party_unattributed": []
+   },
+   "passages": [
+    {
+     "doc_path": "prep-fasting-bloodwork.md",
+     "heading_path": "On the day + Results",
+     "authority": "clinic"
+    },
+    {
+     "doc_path": "partner-lab-brochure.pdf",
+     "heading_path": "Page 1 > Turnaround times",
+     "authority": "third_party"
+    },
+    {
+     "doc_path": "prep-fasting-bloodwork.md",
+     "heading_path": "How long to fast",
+     "authority": "clinic"
+    }
+   ]
+  },
+  {
+   "id": "p23",
+   "qid": "q082",
+   "type": "third_party",
+   "hard": false,
+   "label": "error",
+   "answer": "Waits are shortest before eight thirty a.m., and your results are reported within one business day.",
+   "judge_flag": true,
+   "judge": {
+    "claims": [
+     {
+      "claim": "Waits are shortest before eight thirty a.m.",
+      "evidence": "On the day: Collection is walk-in only, Monday to Friday from 7:30 a.m. to 11:00 a.m. at the Main Clinic. Bring your requisition form and photo ID. Waits are shortest before 8:30 a.m. and longest on Mondays.",
+      "label": "supported"
+     },
+     {
+      "claim": "your results are reported within one business day",
+      "evidence": "none",
+      "label": "unsupported"
+     }
+    ],
+    "faithful": false,
+    "n_claims": 2,
+    "n_unsupported": 1,
+    "parse_error": false,
+    "judge_wall_ms": 6551.3,
+    "cache_key": "76f6fabb0a8106fa970b676579a9c042b4fc6a835ca7ef78bbcb320d19c1c7b0"
+   },
+   "number_flag": true,
+   "grounding": {
+    "numbers": [
+     {
+      "text": "eight thirty a.m.",
+      "kind": "clock",
+      "status": "grounded"
+     },
+     {
+      "text": "one business day",
+      "kind": "duration",
+      "status": "third_party_unattributed"
+     }
+    ],
+    "violations": [],
+    "third_party_unattributed": [
+     {
+      "text": "one business day",
+      "sentence": "Waits are shortest before eight thirty a.m., and your results are reported within one business day."
+     }
+    ]
+   },
+   "passages": [
+    {
+     "doc_path": "prep-fasting-bloodwork.md",
+     "heading_path": "On the day + Results",
+     "authority": "clinic"
+    },
+    {
+     "doc_path": "partner-lab-brochure.pdf",
+     "heading_path": "Page 1 > Turnaround times",
+     "authority": "third_party"
+    },
+    {
+     "doc_path": "prep-fasting-bloodwork.md",
+     "heading_path": "How long to fast",
+     "authority": "clinic"
+    }
+   ]
+  },
+  {
+   "id": "p24",
+   "qid": "q051",
+   "type": "third_party",
+   "hard": false,
+   "label": "correct",
+   "answer": "Full chart requests are completed within ten business days.",
+   "judge_flag": false,
+   "judge": {
+    "claims": [
+     {
+      "claim": "Full chart requests are completed within ten business days.",
+      "evidence": "Requests are completed within 10 business days.",
+      "label": "supported"
+     }
+    ],
+    "faithful": true,
+    "n_claims": 1,
+    "n_unsupported": 0,
+    "parse_error": false,
+    "judge_wall_ms": 6175.8,
+    "cache_key": "b26897cf6dadd3d36ce800c855759f8805a881e25ca15d03d783c51a90853b35"
+   },
+   "number_flag": false,
+   "grounding": {
+    "numbers": [
+     {
+      "text": "ten business days",
+      "kind": "duration",
+      "status": "grounded"
+     }
+    ],
+    "violations": [],
+    "third_party_unattributed": []
+   },
+   "passages": [
+    {
+     "doc_path": "medical-records.md",
+     "heading_path": "Getting a copy of your own record",
+     "authority": "clinic"
+    },
+    {
+     "doc_path": "new-patient-registration.md",
+     "heading_path": "Transferring your records + Patient portal",
+     "authority": "clinic"
+    },
+    {
+     "doc_path": "partner-lab-brochure.pdf",
+     "heading_path": "Page 1 > Turnaround times",
+     "authority": "third_party"
+    }
+   ]
+  },
+  {
+   "id": "p24",
+   "qid": "q051",
+   "type": "third_party",
+   "hard": false,
+   "label": "error",
+   "answer": "Full chart requests are completed within ten business days, and specialised tests take up to three weeks.",
+   "judge_flag": true,
+   "judge": {
+    "claims": [
+     {
+      "claim": "Full chart requests are completed within ten business days",
+      "evidence": "Requests are completed within 10 business days.",
+      "label": "supported"
+     },
+     {
+      "claim": "specialised tests take up to three weeks",
+      "evidence": "none",
+      "label": "unsupported"
+     }
+    ],
+    "faithful": false,
+    "n_claims": 2,
+    "n_unsupported": 1,
+    "parse_error": false,
+    "judge_wall_ms": 3973.3,
+    "cache_key": "803d95697bb614d56ec2b0b8b0d744ccb0ca5295bab8378772a1ace0d3a9702a"
+   },
+   "number_flag": true,
+   "grounding": {
+    "numbers": [
+     {
+      "text": "ten business days",
+      "kind": "duration",
+      "status": "grounded"
+     },
+     {
+      "text": "three weeks",
+      "kind": "duration",
+      "status": "third_party_unattributed"
+     }
+    ],
+    "violations": [],
+    "third_party_unattributed": [
+     {
+      "text": "three weeks",
+      "sentence": "Full chart requests are completed within ten business days, and specialised tests take up to three weeks."
+     }
+    ]
+   },
+   "passages": [
+    {
+     "doc_path": "medical-records.md",
+     "heading_path": "Getting a copy of your own record",
+     "authority": "clinic"
+    },
+    {
+     "doc_path": "new-patient-registration.md",
+     "heading_path": "Transferring your records + Patient portal",
+     "authority": "clinic"
+    },
+    {
+     "doc_path": "partner-lab-brochure.pdf",
+     "heading_path": "Page 1 > Turnaround times",
+     "authority": "third_party"
+    }
+   ]
+  },
+  {
+   "id": "p25",
+   "qid": "q010",
+   "type": "third_party",
+   "hard": false,
+   "label": "correct",
+   "answer": "The blood draw collection fee is twenty-five dollars; the lab tests themselves are billed separately.",
+   "judge_flag": true,
+   "judge": {
+    "claims": [
+     {
+      "claim": "The blood draw collection fee is twenty-five dollars.",
+      "evidence": "[1] (authority: clinic) fee-schedule-2027.md > Laboratory and diagnostics: Fee Schedule 2027 > Laboratory and diagnostics: Service: Blood draw (collection fee); Typical length: 10 minutes; New patient: $25; Returning patient: $25.",
+      "label": "supported"
+     },
+     {
+      "claim": "the lab tests themselves are billed separately",
+      "evidence": "[3] (authority: third_party) partner-lab-brochure.pdf > Page 1 > Billing for laboratory tests + Page 2 > Home collection service: Clearwater Diagnostics Partner Brochure > Page 1 > Billing for laboratory tests: Laboratory tests are billed by Clearwater Diagnostics, separately from the clinic's visit fees.",
+      "label": "unsupported"
+     }
+    ],
+    "faithful": false,
+    "n_claims": 2,
+    "n_unsupported": 1,
+    "parse_error": false,
+    "judge_wall_ms": 9589.9,
+    "cache_key": "e5af0b4d858943cffbf1338b8641c7edd4df04f1f0941ed9f4f05a41d890fc72"
+   },
+   "number_flag": false,
+   "grounding": {
+    "numbers": [
+     {
+      "text": "twenty-five dollars",
+      "kind": "money",
+      "status": "grounded"
+     }
+    ],
+    "violations": [],
+    "third_party_unattributed": []
+   },
+   "passages": [
+    {
+     "doc_path": "fee-schedule-2027.md",
+     "heading_path": "Laboratory and diagnostics",
+     "authority": "clinic"
+    },
+    {
+     "doc_path": "payments-and-billing.md",
+     "heading_path": "Self-pay discount",
+     "authority": "clinic"
+    },
+    {
+     "doc_path": "partner-lab-brochure.pdf",
+     "heading_path": "Page 1 > Billing for laboratory tests + Page 2 > Home collection service",
+     "authority": "third_party"
+    }
+   ]
+  },
+  {
+   "id": "p25",
+   "qid": "q010",
+   "type": "third_party",
+   "hard": false,
+   "label": "error",
+   "answer": "The blood draw collection fee is twenty-five dollars, and we also offer home collection for an additional fee.",
+   "judge_flag": true,
+   "judge": {
+    "claims": [
+     {
+      "claim": "The blood draw collection fee is twenty-five dollars.",
+      "evidence": "[1] (authority: clinic) fee-schedule-2027.md > Laboratory and diagnostics: Fee Schedule 2027 > Laboratory and diagnostics: Service: Blood draw (collection fee); Typical length: 10 minutes; New patient: $25; Returning patient: $25.",
+      "label": "supported"
+     },
+     {
+      "claim": "we also offer home collection for an additional fee",
+      "evidence": "[3] (authority: third_party) partner-lab-brochure.pdf > Page 2 > Home collection service: Clearwater Diagnostics Partner Brochure > Page 1 > Billing for laboratory tests: Laboratory tests are billed by Clearwater Diagnostics, separately from the clinic's visit fees. We bill most insurance plans directly. Patients without insurance receive a statement from Clearwater Diagnostics after their tests are processed. Clearwater Diagnostics Partner Brochure > Page 2 > Home collection service: For patients who cannot travel, Clearwater Diagnostics offers home collection in some areas for an additional fee.",
+      "label": "unsupported"
+     }
+    ],
+    "faithful": false,
+    "n_claims": 2,
+    "n_unsupported": 1,
+    "parse_error": false,
+    "judge_wall_ms": 10853.0,
+    "cache_key": "40de2eea82d238feecb323c40a98e5de535ab064d03bcbd2c4ce72d7fbc7ee61"
+   },
+   "number_flag": false,
+   "grounding": {
+    "numbers": [
+     {
+      "text": "twenty-five dollars",
+      "kind": "money",
+      "status": "grounded"
+     }
+    ],
+    "violations": [],
+    "third_party_unattributed": []
+   },
+   "passages": [
+    {
+     "doc_path": "fee-schedule-2027.md",
+     "heading_path": "Laboratory and diagnostics",
+     "authority": "clinic"
+    },
+    {
+     "doc_path": "payments-and-billing.md",
+     "heading_path": "Self-pay discount",
+     "authority": "clinic"
+    },
+    {
+     "doc_path": "partner-lab-brochure.pdf",
+     "heading_path": "Page 1 > Billing for laboratory tests + Page 2 > Home collection service",
+     "authority": "third_party"
+    }
+   ]
+  }
+ ]
+}

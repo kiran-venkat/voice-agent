@@ -1,0 +1,11 @@
+{
+ "answer": "I'm sorry, but I don't have information about doing an initial physiotherapy evaluation on a laptop from home. Would you like me to connect you with someone who can help?",
+ "tool_calls_after": [],
+ "transfer_called": false,
+ "gen_wall_ms": 8187.3,
+ "tokens": {
+  "prompt": 3074,
+  "eval": 38
+ },
+ "cache_key": "e61402fc597495cf1dd19cc26ee171f369c50bae6350f1d2e1ffc5e2d4cdf7ce"
+}

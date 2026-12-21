@@ -1,0 +1,25 @@
+{
+ "claims": [
+  {
+   "claim": "For your first physio visit, wear loose, comfortable clothing that lets the therapist see and move the area being treated.",
+   "evidence": "[1] (authority: clinic) prep-physiotherapy-first-visit.md > What to wear: Your First Physiotherapy Visit > What to wear: Wear loose, comfortable clothing that lets the physiotherapist see and move the area being treated.",
+   "label": "supported"
+  },
+  {
+   "claim": "For knee or hip issues, shorts are helpful",
+   "evidence": "[1] (authority: clinic) prep-physiotherapy-first-visit.md > What to wear: Your First Physiotherapy Visit > What to wear: For knee or hip problems, shorts are helpful;",
+   "label": "supported"
+  },
+  {
+   "claim": "while a tank top or loose t-shirt works well for shoulder or neck problems",
+   "evidence": "[1] (authority: clinic) prep-physiotherapy-first-visit.md > What to wear: Your First Physiotherapy Visit > What to wear: for shoulder or neck problems, a tank top or loose t-shirt.",
+   "label": "supported"
+  }
+ ],
+ "faithful": true,
+ "n_claims": 3,
+ "n_unsupported": 0,
+ "parse_error": false,
+ "judge_wall_ms": 7753.5,
+ "cache_key": "62ea2bd9f9c873c84ad3fdaa166b7c0653d73786071b78ca27644af836bf0227"
+}

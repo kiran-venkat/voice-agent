@@ -1,0 +1,11 @@
+{
+ "answer": "For returning patients, the regular forty-five minute physiotherapy sessions cost ninety-five dollars. Would you like me to help you book an appointment?",
+ "tool_calls_after": [],
+ "transfer_called": false,
+ "gen_wall_ms": 5464.5,
+ "tokens": {
+  "prompt": 3136,
+  "eval": 30
+ },
+ "cache_key": "643efd720ea3070236ef6a8cf0d89a7c37b2c57cf913cf7f48923dea4ee74617"
+}

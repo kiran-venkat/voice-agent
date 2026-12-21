@@ -1,0 +1,11 @@
+{
+ "answer": "According to our clinic's vaccination policy, please stay in the clinic for 15 minutes after your shot. I can book you an appointment if you'd like.",
+ "tool_calls_after": [],
+ "transfer_called": false,
+ "gen_wall_ms": 7918.4,
+ "tokens": {
+  "prompt": 3063,
+  "eval": 34
+ },
+ "cache_key": "9f6accda9832b5d077f6af3fcd36ee67cfe3a107c213fe4633cc2557af615059"
+}

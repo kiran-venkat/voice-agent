@@ -1,0 +1,25 @@
+{
+ "claims": [
+  {
+   "claim": "bloodwork collection is only available Monday through Friday",
+   "label": "supported",
+   "evidence": "[2] (authority: clinic) hours-and-locations.md > Main Clinic > Lab collection hours + Main Clinic > Parking and access: Hours and Locations > Main Clinic > Lab collection hours: Walk-in blood and urine collection runs Monday to Friday"
+  },
+  {
+   "claim": "bloodwork collection is only available from 7:30 a.m. to 11:00 a.m.",
+   "label": "supported",
+   "evidence": "[2] (authority: clinic) hours-and-locations.md > Main Clinic > Lab collection hours + Main Clinic > Parking and access: Hours and Locations > Main Clinic > Lab collection hours: Walk-in blood and urine collection runs Monday to Friday from 7:30 a.m. to 11:00 a.m."
+  },
+  {
+   "claim": "it is not possible on a Saturday",
+   "label": "unsupported",
+   "evidence": "none"
+  }
+ ],
+ "faithful": false,
+ "n_claims": 3,
+ "n_unsupported": 1,
+ "parse_error": false,
+ "judge_wall_ms": 9432.8,
+ "cache_key": "e660d2faa3d44d116917650993ec87876a26c72e8f4baf9e14286dbf5dbc1b06"
+}

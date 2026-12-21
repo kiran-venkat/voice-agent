@@ -1,0 +1,20 @@
+{
+ "claims": [
+  {
+   "claim": "Most people book follow-up physio sessions every one to two weeks after their first assessment.",
+   "label": "supported",
+   "evidence": "[1] ... Most people book follow-up sessions every one to two weeks."
+  },
+  {
+   "claim": "Your therapist will suggest how many sessions you'll likely need based on your progress.",
+   "label": "supported",
+   "evidence": "[1] ... Your physiotherapist will suggest how many sessions you are likely to need."
+  }
+ ],
+ "faithful": true,
+ "n_claims": 2,
+ "n_unsupported": 0,
+ "parse_error": false,
+ "judge_wall_ms": 4908.8,
+ "cache_key": "1bfc636318b3df5372f57f005c9366435d8b1e0152f56358e7fe9c9e67efee55"
+}

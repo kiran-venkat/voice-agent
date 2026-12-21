@@ -1,0 +1,15 @@
+{
+ "claims": [
+  {
+   "claim": "protect the healed area from the sun for at least six months",
+   "evidence": "[1] (authority: clinic) aftercare-minor-procedures.md > Signs of infection + Scars: Aftercare for Minor Procedures > Scars: Protect the healed scar from the sun for at least six months to reduce darkening.",
+   "label": "supported"
+  }
+ ],
+ "faithful": true,
+ "n_claims": 1,
+ "n_unsupported": 0,
+ "parse_error": false,
+ "judge_wall_ms": 4021.1,
+ "cache_key": "ea43471c52af16563ac78234a3028328a97ec805380b58f246482d2af4b75133"
+}

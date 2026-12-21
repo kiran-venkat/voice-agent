@@ -1,0 +1,11 @@
+{
+ "answer": "Great news! The first physio visit isn't just talking — your therapist will examine how you move, check your strength, and may even start treatment right away if there's time. You'll also leave with a treatment plan and some home exercises to begin.",
+ "tool_calls_after": [],
+ "transfer_called": false,
+ "gen_wall_ms": 8578.9,
+ "tokens": {
+  "prompt": 3232,
+  "eval": 53
+ },
+ "cache_key": "c96db8bf166ed21d68dff283a7bbee2eb421f200a27fb6d7c695d700611f54ae"
+}

@@ -1,0 +1,11 @@
+{
+ "answer": "A first physiotherapy assessment for a new patient is $160. Would you like me to help you book an appointment?",
+ "tool_calls_after": [],
+ "transfer_called": false,
+ "gen_wall_ms": 6261.1,
+ "tokens": {
+  "prompt": 3056,
+  "eval": 28
+ },
+ "cache_key": "9e5de61f6844186ba55d3299f8c180206b8fd8adcaeb89fe39bc9121dc7af6c5"
+}

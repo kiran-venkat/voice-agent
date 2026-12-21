@@ -1,0 +1,20 @@
+{
+ "claims": [
+  {
+   "claim": "For fasting blood tests, most results are ready in two to three business days.",
+   "label": "supported",
+   "evidence": "[2] ... Most results are ready in two to three business days."
+  },
+  {
+   "claim": "Your clinician reviews them first before they appear in your patient portal.",
+   "label": "supported",
+   "evidence": "[2] ... Your clinician reviews them first, then they appear in the patient portal."
+  }
+ ],
+ "faithful": true,
+ "n_claims": 2,
+ "n_unsupported": 0,
+ "parse_error": false,
+ "judge_wall_ms": 6513.6,
+ "cache_key": "417ff8989894c4e23cd3ed1920ff4ac8274fe6e83b69ded273118c6ee0c32727"
+}

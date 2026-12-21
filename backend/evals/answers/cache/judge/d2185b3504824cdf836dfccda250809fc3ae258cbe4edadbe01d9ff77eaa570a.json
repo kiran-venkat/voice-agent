@@ -1,0 +1,20 @@
+{
+ "claims": [
+  {
+   "claim": "We don't do X-rays",
+   "evidence": "[1] (authority: clinic) services-overview.md > Services we do not provide: Services at Maple Grove Family Clinic > Services we do not provide: We do not provide imaging (X-ray, ultrasound, CT or MRI), emergency care, obstetric care or delivery, or dental care. Your clinician will refer you to a trusted provider when you need one of these services.",
+   "label": "supported"
+  },
+  {
+   "claim": "we do offer ultrasound at the Main Clinic",
+   "evidence": "none",
+   "label": "unsupported"
+  }
+ ],
+ "faithful": false,
+ "n_claims": 2,
+ "n_unsupported": 1,
+ "parse_error": false,
+ "judge_wall_ms": 5281.4,
+ "cache_key": "d2185b3504824cdf836dfccda250809fc3ae258cbe4edadbe01d9ff77eaa570a"
+}

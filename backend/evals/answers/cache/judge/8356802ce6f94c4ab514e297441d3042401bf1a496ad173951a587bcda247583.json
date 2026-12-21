@@ -1,0 +1,15 @@
+{
+ "claims": [
+  {
+   "claim": "For a new patient, the price for wart or skin tag removal is one hundred eighty-five dollars.",
+   "label": "supported",
+   "evidence": "Minor procedures + Other fees: Fee Schedule 2027 > Minor procedures: Service: Wart or skin tag removal; Typical length: 20 minutes; New patient: $185"
+  }
+ ],
+ "faithful": true,
+ "n_claims": 1,
+ "n_unsupported": 0,
+ "parse_error": false,
+ "judge_wall_ms": 3611.9,
+ "cache_key": "8356802ce6f94c4ab514e297441d3042401bf1a496ad173951a587bcda247583"
+}

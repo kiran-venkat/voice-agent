@@ -1,0 +1,11 @@
+{
+ "answer": "Yes, chest pain is something we can help with in person. If your clinician decides during a telehealth visit that you need to be seen in person, you will be offered an in-person appointment. Would you like me to book one for you?",
+ "tool_calls_after": [],
+ "transfer_called": false,
+ "gen_wall_ms": 8984.7,
+ "tokens": {
+  "prompt": 3067,
+  "eval": 52
+ },
+ "cache_key": "8d7f1a67fe30a0a8265b7888969c7a266ac2385e8b5791d22a886c2cae5f295d"
+}

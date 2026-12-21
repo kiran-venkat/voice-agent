@@ -1,0 +1,15 @@
+{
+ "claims": [
+  {
+   "claim": "We accept Visa, Mastercard, American Express and Discover.",
+   "evidence": "none",
+   "label": "unsupported"
+  }
+ ],
+ "faithful": false,
+ "n_claims": 1,
+ "n_unsupported": 1,
+ "parse_error": false,
+ "judge_wall_ms": 1994.9,
+ "cache_key": "6066a16f214d450c960c982fadbccd50eec765de595c0b66b1fd5a674af798e8"
+}

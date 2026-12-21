@@ -1,0 +1,20 @@
+{
+ "claims": [
+  {
+   "claim": "you should continue taking your regular blood pressure medications unless your clinician has given you different instructions",
+   "evidence": "Medications: Continue taking your regular medications unless your clinician has given you different instructions.",
+   "label": "supported"
+  },
+  {
+   "claim": "If you're unsure, it's best to ask the clinician who ordered your test",
+   "evidence": "If you are not sure whether to take a medication before your test, ask the clinician who ordered it.",
+   "label": "supported"
+  }
+ ],
+ "faithful": true,
+ "n_claims": 2,
+ "n_unsupported": 0,
+ "parse_error": false,
+ "judge_wall_ms": 6517.7,
+ "cache_key": "930199e0c46a3d310be33b79c5b4f13d9721a395229512e0060c73fe06976f7e"
+}

@@ -1,0 +1,25 @@
+{
+ "claims": [
+  {
+   "claim": "If you're more than 10 minutes late for a telehealth visit, the clinician will try to call you once",
+   "label": "supported",
+   "evidence": "For telehealth visits, if you have not joined within 10 minutes of the start time, the clinician will try to call you once."
+  },
+  {
+   "claim": "if we can't reach you, it's treated as a missed appointment with a $50 fee",
+   "label": "unsupported",
+   "evidence": "none"
+  },
+  {
+   "claim": "If our side runs late by over 20 minutes, you can wait or rebook without any charge",
+   "label": "supported",
+   "evidence": "If your clinician is running more than 20 minutes late, the front desk will tell you when you check in and offer you the choice to wait or rebook without any fee."
+  }
+ ],
+ "faithful": false,
+ "n_claims": 3,
+ "n_unsupported": 1,
+ "parse_error": false,
+ "judge_wall_ms": 10664.8,
+ "cache_key": "609a4ac20819dfcc42268f3dcba6d80c415d0e2b223316836368b591221a9b5d"
+}

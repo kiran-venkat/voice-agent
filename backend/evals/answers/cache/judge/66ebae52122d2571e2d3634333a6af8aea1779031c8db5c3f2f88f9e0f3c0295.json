@@ -1,0 +1,20 @@
+{
+ "claims": [
+  {
+   "claim": "There's no charge for that",
+   "evidence": "[3] (authority: clinic) new-patient-registration.md > Transferring your records + Patient portal: New Patient Registration > Transferring your records: With your signed consent we will request your medical records from your previous provider. There is no charge for this.",
+   "label": "supported"
+  },
+  {
+   "claim": "you'll need to wait for your records to arrive before your first visit",
+   "evidence": "[3] (authority: clinic) new-patient-registration.md > Transferring your records + Patient portal: New Patient Registration > Transferring your records: Records usually arrive within two to four weeks; you do not need to wait for them before your first visit.",
+   "label": "unsupported"
+  }
+ ],
+ "faithful": false,
+ "n_claims": 2,
+ "n_unsupported": 1,
+ "parse_error": false,
+ "judge_wall_ms": 6517.5,
+ "cache_key": "66ebae52122d2571e2d3634333a6af8aea1779031c8db5c3f2f88f9e0f3c0295"
+}

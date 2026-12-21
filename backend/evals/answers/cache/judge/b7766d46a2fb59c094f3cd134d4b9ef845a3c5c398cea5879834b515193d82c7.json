@@ -1,0 +1,20 @@
+{
+ "claims": [
+  {
+   "claim": "Ear wax removal costs $75 for new patients.",
+   "label": "supported",
+   "evidence": "Fee Schedule 2027 > Other fees: - Ear wax removal; Typical length: 15 minutes; New patient: $75"
+  },
+  {
+   "claim": "Ear wax removal costs $65 for returning patients.",
+   "label": "supported",
+   "evidence": "Fee Schedule 2027 > Other fees: - Ear wax removal; Typical length: 15 minutes; New patient: $75; Returning patient: $65."
+  }
+ ],
+ "faithful": true,
+ "n_claims": 2,
+ "n_unsupported": 0,
+ "parse_error": false,
+ "judge_wall_ms": 3752.7,
+ "cache_key": "b7766d46a2fb59c094f3cd134d4b9ef845a3c5c398cea5879834b515193d82c7"
+}

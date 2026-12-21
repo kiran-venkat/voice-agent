@@ -1,0 +1,15 @@
+{
+ "claims": [
+  {
+   "claim": "Ear wax removal costs $75 for new patients or $65 for returning patients.",
+   "evidence": "[1] (authority: clinic) fee-schedule-2027.md > Minor procedures + Other fees: Fee Schedule 2027 > Minor procedures: Service: Wart or skin tag removal; Typical length: 20 minutes; New patient: $185; Returning patient: $165. Service: Wound repair with stitches; Typical length: 30 minutes; New patient: $260; Returning patient: $230. Service: Stitch removal; Typical length: 10 minutes; New patient: $55; Returning patient: $40. Service: Ear wax removal; Typical length: 15 minutes; New patient: $75; Returning patient: $65.",
+   "label": "supported"
+  }
+ ],
+ "faithful": true,
+ "n_claims": 1,
+ "n_unsupported": 0,
+ "parse_error": false,
+ "judge_wall_ms": 5942.8,
+ "cache_key": "0d9a1c1d46bb4e94b42431e743b599103c48d198b278359823958f4d99f3a4f3"
+}

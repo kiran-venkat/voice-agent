@@ -1,0 +1,20 @@
+{
+ "claims": [
+  {
+   "claim": "Pinecrest Senior Advantage plan is accepted.",
+   "label": "supported",
+   "evidence": "[1] ... - Pinecrest Senior Advantage"
+  },
+  {
+   "claim": "The Pinecrest Senior Advantage plan is a PPO or EPO plan.",
+   "label": "unsupported",
+   "evidence": "none"
+  }
+ ],
+ "faithful": false,
+ "n_claims": 2,
+ "n_unsupported": 1,
+ "parse_error": false,
+ "judge_wall_ms": 8276.1,
+ "cache_key": "506a605f127de00ee908884c87245a2a91097a565bab27631d9012569fca3f90"
+}

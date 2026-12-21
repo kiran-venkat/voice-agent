@@ -1,0 +1,11 @@
+{
+ "answer": "I'm sorry, but I don't have information about which button to press for refills. Would you like me to connect you with someone who can help?",
+ "tool_calls_after": [],
+ "transfer_called": false,
+ "gen_wall_ms": 4295.8,
+ "tokens": {
+  "prompt": 3055,
+  "eval": 33
+ },
+ "cache_key": "e9676e38d4a5e244c87fd2d99f386c6699916c589636a3ef5df1777741197a6f"
+}

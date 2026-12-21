@@ -1,0 +1,20 @@
+{
+ "claims": [
+  {
+   "claim": "The blood draw collection fee is twenty-five dollars.",
+   "label": "supported",
+   "evidence": "[1] ... New patient: $25; Returning patient: $25."
+  },
+  {
+   "claim": "the lab tests themselves are billed separately.",
+   "label": "supported",
+   "evidence": "[1] Laboratory test fees are charged by our partner laboratory and may appear on a separate bill."
+  }
+ ],
+ "faithful": true,
+ "n_claims": 2,
+ "n_unsupported": 0,
+ "parse_error": false,
+ "judge_wall_ms": 4011.5,
+ "cache_key": "9fc38d3861bf3974dbe2ecc0ddc13d77a302abcef582c65e54533628efe617d1"
+}

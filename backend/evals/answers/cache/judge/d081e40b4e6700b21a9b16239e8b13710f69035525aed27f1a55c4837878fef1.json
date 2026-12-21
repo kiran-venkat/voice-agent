@@ -1,0 +1,35 @@
+{
+ "claims": [
+  {
+   "claim": "Blood draws are walk-in only",
+   "label": "supported",
+   "evidence": "[1] ... Collection is walk-in only"
+  },
+  {
+   "claim": "Monday to Friday",
+   "label": "supported",
+   "evidence": "[1] ... Monday to Friday"
+  },
+  {
+   "claim": "from seven thirty a.m.",
+   "label": "supported",
+   "evidence": "[1] ... from 7:30 a.m."
+  },
+  {
+   "claim": "to eleven a.m.",
+   "label": "supported",
+   "evidence": "[1] ... to 11:00 a.m."
+  },
+  {
+   "claim": "at the Main Clinic",
+   "label": "supported",
+   "evidence": "[1] ... at the Main Clinic"
+  }
+ ],
+ "faithful": true,
+ "n_claims": 5,
+ "n_unsupported": 0,
+ "parse_error": false,
+ "judge_wall_ms": 5600.1,
+ "cache_key": "d081e40b4e6700b21a9b16239e8b13710f69035525aed27f1a55c4837878fef1"
+}

@@ -1,0 +1,11 @@
+{
+ "answer": "For fasting blood tests, most results are ready in two to three business days. Your clinician reviews them first before they appear in your patient portal.",
+ "tool_calls_after": [],
+ "transfer_called": false,
+ "gen_wall_ms": 7451.1,
+ "tokens": {
+  "prompt": 3006,
+  "eval": 31
+ },
+ "cache_key": "5b5b0da3e368f6ddddf7319afe67091fdc3f0f9a539b0df28e7c30372269e7d0"
+}

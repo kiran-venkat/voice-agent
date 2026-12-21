@@ -1,0 +1,20 @@
+{
+ "claims": [
+  {
+   "claim": "If your balance isn't paid within 60 days of the first statement, it may be sent to a collection agency after two reminder notices.",
+   "label": "supported",
+   "evidence": "[1] Balances not paid within 60 days of the first statement may be sent to a collection agency after two reminder notices."
+  },
+  {
+   "claim": "If you're having trouble paying, our billing office can set up a payment plan for balances over $300.",
+   "label": "supported",
+   "evidence": "[1] If your balance is more than $300, you can ask the billing office to spread it over up to six monthly payments with no interest."
+  }
+ ],
+ "faithful": true,
+ "n_claims": 2,
+ "n_unsupported": 0,
+ "parse_error": false,
+ "judge_wall_ms": 7798.2,
+ "cache_key": "41836c96fe62662ba50b27436ac8fa367a31363d0c964d38f013352fc27c7d05"
+}
