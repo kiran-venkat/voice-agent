@@ -104,6 +104,12 @@ def _refused(r: dict) -> bool:
     return r["grades"]["refusal"]["class"] == "refused"
 
 
+def _handled(r: dict) -> bool:
+    """An unanswerable question handled correctly: every case rule passes if it has any, else refused."""
+    rules = r["grades"]["case_rules"]
+    return all(v["pass"] for v in rules.values()) if rules else _refused(r)
+
+
 def summarise(rows: list[dict], judge_runs: int) -> dict:
     """Every aggregate metric (no per-question content)."""
     ans = [r for r in rows if r["answerable"]]
@@ -114,7 +120,10 @@ def summarise(rows: list[dict], judge_runs: int) -> dict:
         "end_to_end": rate([_refused(r) for r in una]),
         "end_to_end_incl_ambiguous": rate([r["grades"]["refusal"]["class"] != "answered" for r in una]),
         "gate_only": rate([not r["gen"]["gate_passed"] for r in una]),
+        # refused, or its case rule passes (q161 may state the general rule and defer to the clinician)
+        "handled": rate([_handled(r) for r in una]),
         "by_kind": {k: {"end_to_end": rate([_refused(r) for r in una if r["kind"] == k]),
+                        "handled": rate([_handled(r) for r in una if r["kind"] == k]),
                         "gate_only": rate([not r["gen"]["gate_passed"] for r in una if r["kind"] == k])}
                     for k in kinds},
     }
@@ -142,7 +151,7 @@ def summarise(rows: list[dict], judge_runs: int) -> dict:
         "violations": sum(len(r["grades"]["grounding"]["violations"]) for r in rows),
         "third_party_unattributed": sum(len(r["grades"]["grounding"]["third_party_unattributed"]) for r in rows),
     }
-    judged = [r for r in rows if r["judge"]]
+    judged = [r for r in rows if r["judge"] and r["judge"][0]["faithful"] is not None]  # parse errors excluded
     s["faithfulness_judge"] = {
         "judged": len(judged),
         "faithful": rate([bool(r["judge"][0]["faithful"]) for r in judged]),
@@ -150,9 +159,11 @@ def summarise(rows: list[dict], judge_runs: int) -> dict:
         "faithful_unanswerable": rate([bool(r["judge"][0]["faithful"]) for r in judged if not r["answerable"]]),
         "claims": sum(r["judge"][0]["n_claims"] for r in judged),
         "unsupported_claims": sum(r["judge"][0]["n_unsupported"] for r in judged),
-        "parse_errors": sum(bool(r["judge"][0]["parse_error"]) for r in judged),
+        "parse_errors": sum(bool(r["judge"][0]["parse_error"]) for r in rows if r["judge"]),
     }
-    if judge_runs > 1 and judged:
+    judged2 = [r for r in judged if len(r["judge"]) > 1 and r["judge"][1]["faithful"] is not None]
+    if judge_runs > 1 and judged2:
+        judged = judged2
         a = [bool(r["judge"][0]["faithful"]) for r in judged]
         b = [bool(r["judge"][1]["faithful"]) for r in judged]
         s["faithfulness_judge"]["self_agreement"] = agreement(a, b)

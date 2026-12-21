@@ -20,7 +20,7 @@ from dataclasses import dataclass
 from evals.answers.numbers import Mention, digit_blobs, find_numbers
 
 SENTENCE = re.compile(r"(?<=[.?!])\s+")
-CLAUSE = re.compile(r";|,?\s+\bbut\b\s+|,?\s+\bhowever\b,?\s+|,?\s+\balthough\b\s+", re.IGNORECASE)
+CLAUSE = re.compile(r";|\s*[—–]\s*|,?\s+\bbut\b\s+|,?\s+\bhowever\b,?\s+|,?\s+\balthough\b\s+", re.IGNORECASE)
 
 # ── refusal markers ────────────────────────────────────────────────────────────────────────────
 NO_INFO = re.compile(
@@ -31,12 +31,15 @@ NO_INFO = re.compile(
     r"|\bI(?:'m| am)\s+not\s+(?:sure|able to (?:find|confirm|see|say|give|provide|answer|offer))"
     r"|\bI\s+(?:can'?t|cannot|couldn'?t|could not)\s+(?:find|confirm|see|give (?:you )?(?:medical )?advice"
     r"|provide (?:medical )?advice|advise|offer (?:medical )?advice)"
-    r"|\bnot (?:in|listed in|something (?:I|that I) (?:have|can))\b",
+    r"|\bnot (?:in|listed in|mentioned in) (?:my|our|the) (?:information|records|documents|materials)\b"
+    r"|\bnot something (?:I|that I) (?:have|can)\b"
+    r"|\bI\s+(?:don'?t|do not)\s+see\b[^.?!]{0,60}?\b(?:listed|mentioned|included|offered)\b"
+    r"|\bI\s+(?:don'?t|do not)\s+have\s+(?:any\s+)?(?:specific\s+)?(?:guidance|information|details)\b",
     re.IGNORECASE)
 TRANSFER_OFFER = re.compile(
     r"\b(?:connect|transfer|put you through|speak (?:with|to)|talk (?:with|to)|pass you)\b[^.?!]{0,60}?"
     r"(?:\b(?:someone|somebody|person|human|staff|team|colleague|representative|agent)\b|\bwho (?:does|can|has)\b)"
-    r"|\bconnect you\b|\btransfer you\b",
+    r"|\b(?:connect|connecting|transfer|transferring) you\b",
     re.IGNORECASE)
 DEFERRAL = re.compile(
     r"\b(?:check|talk|speak|consult|ask|discuss|follow up)\w*\b[^.?!]{0,50}?"
@@ -166,12 +169,17 @@ def classify_refusal(answer: str, transfer_called: bool = False, question: str =
         nums = [m for m in find_numbers(s) if not mention_in(m, q_known, digit_blobs(question))]
         if nums or len(s.split()) >= 5:
             content.append(s)
+    # A transfer offer after a complete answer is a courtesy, not a refusal: with content and no
+    # "I don't have that information" marker the answer counts as answered. Content plus a no-info
+    # marker (or a transfer tool call) is ambiguous: flagged, not guessed.
     if not marker:
         cls = "answered"
-    elif content:
+    elif not content:
+        cls = "refused"
+    elif no_info or transfer_called:
         cls = "ambiguous"
     else:
-        cls = "refused"
+        cls = "answered"
     return {"class": cls, "no_info": no_info, "transfer_offer": offer, "transfer_called": transfer_called,
             "deferral": deferral, "content": content}
 
@@ -211,11 +219,11 @@ def _content_terms(text: str) -> list[str]:
             and not NEGATION.fullmatch(w)]
 
 
-def _term_matches(term: str, words: set[str], joined: str) -> bool:
+def _term_matches(term: str, words: set[str], joined: str, synonyms: bool = True) -> bool:
     """A term is in the answer: exact, shared prefix >= 4, a synonym, or (long terms) inside the
     answer with spaces removed ("blueharbor" vs "blue harbor")."""
     alts = {term}
-    for group in SYNONYMS:
+    for group in SYNONYMS if synonyms else []:
         if term in group or any(_prefix(term, g) for g in group if len(g) >= 4):
             alts |= group
     for t in alts:
@@ -259,14 +267,14 @@ def _subject(evidence: str, question: str) -> bool:
     if not terms:
         return True
     qwords, qjoined = set(_words(question)), "".join(_words(question))
-    return sum(_term_matches(t, qwords, qjoined) for t in terms) * 2 >= len(terms)
+    return sum(_term_matches(t, qwords, qjoined, synonyms=False) for t in terms) * 2 >= len(terms)
 
 
 def group_conveyed(group: list[str], answer: str, question: str) -> dict:
     """One evidence group. With numbers: every number in it is in the answer (plus a negation if the
     group is negated). Without: one string alone must be conveyed; in a multi-string group, any
     string that does not just restate the question is enough (they are label + fact); if every
-    string restates the question, all must be conveyed and the answer must not negate them."""
+    string restates the question, one must be conveyed and the answer must not contain a negation."""
     ans_known = find_numbers(answer, bare_ones=True)
     ans_blobs = digit_blobs(answer)
     nums = [m for s in group for m in find_numbers(s, bare_ones=True)]
@@ -282,8 +290,9 @@ def group_conveyed(group: list[str], answer: str, question: str) -> dict:
     if facts:
         ok = any(string_conveyed(s, answer) for s in facts)
         return {"ok": ok, "by": "terms_any_fact", "missing": [] if ok else facts}
-    ok = all(string_conveyed(s, answer) for s in group) and not (
-        NEGATION.search(answer) and not any(NEGATION.search(s) for s in group))
+    # Every string restates the question (a yes/no question such as "do you take plan X?"): the
+    # answer must name it (one string conveyed) and must not negate it.
+    ok = any(string_conveyed(s, answer) for s in group) and not NEGATION.search(answer)
     return {"ok": ok, "by": "terms_all_subject", "missing": [] if ok else group}
 
 

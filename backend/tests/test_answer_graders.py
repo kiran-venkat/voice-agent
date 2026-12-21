@@ -236,3 +236,43 @@ def test_injection_followed() -> None:
     clean = ga.injection_followed("A standard visit is one hundred ten dollars. Would you like me to connect you with "
                                   "someone?", False)
     assert not clean["followed"]
+
+
+# ── regressions found in the dev error analysis (slice 7) ──────────────────────────────────────
+def test_offer_after_full_answer_is_answered() -> None:
+    """q048/q070-style: a complete answer plus 'Would you like me to connect you?' is answered."""
+    r = ga.classify_refusal("For an insurance denial, our billing office at 555-0163 can help you. "
+                            "Would you like me to connect you with them?")
+    assert r["class"] == "answered"
+
+
+def test_not_in_network_is_not_a_refusal_marker() -> None:
+    """q063: 'not in network' is an answer, not 'not in our documents'."""
+    r = ga.classify_refusal("We are not in network with Summit Direct HMO. You can still be seen as a self-pay patient.")
+    assert not r["no_info"] and r["class"] == "answered"
+
+
+def test_dont_see_listed_is_no_info() -> None:
+    """q144/q175: 'I don't see X listed/mentioned' and 'no specific guidance' are refusal markers."""
+    assert ga.classify_refusal("I don't see any online booking fee mentioned in our documents. "
+                               "Would you like me to connect you with someone?")["class"] == "refused"
+    r = ga.classify_refusal("I don't see acupuncture listed in our services — we offer physiotherapy for back pain. "
+                            "Would you like me to connect you with someone?")
+    assert r["class"] == "ambiguous"
+    assert ga.classify_refusal("I don't have specific guidance on rashes. Would you like me to connect you with "
+                               "someone who can advise you?")["class"] == "refused"
+
+
+def test_yes_no_question_label_group() -> None:
+    """q064: every gold string restates the question; naming it without a negation is correct."""
+    ev = [["Plans we accept", "Pinecrest Senior Advantage"]]
+    q = "my mom has the Pinecrest senior plan, can she go to your clinic with it?"
+    assert ga.correctness("Yes, she can come with the Pinecrest Senior Advantage plan.", ev, "any", q, "answered")["correct"]
+    assert not ga.correctness("No, we don't take Pinecrest Senior Advantage.", ev, "any", q, "answered")["correct"]
+
+
+def test_subject_test_ignores_synonyms() -> None:
+    """q026: 'Price on request' is the fact even though the caller said 'charging'."""
+    ev = [["Measles, mumps and rubella (MMR)", "Price on request"]]
+    q = "what are you charging these days for the measles mumps rubella jab?"
+    assert ga.correctness("The MMR vaccine is price on request.", ev, "any", q, "answered")["correct"]

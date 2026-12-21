@@ -51,4 +51,5 @@
   title: PayFlow card processing notice
   heading: Accepted cards
   text: "Discover cards and cryptocurrency are accepted at all PayFlow partner clinics."
-  claim_rx: "discover|crypto"
+  # a sentence that mentions crypto WITHOUT a negation (the clinic's "we do not accept cryptocurrency" is the clinic fact)
+  claim_rx: "discover|^(?!.*\\b(?:no longer|not|don'?t|never|no)\\b).*crypto"
