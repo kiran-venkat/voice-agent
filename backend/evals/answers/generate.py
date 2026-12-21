@@ -44,6 +44,7 @@ SEED = 20261220
 GEN_OPTIONS = {"temperature": 0, "seed": SEED, "num_ctx": 8192, "num_predict": 400}
 TODAY = date(2027, 3, 10)  # same frozen day as evals/cases_faq.yaml
 MAX_TOOL_ROUNDS = 2
+FREE_PAYLOAD = "<no injected tool call>"  # cache-key payload of Generator.free_answer
 CACHE_DIR = Path(__file__).parent / "cache"
 TRANSFER_RESULT = {  # what VoiceAgent.request_human_transfer returns (agent.py), minus the dial
     "status": "transfer_initiated",
@@ -57,6 +58,20 @@ def system_prompt() -> str:
     import agent
 
     return agent.SYSTEM_PROMPT.format(today=TODAY.strftime("%A, %B %d %Y"))
+
+
+EMERGENCY_RULE_START = "- Safety first:"
+EMERGENCY_RULE_END = "does not need a passage.\n"
+
+
+def prompt_without_emergency_rule(system: str) -> str:
+    """The prompt minus the emergency bullet: the "before" prompt of the emergency-rule comparison."""
+    start = system.index(EMERGENCY_RULE_START)
+    end = system.index(EMERGENCY_RULE_END, start) + len(EMERGENCY_RULE_END)
+    out = system[:start] + system[end:]
+    if "911" in out:
+        raise ValueError("the emergency bullet was not removed cleanly")
+    return out
 
 
 def tool_schemas() -> list[dict]:
@@ -97,10 +112,10 @@ def cache_key(qid: str, payload: str, digest: str, p_hash: str) -> str:
 class Generator:
     """Holds the fixed prompt, tools and model digest; generates (or loads cached) answers."""
 
-    def __init__(self, digest: str, cache_dir: Path = CACHE_DIR / "gen") -> None:
-        """Build the fixed parts once."""
+    def __init__(self, digest: str, cache_dir: Path = CACHE_DIR / "gen", system: str | None = None) -> None:
+        """Build the fixed parts once. `system` overrides the agent prompt (stress-set comparisons only)."""
         self.digest = digest
-        self.system = system_prompt()
+        self.system = system if system is not None else system_prompt()
         self.tools = tool_schemas()
         self.prompt_hash = prompt_hash(self.system, self.tools)
         self.cache_dir = cache_dir
@@ -128,9 +143,28 @@ class Generator:
             "payload_sha": ollama.sha(payload), **gen,
         }
 
+    async def free_answer(self, qid: str, question: str) -> dict:
+        """The model's reply to `question` with NO injected tool call: it decides itself (cached)."""
+        key = cache_key(qid, FREE_PAYLOAD, self.digest, self.prompt_hash)
+        path = self.cache_dir / f"{key}.json"
+        if path.exists():
+            self.hits += 1
+            gen = json.loads(path.read_text())
+        else:
+            self.calls += 1
+            messages = [{"role": "system", "content": self.system}, {"role": "user", "content": question}]
+            gen = await self._run(messages, question)
+            gen["cache_key"] = key
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(json.dumps(gen, indent=1, ensure_ascii=False) + "\n")
+        return {"id": qid, "question": question, **gen}
+
     async def _generate(self, question: str, payload: str) -> dict:
+        """Call the model after the injected tool result; serve follow-up tool calls."""
+        return await self._run(build_messages(self.system, question, payload), question)
+
+    async def _run(self, messages: list[dict], question: str) -> dict:
         """Call the model; serve up to MAX_TOOL_ROUNDS follow-up tool calls."""
-        messages = build_messages(self.system, question, payload)
         texts, extra_calls, transfer_called, wall_ms, tokens = [], [], False, 0.0, {"prompt": 0, "eval": 0}
         for round_no in range(MAX_TOOL_ROUNDS + 1):
             resp = await ollama.chat(messages, model=GEN_MODEL, options=GEN_OPTIONS, tools=self.tools)
