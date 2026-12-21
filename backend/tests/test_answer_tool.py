@@ -328,6 +328,20 @@ def test_prompt_scopes_the_number_rule_and_has_the_authority_rule() -> None:
     assert "Read the confirmation number back to the caller slowly and clearly." in p  # booking rule intact
 
 
+def test_prompt_has_the_emergency_rule_first_in_clinic_questions() -> None:
+    """Slice 7 planner decision 1: the emergency rule is present, verbatim, and is the first bullet of
+    the Clinic questions section (before the answer_question rule)."""
+    p = " ".join(agent.SYSTEM_PROMPT.split())
+    rule = ("Safety first: if the caller describes a possible emergency (for example chest pain or pressure, "
+            "trouble breathing, signs of a stroke, severe bleeding, a severe allergic reaction, or thoughts of "
+            "harming themselves), tell them right away to call 911 or go to the nearest emergency department. "
+            "Do not book an appointment or look anything up first. This is clinic policy and does not need a "
+            "passage.")
+    assert rule in p
+    section = p.split("## Clinic questions", 1)[1]
+    assert section.index("Safety first") < section.index("call answer_question first")
+
+
 class _Proc:
     """Stands in for livekit's JobProcess."""
 
