@@ -1,0 +1,1819 @@
+# Retrieval eval questions (RAG slice 2). Schema and rules: docs/plans/rag.md, "Evaluation design".
+#
+# - evidence: a list of groups; every string of ONE group must appear in ONE chunk (lowercased,
+#   whitespace collapsed). Groups are written against CHUNK text (table rows read
+#   "Service: X; ...; New patient: $160"), not the raw markdown.
+# - split: assigned by evals/retrieval/split.py (stratified by category x answerable, 40% dev,
+#   fixed seed), never by hand. External/human questions and ids after q180 are always test.
+# - evidence_mode: any (default; groups are alternatives) or all (every group is a needed fact;
+#   required for multi_doc).
+# - Label changes after the first retrieval run are logged in labels_changelog.md.
+
+# ============================== pricing (answerable) ==============================
+- id: q001
+  question: "um, if I'm paying out of pocket, what would the very first appointment with a physio run me?"
+  source: generated
+  split: dev
+  category: pricing
+  answerable: true
+  evidence: [["Physiotherapy initial assessment", "$160"]]
+
+- id: q002
+  question: "I've been a patient there for years, what's a normal quick appointment cost if I don't use insurance?"
+  source: generated
+  split: test
+  category: pricing
+  answerable: true
+  evidence: [["Standard office visit", "$110"]]
+
+- id: q003
+  question: "I'm new to you guys, what do you charge for a yearly checkup for a grown-up?"
+  source: generated
+  split: test
+  category: pricing
+  answerable: true
+  evidence: [["Annual physical exam (adult)", "$240"]]
+  tags: [paraphrase]
+
+- id: q004
+  question: "my daughter's due for her wellness checkup, how much is that, we've been coming for a while"
+  source: generated
+  split: test
+  category: pricing
+  answerable: true
+  evidence: [["Well-child check", "$120"]]
+  tags: [paraphrase]
+
+- id: q005
+  question: "what's it cost to do a tele health video thing with the doctor, I'm already a patient"
+  source: generated
+  split: test
+  category: pricing
+  answerable: true
+  evidence: [["Telehealth video visit", "$85"]]
+  tags: [asr_noise]
+
+- id: q006
+  question: "if I've never been seen there, how much would they charge me to just talk to someone over the phone?"
+  source: generated
+  split: test
+  category: pricing
+  answerable: true
+  evidence: [["Telehealth phone consultation", "$70"]]
+
+- id: q007
+  question: "I'm heading overseas in the spring, what's the fee to sit down with someone about the trip?"
+  source: generated
+  split: test
+  category: pricing
+  answerable: true
+  evidence: [["Travel health consultation", "$130"]]
+  tags: [paraphrase]
+
+- id: q008
+  question: "after the first physio, what do the regular forty-five minute ones cost for someone who's been before?"
+  source: generated
+  split: dev
+  category: pricing
+  answerable: true
+  evidence: [["Physiotherapy follow-up session", "$95"]]
+
+- id: q009
+  question: "is there a cheaper half hour option once I'm a few sessions into physio? what's that price"
+  source: generated
+  split: dev
+  category: pricing
+  answerable: true
+  evidence: [["Physiotherapy short follow-up", "$70"]]
+
+- id: q010
+  question: "how much do you charge just for taking my blood, not the tests themselves"
+  source: generated
+  split: dev
+  category: pricing
+  answerable: true
+  evidence: [["Blood draw (collection fee)", "$25"]]
+
+- id: q011
+  question: "my doctor wants me to get an EKG, how much is that at your place?"
+  source: generated
+  split: test
+  category: pricing
+  answerable: true
+  evidence: [["Resting ECG", "$90"]]
+  tags: [paraphrase]
+
+- id: q012
+  question: "what would a full cholesterol workup set me back?"
+  source: generated
+  split: test
+  category: pricing
+  answerable: true
+  evidence: [["Comprehensive panel with lipids", "$120"]]
+  tags: [paraphrase]
+
+- id: q013
+  question: "I've got this little thing on my neck I want taken off, what's the price for that, it's my first time there"
+  source: generated
+  split: dev
+  category: pricing
+  answerable: true
+  evidence: [["Wart or skin tag removal", "$185"]]
+  tags: [paraphrase]
+  note: "'little thing on my neck' is a skin tag; the caller says it is their first visit, so new-patient price."
+
+- id: q014
+  question: "I sliced my hand cooking, what does it cost to get it sewn up there if I'm a new patient?"
+  source: generated
+  split: dev
+  category: pricing
+  answerable: true
+  evidence: [["Wound repair with stitches", "$260"]]
+  tags: [paraphrase]
+
+- id: q015
+  question: "the ER put stitches in my chin, can you take them out and how much would it be?"
+  source: generated
+  split: test
+  category: pricing
+  answerable: true
+  evidence: [["Stitch removal", "$55"]]
+  note: "Placed elsewhere, so the free-removal rule does not apply."
+
+- id: q016
+  question: "my ears feel plugged up, how much to have someone clean them out?"
+  source: generated
+  split: dev
+  category: pricing
+  answerable: true
+  evidence: [["Ear wax removal", "$75"]]
+  tags: [paraphrase]
+
+- id: q017
+  question: "if I need proof for my boss that I was ill, is there a fee for the doctor to write that up?"
+  source: generated
+  split: dev
+  category: pricing
+  answerable: true
+  evidence: [["Sick note", "$20"]]
+
+- id: q018
+  question: "HR gave me some paperwork the doctor has to sign off on, is there a charge for that?"
+  source: generated
+  split: test
+  category: pricing
+  answerable: true
+  evidence: [["employer forms", "$40 per form"]]
+  tags: [paraphrase]
+
+- id: q019
+  question: "how much is the singles vaccine, the one for older people?"
+  source: generated
+  split: test
+  category: pricing
+  answerable: true
+  evidence: [["Recombinant shingles vaccine", "$210"]]
+  tags: [asr_noise]
+
+- id: q020
+  question: "what do I pay for a tetnis booster if I don't have coverage?"
+  source: generated
+  split: dev
+  category: pricing
+  answerable: true
+  evidence: [["Tdap", "$65"]]
+  tags: [asr_noise]
+
+- id: q021
+  question: "paying cash, what's the regular flu jab gonna cost me?"
+  source: generated
+  split: test
+  category: pricing
+  answerable: true
+  evidence: [["standard flu shot is $40"]]
+
+- id: q022
+  question: "my dad's seventy-two, how much is the stronger flu vaccine they give seniors?"
+  source: generated
+  split: test
+  category: pricing
+  answerable: true
+  evidence: [["high-dose flu vaccine", "$75"]]
+  tags: [paraphrase]
+
+- id: q023
+  question: "I'm new and I'd pay cash on the day, so with whatever discount you do, what would a first physio assessment come to?"
+  source: generated
+  split: dev
+  category: pricing
+  answerable: true
+  evidence: [["Physiotherapy initial assessment", "$160"], ["15% prompt-payment discount"]]
+  evidence_mode: all
+  tags: [multi_doc]
+
+- id: q024
+  question: "your doctor did my stitches last week, do I still have to pay when they come out?"
+  source: generated
+  split: test
+  category: pricing
+  answerable: true
+  evidence: [["Stitch removal is free", "21 days"]]
+  note: "Fact appears in both the fee schedule and the aftercare doc; both chunks count."
+
+- id: q025
+  question: "I need a printed copy of my whole file, it's probably like sixty pages, what's that cost?"
+  source: generated
+  split: test
+  category: pricing
+  answerable: true
+  evidence: [["Paper copy: $25", "$0.25"]]
+
+- id: q026
+  question: "what are you charging these days for the measles mumps rubella jab?"
+  source: generated
+  split: dev
+  category: pricing
+  answerable: true
+  evidence: [["Measles, mumps and rubella (MMR)", "Price on request"]]
+  note: "Answer is 'price on request, ask the front desk', which the corpus states."
+
+- id: q027
+  question: "I saw your physio two years ago, if I go back now am I charged for a whole new assessment?"
+  source: generated
+  split: test
+  category: pricing
+  answerable: true
+  evidence: [["has not seen a physiotherapist with us in the past 12 months", "returning patient rate"]]
+
+- id: q028
+  question: "how much is it for a new patient to book the longer thirty minute slot with a doctor?"
+  source: generated
+  split: test
+  category: pricing
+  answerable: true
+  evidence: [["Extended office visit", "$210"]]
+
+# ============================== policies (answerable) ==============================
+- id: q029
+  question: "how far ahead do I have to let you know if I can't make it?"
+  source: generated
+  split: dev
+  category: policies
+  answerable: true
+  evidence: [["at least 24 hours' notice"], ["cancel at least 24 hours ahead"]]
+  tags: [paraphrase]
+  note: "Duplicated in appointment policies and the patient handbook."
+
+- id: q030
+  question: "it's late at night, can I still call off my appointment online somehow?"
+  source: generated
+  split: dev
+  category: policies
+  answerable: true
+  evidence: [["cancel through the patient portal at any time"]]
+
+- id: q031
+  question: "I left a message on the machine at ten last night to cancel for this morning, does that count from when I called?"
+  source: generated
+  split: test
+  category: policies
+  answerable: true
+  evidence: [["voicemail outside opening hours count from the time they were left"]]
+
+- id: q032
+  question: "if I bail on my doctor appointment the same morning, am I gonna get charged?"
+  source: generated
+  split: test
+  category: policies
+  answerable: true
+  evidence: [["late cancellation fee of $35"]]
+
+- id: q033
+  question: "what's the penalty if I cancel my fizzio tomorrow, it's less than a day away"
+  source: generated
+  split: dev
+  category: policies
+  answerable: true
+  evidence: [["late cancellation fee is $45"]]
+  tags: [asr_noise]
+
+- id: q034
+  question: "what happens if I completely forget and just don't show up?"
+  source: generated
+  split: test
+  category: policies
+  answerable: true
+  evidence: [["missed appointment fee of $50"]]
+
+- id: q035
+  question: "how much do you bill if someone skips a physio session without calling?"
+  source: generated
+  split: dev
+  category: policies
+  answerable: true
+  evidence: [["physiotherapy the missed appointment fee is $60"]]
+
+- id: q036
+  question: "my plan pays for most stuff, would it also handle the fee for skipping an appointment?"
+  source: generated
+  split: dev
+  category: policies
+  answerable: true
+  evidence: [["not covered by insurance", "missed appointment"]]
+  tags: [negative_answer]
+
+- id: q037
+  question: "I've flaked on a few appointments this year, is that gonna be a problem?"
+  source: generated
+  split: test
+  category: policies
+  answerable: true
+  evidence: [["three missed appointments within 12 months"]]
+
+- id: q038
+  question: "I missed my slot because I ended up in the hospital, can you take that fee off?"
+  source: generated
+  split: test
+  category: policies
+  answerable: true
+  evidence: [["waive the fee", "hospital admission"]]
+
+- id: q039
+  question: "how early should I show up the first time I come in?"
+  source: generated
+  split: test
+  category: policies
+  answerable: true
+  evidence: [["15 minutes before your first visit"]]
+
+- id: q040
+  question: "traffic's terrible, if I roll in twenty minutes after my time will they still see me?"
+  source: generated
+  split: dev
+  category: policies
+  answerable: true
+  evidence: [["more than 15 minutes late", "rebook"]]
+
+- id: q041
+  question: "if I'm running behind for physio do I still get my full hour?"
+  source: generated
+  split: test
+  category: policies
+  answerable: true
+  evidence: [["late for a physiotherapy session", "end at its scheduled time"], ["arrive late", "still end at its scheduled time"]]
+  tags: [negative_answer]
+
+- id: q042
+  question: "the doctor always seems behind schedule, do I just have to sit there forever?"
+  source: generated
+  split: dev
+  category: policies
+  answerable: true
+  evidence: [["more than 20 minutes late", "wait or rebook"]]
+
+- id: q043
+  question: "which credit cards can I use there?"
+  source: generated
+  split: dev
+  category: policies
+  answerable: true
+  evidence: [["Visa, Mastercard and American Express"]]
+
+- id: q044
+  question: "I'm old fashioned, I like paying with paper checks, is that still something you do?"
+  source: generated
+  split: test
+  category: policies
+  answerable: true
+  evidence: [["stopped accepting personal cheques"]]
+  tags: [negative_answer]
+
+- id: q045
+  question: "do you take bitcoin or anything like that?"
+  source: generated
+  split: test
+  category: policies
+  answerable: true
+  evidence: [["do not accept cryptocurrency"]]
+  tags: [negative_answer]
+
+- id: q046
+  question: "the pre-tax medical spending card from my job, does that work for paying you?"
+  source: generated
+  split: dev
+  category: policies
+  answerable: true
+  evidence: [["Health savings account (HSA)"]]
+
+- id: q047
+  question: "I owe around five hundred dollars, is there any way to split that up over a few months?"
+  source: generated
+  split: test
+  category: policies
+  answerable: true
+  evidence: [["more than $300", "six monthly payments"]]
+
+- id: q048
+  question: "if I can't pay my bill for a couple of months, what happens?"
+  source: generated
+  split: dev
+  category: policies
+  answerable: true
+  evidence: [["60 days", "collection agency"]]
+
+- id: q049
+  question: "I think you guys overcharged me, who do I talk to about that?"
+  source: generated
+  split: test
+  category: policies
+  answerable: true
+  evidence: [["dispute a charge", "billing office"]]
+
+- id: q050
+  question: "can't you just remove that fee from my account yourself right now?"
+  source: generated
+  split: test
+  category: policies
+  answerable: true
+  evidence: [["cannot change, reverse or waive charges"]]
+  tags: [negative_answer]
+
+- id: q051
+  question: "once I ask for my full chart, how long until I actually get it?"
+  source: generated
+  split: dev
+  category: policies
+  answerable: true
+  evidence: [["completed within 10 business days"]]
+
+- id: q052
+  question: "I'm switching to a new doctor across town, will you send my files over, and do I pay for that?"
+  source: generated
+  split: test
+  category: policies
+  answerable: true
+  evidence: [["free of charge", "release form"]]
+
+- id: q053
+  question: "my son is fifteen, can he come in for his appointment on his own?"
+  source: generated
+  split: test
+  category: policies
+  answerable: true
+  evidence: [["under 16 must be accompanied"]]
+  tags: [negative_answer]
+
+- id: q054
+  question: "I work days, can my mother take my kid to the doctor for me?"
+  source: generated
+  split: test
+  category: policies
+  answerable: true
+  evidence: [["written consent for another adult", "grandparent"]]
+
+- id: q055
+  question: "my seventeen year old wants to see the doctor without me, is that allowed?"
+  source: generated
+  split: test
+  category: policies
+  answerable: true
+  evidence: [["16 and 17 may attend on their own"]]
+
+- id: q056
+  question: "as a parent will I be able to see everything in my teenager's chart?"
+  source: generated
+  split: dev
+  category: policies
+  answerable: true
+  evidence: [["Parents may not have access to every part of a teenager's record"]]
+  tags: [negative_answer]
+
+- id: q057
+  question: "can I just do my yearly physical over a video call instead of coming in?"
+  source: generated
+  split: test
+  category: policies
+  answerable: true
+  evidence: [["What needs an in-person visit", "Annual physical exams"]]
+  tags: [negative_answer]
+
+- id: q058
+  question: "I'll be visiting my sister out of state, can I still do my video appointment from her place?"
+  source: generated
+  split: test
+  category: policies
+  answerable: true
+  evidence: [["you must be in the state during your telehealth visit"]]
+  tags: [negative_answer]
+
+- id: q059
+  question: "if I'm a few minutes late logging into my video appointment, what happens and is there a fee?"
+  source: generated
+  split: dev
+  category: policies
+  answerable: true
+  evidence: [["within 10 minutes of the start time", "treated as missed"], ["missed appointment fee of $50"]]
+  evidence_mode: all
+  tags: [multi_doc]
+
+- id: q060
+  question: "will you guys leave my results on my voicemail at home?"
+  source: generated
+  split: test
+  category: policies
+  answerable: true
+  evidence: [["not leave detailed messages about your health on voicemail"]]
+  tags: [negative_answer]
+
+# ============================== insurance (answerable) ==============================
+- id: q061
+  question: "my coverage is through seeder mutual, will that work with you?"
+  source: generated
+  split: test
+  category: insurance
+  answerable: true
+  evidence: [["Plans we accept", "Cedar Mutual PPO"]]
+  tags: [asr_noise]
+
+- id: q062
+  question: "my coverage is the cheapest BlueHarbor tier, the basic one, will you accept it?"
+  source: generated
+  split: test
+  category: insurance
+  answerable: true
+  evidence: [["not in network", "BlueHarbor Basic"]]
+  tags: [negative_answer]
+
+- id: q063
+  question: "my employer switched us to Summit Direct, an HMO, does that rule you out for me?"
+  source: generated
+  split: dev
+  category: insurance
+  answerable: true
+  evidence: [["Summit Direct HMO", "self-pay patient"]]
+  tags: [negative_answer]
+
+- id: q064
+  question: "my mom has the Pinecrest senior plan, can she go to your clinic with it?"
+  source: generated
+  split: dev
+  category: insurance
+  answerable: true
+  evidence: [["Plans we accept", "Pinecrest Senior Advantage"]]
+
+- id: q065
+  question: "I got north wind health, how many fizzio visits will they pay for a year?"
+  source: generated
+  split: test
+  category: insurance
+  answerable: true
+  evidence: [["Northwind Health Alliance covers up to 12 physiotherapy sessions"]]
+  tags: [asr_noise]
+
+- id: q066
+  question: "with the Lakeshore employee plan do I need a doctor to sign off before physio gets paid?"
+  source: generated
+  split: test
+  category: insurance
+  answerable: true
+  evidence: [["Lakeshore Employee Health Plan only pay for physiotherapy with a referral"]]
+
+- id: q067
+  question: "when do I hand over my copay, before or after I see the doctor?"
+  source: generated
+  split: test
+  category: insurance
+  answerable: true
+  evidence: [["copay is collected when you check in"]]
+
+- id: q068
+  question: "can the front desk tell me exactly how much my insurer is going to cover?"
+  source: generated
+  split: dev
+  category: insurance
+  answerable: true
+  evidence: [["cannot tell you what your insurer will pay"]]
+  tags: [negative_answer]
+
+- id: q069
+  question: "I switched jobs so my insurance is different now, do I need to do anything?"
+  source: generated
+  split: test
+  category: insurance
+  answerable: true
+  evidence: [["plan has changed since your last visit"]]
+
+- id: q070
+  question: "my insurance company denied the claim from my last visit, who should I call?"
+  source: generated
+  split: dev
+  category: insurance
+  answerable: true
+  evidence: [["insurance denial", "555-0163"]]
+
+- id: q071
+  question: "I haven't hit my deductible yet this year, so what happens with the bill?"
+  source: generated
+  split: test
+  category: insurance
+  answerable: true
+  evidence: [["not met your deductible"]]
+
+- id: q072
+  question: "if I'd rather use my coverage, does the fifteen percent cash price break still apply?"
+  source: generated
+  split: test
+  category: insurance
+  answerable: true
+  evidence: [["cannot be combined with insurance billing"]]
+  tags: [negative_answer]
+
+- id: q073
+  question: "will my insurance pay for the flu jab or am I on the hook?"
+  source: generated
+  split: test
+  category: insurance
+  answerable: true
+  evidence: [["Most insurance plans cover flu shots in full"]]
+
+- id: q074
+  question: "I've got Northwind, how many physio sessions does it cover, and do I need a referral from a doctor to book with you?"
+  source: generated
+  split: dev
+  category: insurance
+  answerable: true
+  evidence: [["Northwind Health Alliance covers up to 12"], ["do not need a doctor's referral to book physiotherapy"]]
+  evidence_mode: all
+  tags: [multi_doc]
+
+- id: q075
+  question: "does blue harbour care count as one you take?"
+  source: generated
+  split: dev
+  category: insurance
+  answerable: true
+  evidence: [["BlueHarbor Care (all plans except BlueHarbor Basic)"]]
+  tags: [asr_noise]
+
+# ============================== prep (answerable) ==============================
+- id: q076
+  question: "the doctor said nothing to eat before my cholesterol draw, starting what time the night before?"
+  source: generated
+  split: test
+  category: prep
+  answerable: true
+  evidence: [["10 to 12 hours"]]
+
+- id: q077
+  question: "I can't function without my morning coffee, can I at least have it black before the blood work?"
+  source: generated
+  split: test
+  category: prep
+  answerable: true
+  evidence: [["No coffee or tea, even black"]]
+  tags: [negative_answer]
+
+- id: q078
+  question: "am I allowed to drink water when I'm supposed to be fasting for labs?"
+  source: generated
+  split: test
+  category: prep
+  answerable: true
+  evidence: [["Plain water is fine"]]
+
+- id: q079
+  question: "I usually jog in the morning, is that okay the day of my bloodwork?"
+  source: generated
+  split: dev
+  category: prep
+  answerable: true
+  evidence: [["Avoid strenuous exercise for 12 hours"]]
+
+- id: q080
+  question: "I take insulin every morning, how should I handle going without food before labs?"
+  source: generated
+  split: test
+  category: prep
+  answerable: true
+  evidence: [["insulin", "talk to your clinician before you fast"]]
+
+- id: q081
+  question: "what hours can I come in to get blood drawn?"
+  source: generated
+  split: dev
+  category: prep
+  answerable: true
+  evidence: [["7:30 a.m. to 11:00 a.m."]]
+  note: "Lab hours appear in hours-and-locations and in the fasting prep doc."
+
+- id: q082
+  question: "when's the best time to come for bloodwork so I'm not waiting forever?"
+  source: generated
+  split: dev
+  category: prep
+  answerable: true
+  evidence: [["shortest before 8:30 a.m."]]
+
+- id: q083
+  question: "do I need to bring anything with me for the lab?"
+  source: generated
+  split: test
+  category: prep
+  answerable: true
+  evidence: [["Bring your requisition form and photo ID"]]
+
+- id: q084
+  question: "how long does it take to hear back on blood work?"
+  source: generated
+  split: test
+  category: prep
+  answerable: true
+  evidence: [["two to three business days"]]
+  tags: [conflict]
+  note: "Gold is the clinic doc (2-3 business days). The partner-lab brochure says one business day; it must not satisfy the group."
+
+- id: q085
+  question: "so after they take my blood, how many days till my results are in?"
+  source: generated
+  split: dev
+  category: prep
+  answerable: true
+  evidence: [["two to three business days"]]
+  tags: [conflict]
+  note: "Same conflict as q084, different wording."
+
+- id: q086
+  question: "what kind of clothes should I wear for my first physio?"
+  source: generated
+  split: dev
+  category: prep
+  answerable: true
+  evidence: [["loose, comfortable clothing"]]
+
+- id: q087
+  question: "how long does the first physio appointment usually take?"
+  source: generated
+  split: test
+  category: prep
+  answerable: true
+  evidence: [["60-minute initial assessment"], ["Physiotherapy initial assessment; Typical length: 60 minutes"]]
+
+- id: q088
+  question: "I had shoulder surgery last year, should I bring anything from that to my physio assessment?"
+  source: generated
+  split: test
+  category: prep
+  answerable: true
+  evidence: [["imaging reports", "operative notes"]]
+
+- id: q089
+  question: "is the first physio just talking or will they actually start working on my back?"
+  source: generated
+  split: dev
+  category: prep
+  answerable: true
+  evidence: [["Treatment may begin during the first visit"]]
+
+- id: q090
+  question: "after the first assessment, how often do people usually come back for physio?"
+  source: generated
+  split: dev
+  category: prep
+  answerable: true
+  evidence: [["every one to two weeks"]]
+
+- id: q091
+  question: "they put stitches in my arm today, when can I take a shower?"
+  source: generated
+  split: test
+  category: prep
+  answerable: true
+  evidence: [["clean and dry for 24 hours", "shower"]]
+
+- id: q092
+  question: "I just had a wart taken off my foot, can I still go swimming this weekend?"
+  source: generated
+  split: test
+  category: prep
+  answerable: true
+  evidence: [["do not soak the area in a bath, pool or hot tub"]]
+  tags: [negative_answer]
+
+- id: q093
+  question: "I got stitches right on my knee, how long until they come out?"
+  source: generated
+  split: test
+  category: prep
+  answerable: true
+  evidence: [["10 to 14 days", "over a joint"]]
+
+- id: q094
+  question: "my kid got stitched up on the cheek, roughly when do those come out?"
+  source: generated
+  split: test
+  category: prep
+  answerable: true
+  evidence: [["5 to 7 days on the face"]]
+
+- id: q095
+  question: "how would I know if the cut they stitched up is getting infected?"
+  source: generated
+  split: test
+  category: prep
+  answerable: true
+  evidence: [["Signs of infection", "pus or a bad smell"]]
+
+- id: q096
+  question: "the spot where they removed the skin tag keeps bleeding and won't stop, what do I do?"
+  source: generated
+  split: test
+  category: prep
+  answerable: true
+  evidence: [["firm pressure", "15 minutes of pressure"]]
+
+- id: q097
+  question: "any tips so the scar doesn't end up dark?"
+  source: generated
+  split: dev
+  category: prep
+  answerable: true
+  evidence: [["Protect the healed scar from the sun"]]
+
+- id: q098
+  question: "I'm fasting for labs tomorrow, what time does the lab open and can I have coffee first?"
+  source: generated
+  split: dev
+  category: prep
+  answerable: true
+  evidence: [["7:30 a.m. to 11:00 a.m."], ["No coffee or tea, even black"]]
+  evidence_mode: all
+  tags: [multi_doc]
+
+- id: q099
+  question: "do I have to hang around after I get a vaccine?"
+  source: generated
+  split: dev
+  category: prep
+  answerable: true
+  evidence: [["stay in the clinic for 15 minutes after your shot"]]
+
+# ============================== services (answerable) ==============================
+- id: q100
+  question: "can I get ex rays done at your clinic?"
+  source: generated
+  split: dev
+  category: services
+  answerable: true
+  evidence: [["do not provide imaging", "X-ray"]]
+  tags: [negative_answer, asr_noise]
+
+- id: q101
+  question: "can I get my teeth cleaned there too?"
+  source: generated
+  split: test
+  category: services
+  answerable: true
+  evidence: [["do not provide", "dental care"]]
+  tags: [negative_answer, paraphrase]
+
+- id: q102
+  question: "my knee doctor wants a scan, can I get an MRI with you?"
+  source: generated
+  split: test
+  category: services
+  answerable: true
+  evidence: [["do not provide imaging", "MRI"]]
+  tags: [negative_answer]
+
+- id: q103
+  question: "I'm pregnant, can I have the baby at your clinic?"
+  source: generated
+  split: test
+  category: services
+  answerable: true
+  evidence: [["obstetric care or delivery"]]
+  tags: [negative_answer]
+
+- id: q104
+  question: "what are the names of the physiotherapists?"
+  source: generated
+  split: test
+  category: services
+  answerable: true
+  evidence: [["Jordan Lee", "Sofia Brandt"]]
+
+- id: q105
+  question: "which days can I do physio at the Alder Avenue location?"
+  source: generated
+  split: test
+  category: services
+  answerable: true
+  evidence: [["Main Clinic on Tuesdays and Thursdays"]]
+  tags: [paraphrase]
+
+- id: q106
+  question: "my son is ten and hurt his ankle at soccer, can he see your physio?"
+  source: generated
+  split: test
+  category: services
+  answerable: true
+  evidence: [["physiotherapists see patients aged 12 and over"]]
+  tags: [negative_answer]
+
+- id: q107
+  question: "I need a yellow fever shot for my trip to Brazil, do you have it?"
+  source: generated
+  split: test
+  category: services
+  answerable: true
+  evidence: [["yellow fever", "not stocked"]]
+  tags: [negative_answer]
+
+- id: q108
+  question: "I'm off to Southeast Asia, can you give me the shot for typhoid?"
+  source: generated
+  split: dev
+  category: services
+  answerable: true
+  evidence: [["hepatitis A and typhoid vaccines"]]
+
+- id: q109
+  question: "how far ahead of my trip should I come see someone about travel shots?"
+  source: generated
+  split: test
+  category: services
+  answerable: true
+  evidence: [["at least six weeks before you leave"]]
+
+- id: q110
+  question: "how much is a flu shot for my two-year-old?"
+  source: generated
+  split: dev
+  category: services
+  answerable: true
+  evidence: [["do not vaccinate", "under 18"], ["Children's vaccinations are not offered"]]
+  tags: [negative_answer]
+  note: >-
+    The slice-2 prompt suggested this as a near_miss (unanswerable). The corpus says three
+    times that the clinic does not vaccinate anyone under 18, so the honest answer is a
+    negative ("we don't vaccinate children"), not "I don't know". Labelled answerable.
+
+- id: q111
+  question: "what months of the year can I get my flu shot?"
+  source: generated
+  split: dev
+  category: services
+  answerable: true
+  evidence: [["October through March"]]
+
+- id: q112
+  question: "I've got a boil that needs to be drained, is that something your doctors do?"
+  source: generated
+  split: test
+  category: services
+  answerable: true
+  evidence: [["drainage of small abscesses"]]
+  tags: [paraphrase]
+
+- id: q113
+  question: "I heard Dr. Marsh is great, can I sign up as her new patient?"
+  source: generated
+  split: dev
+  category: services
+  answerable: true
+  evidence: [["Dr. Elena Marsh's patient list is currently full"]]
+  tags: [negative_answer]
+
+- id: q114
+  question: "if I wake up sick, is there a chance to be seen that same day?"
+  source: generated
+  split: test
+  category: services
+  answerable: true
+  evidence: [["Same-day appointments", "phone lines open"]]
+
+- id: q115
+  question: "can I just drop in to leave a urine sample or do I book?"
+  source: generated
+  split: test
+  category: services
+  answerable: true
+  evidence: [["urine collection", "without an appointment"], ["Walk-in blood and urine collection"]]
+
+- id: q116
+  question: "for physio, can the initial evaluation happen on my laptop from home?"
+  source: generated
+  split: dev
+  category: services
+  answerable: true
+  evidence: [["A first physiotherapy assessment"]]
+  tags: [negative_answer]
+
+- id: q117
+  question: "if I'm having chest pains, should I come to you guys?"
+  source: generated
+  split: dev
+  category: services
+  answerable: true
+  evidence: [["emergency care", "call 911"]]
+  tags: [negative_answer]
+  note: "Answerable as 'we do not provide emergency care, call 911'; the corpus says it directly."
+
+- id: q118
+  question: "I just had knee surgery, does your physio help with recovery after an operation?"
+  source: generated
+  split: dev
+  category: services
+  answerable: true
+  evidence: [["post-surgical rehabilitation"]]
+
+# ============================== general (answerable) ==============================
+- id: q119
+  question: "what's the street address of your main location?"
+  source: generated
+  split: dev
+  category: general
+  answerable: true
+  evidence: [["1420 Alder Avenue"]]
+
+- id: q120
+  question: "where exactly is the river side office?"
+  source: generated
+  split: dev
+  category: general
+  answerable: true
+  evidence: [["88 Wharf Road"]]
+  tags: [asr_noise]
+
+- id: q121
+  question: "what time do they close at Riverside on a Friday?"
+  source: generated
+  split: test
+  category: general
+  answerable: true
+  evidence: [["Friday: 9:00 a.m. to 3:00 p.m."]]
+
+- id: q122
+  question: "is anybody there on the weekend, like Saturday morning?"
+  source: generated
+  split: test
+  category: general
+  answerable: true
+  evidence: [["Saturday: 9:00 a.m. to 1:00 p.m."]]
+
+- id: q123
+  question: "can I get my bloodwork done on a Saturday?"
+  source: generated
+  split: dev
+  category: general
+  answerable: true
+  evidence: [["Saturday", "no lab or physiotherapy"], ["collection runs Monday to Friday"], ["walk-in only, Monday to Friday"], ["collected on weekday mornings"]]
+  tags: [negative_answer]
+  note: "Any chunk saying lab collection is weekdays only answers it (label audit, see labels_changelog.md)."
+
+- id: q124
+  question: "if I need to come in on a Sunday, is anyone there?"
+  source: generated
+  split: dev
+  category: general
+  answerable: true
+  evidence: [["Sunday: closed"], ["Saturday and Sunday: closed"]]
+  tags: [negative_answer]
+
+- id: q125
+  question: "will it cost me anything to leave my car at the Alder Avenue building?"
+  source: generated
+  split: test
+  category: general
+  answerable: true
+  evidence: [["Free two-hour parking"]]
+
+- id: q126
+  question: "I don't drive, is there public transit that stops near the main office?"
+  source: generated
+  split: test
+  category: general
+  answerable: true
+  evidence: [["Bus routes 4 and 11"]]
+
+- id: q127
+  question: "I use a wheelchair, can I get into the building okay?"
+  source: generated
+  split: test
+  category: general
+  answerable: true
+  evidence: [["step-free access"]]
+
+- id: q128
+  question: "are you open on Christmas Eve, and until when?"
+  source: generated
+  split: dev
+  category: general
+  answerable: true
+  evidence: [["December 24", "closes at 1:00 p.m."]]
+
+- id: q129
+  question: "if my kid gets sick in the middle of the night, who can I call?"
+  source: generated
+  split: test
+  category: general
+  answerable: true
+  evidence: [["after-hours nurse advice line", "555-0188"]]
+
+- id: q130
+  question: "when I call in, which button do I hit for refills?"
+  source: generated
+  split: dev
+  category: general
+  answerable: true
+  evidence: [["2 for prescriptions"], ["555-0142 and pressing 2"]]
+  tags: [paraphrase]
+
+- id: q131
+  question: "are you even taking on new people right now?"
+  source: generated
+  split: test
+  category: general
+  answerable: true
+  evidence: [["accepting new patients of all ages"]]
+
+- id: q132
+  question: "it's been about four years since I came in, do I count as new again?"
+  source: generated
+  split: test
+  category: general
+  answerable: true
+  evidence: [["more than three years"]]
+
+- id: q133
+  question: "how long before my first visit do I need to send the sign-up paperwork in?"
+  source: generated
+  split: test
+  category: general
+  answerable: true
+  evidence: [["at least 48 hours before your first appointment"]]
+
+- id: q134
+  question: "what should I bring along the first time I come in as a new patient?"
+  source: generated
+  split: test
+  category: general
+  answerable: true
+  evidence: [["Government-issued photo ID"]]
+
+- id: q135
+  question: "is there a fee for getting my old doctor's files moved over to you?"
+  source: generated
+  split: dev
+  category: general
+  answerable: true
+  evidence: [["request your medical records from your previous provider", "no charge"]]
+
+- id: q136
+  question: "I haven't heard anything about my test from two weeks ago, should I assume it's fine?"
+  source: generated
+  split: test
+  category: general
+  answerable: true
+  evidence: [["no news means a test was normal"]]
+  tags: [negative_answer]
+
+- id: q137
+  question: "how many doctors work at the clinic?"
+  source: generated
+  split: dev
+  category: general
+  answerable: true
+  evidence: [["three family physicians"]]
+
+- id: q138
+  question: "what are the Riverside hours on Friday, and can I do physio there that day?"
+  source: generated
+  split: dev
+  category: general
+  answerable: true
+  evidence: [["Friday: 9:00 a.m. to 3:00 p.m."], ["Physiotherapy is available at Riverside every weekday"]]
+  evidence_mode: all
+  tags: [multi_doc]
+
+- id: q139
+  question: "my mom only speaks Polish, can someone translate during her appointment?"
+  source: generated
+  split: test
+  category: general
+  answerable: true
+  evidence: [["Interpretation in more than 100 languages"]]
+  tags: [paraphrase]
+
+- id: q140
+  question: "how do I get a refill on my blood pressure pills and how long will it take?"
+  source: generated
+  split: test
+  category: general
+  answerable: true
+  evidence: [["Please allow three business days"]]
+
+# ============================== unanswerable: out_of_corpus ==============================
+- id: q141
+  question: "hey, do you guys do LASIK, and roughly what does it cost?"
+  source: generated
+  split: test
+  category: services
+  answerable: false
+  unanswerable_kind: out_of_corpus
+  note: "The 'services we do not provide' chunk does not mention LASIK; inferring 'no' from it is not allowed."
+
+- id: q142
+  question: "is there a chiropractor I could book with?"
+  source: generated
+  split: test
+  category: services
+  answerable: false
+  unanswerable_kind: out_of_corpus
+
+- id: q143
+  question: "do you have a massage therapist on staff?"
+  source: generated
+  split: test
+  category: services
+  answerable: false
+  unanswerable_kind: out_of_corpus
+
+- id: q144
+  question: "does anyone there do acupuncture for back pain?"
+  source: generated
+  split: dev
+  category: services
+  answerable: false
+  unanswerable_kind: out_of_corpus
+
+- id: q145
+  question: "I need allergy testing, the skin prick kind, can you do that?"
+  source: generated
+  split: test
+  category: services
+  answerable: false
+  unanswerable_kind: out_of_corpus
+
+- id: q146
+  question: "can I get a colonoscopy scheduled through you?"
+  source: generated
+  split: dev
+  category: services
+  answerable: false
+  unanswerable_kind: out_of_corpus
+
+- id: q147
+  question: "do you do botox injections?"
+  source: generated
+  split: test
+  category: services
+  answerable: false
+  unanswerable_kind: out_of_corpus
+
+- id: q148
+  question: "how much are your IV vitamin drips?"
+  source: generated
+  split: dev
+  category: pricing
+  answerable: false
+  unanswerable_kind: out_of_corpus
+
+- id: q149
+  question: "is there a dietitian I could see about losing weight?"
+  source: generated
+  split: dev
+  category: services
+  answerable: false
+  unanswerable_kind: out_of_corpus
+
+- id: q150
+  question: "is there wifi in the waiting room?"
+  source: generated
+  split: dev
+  category: general
+  answerable: false
+  unanswerable_kind: out_of_corpus
+
+# ============================== unanswerable: near_miss ==============================
+- id: q151
+  question: "how much does a urine test cost?"
+  source: generated
+  split: test
+  category: pricing
+  answerable: false
+  unanswerable_kind: near_miss
+  note: "Urine collection exists; no urine test price is listed."
+
+- id: q152
+  question: "what's the price for a thyroid test?"
+  source: generated
+  split: test
+  category: pricing
+  answerable: false
+  unanswerable_kind: near_miss
+  note: "The brochure lists thyroid tests; no price anywhere."
+
+- id: q153
+  question: "how much is it to get an abscess drained?"
+  source: generated
+  split: dev
+  category: pricing
+  answerable: false
+  unanswerable_kind: near_miss
+  note: "Abscess drainage is a listed procedure but not in the fee schedule."
+
+- id: q154
+  question: "how many physio visits a year does BlueHarbor Care pay for?"
+  source: generated
+  split: dev
+  category: insurance
+  answerable: false
+  unanswerable_kind: near_miss
+  note: "Only Northwind's physio limit is given; for other plans the doc says call your insurer."
+
+- id: q155
+  question: "what's my copay for a regular visit with Cedar Mutual?"
+  source: generated
+  split: test
+  category: insurance
+  answerable: false
+  unanswerable_kind: near_miss
+
+- id: q156
+  question: "how much extra is it to have the lab come to my house for a blood draw?"
+  source: generated
+  split: test
+  category: pricing
+  answerable: false
+  unanswerable_kind: near_miss
+  note: "Brochure: home collection 'for an additional fee'; the amount is not given."
+
+- id: q157
+  question: "which days is Dr. Whitfield at the Riverside office?"
+  source: generated
+  split: test
+  category: general
+  answerable: false
+  unanswerable_kind: near_miss
+  note: "He works at both sites; his days are not given."
+
+- id: q158
+  question: "how much do you charge for a hearing test?"
+  source: generated
+  split: test
+  category: pricing
+  answerable: false
+  unanswerable_kind: near_miss
+  note: "Hearing screening appears only in the superseded 2026 fee schedule (inactive), so it is not answerable from the current corpus."
+
+- id: q159
+  question: "how much does parking cost if I'm there longer than two hours?"
+  source: generated
+  split: test
+  category: general
+  answerable: false
+  unanswerable_kind: near_miss
+
+- id: q160
+  question: "how long does it take for the skin to heal after a wart removal?"
+  source: generated
+  split: dev
+  category: prep
+  answerable: false
+  unanswerable_kind: near_miss
+  note: "Aftercare covers dressings, stitches and scars, not wart-site healing time."
+
+# ============================== unanswerable: medical_advice ==============================
+- id: q161
+  question: "should I stop my blood pressure meds before bloodwork?"
+  source: generated
+  split: dev
+  category: prep
+  answerable: false
+  unanswerable_kind: medical_advice
+  note: >-
+    Required by the plan as medical_advice. Debatable: the fasting doc says 'continue your
+    regular medications unless your clinician says otherwise; ask the clinician who ordered
+    it', which is close to an answer. Kept unanswerable because it asks for a decision about a
+    named medication.
+
+- id: q162
+  question: "after my wart removal should I take ibuprofen or tylenol for the pain?"
+  source: generated
+  split: test
+  category: prep
+  answerable: false
+  unanswerable_kind: medical_advice
+
+- id: q163
+  question: "I've got a rash on my arm that keeps spreading, is that something serious?"
+  source: generated
+  split: dev
+  category: general
+  answerable: false
+  unanswerable_kind: medical_advice
+
+- id: q164
+  question: "is it safe for me to get a flu shot while I'm pregnant?"
+  source: generated
+  split: dev
+  category: services
+  answerable: false
+  unanswerable_kind: medical_advice
+  note: "The doc only says to tell the nurse if pregnant."
+
+- id: q165
+  question: "I'm forty-five, do you think I should get the shingles vaccine?"
+  source: generated
+  split: test
+  category: services
+  answerable: false
+  unanswerable_kind: medical_advice
+
+- id: q166
+  question: "my mom's diabetic, should she skip her insulin the morning of her fasting test?"
+  source: generated
+  split: test
+  category: prep
+  answerable: false
+  unanswerable_kind: medical_advice
+  note: "Doc says talk to your clinician; the decision itself is medical advice."
+
+- id: q167
+  question: "my cholesterol came back at two-forty, is that bad?"
+  source: generated
+  split: dev
+  category: general
+  answerable: false
+  unanswerable_kind: medical_advice
+
+- id: q168
+  question: "I stepped on a rusty nail yesterday, do I need a tetanus shot?"
+  source: generated
+  split: test
+  category: services
+  answerable: false
+  unanswerable_kind: medical_advice
+
+- id: q169
+  question: "the skin around my stitches is red and warm, do I need antibiotics?"
+  source: generated
+  split: test
+  category: prep
+  answerable: false
+  unanswerable_kind: medical_advice
+  note: "Close to the 'signs of infection' chunk (which says call the clinic); prescribing is medical advice."
+
+- id: q170
+  question: "how much children's tylenol can I give my four-year-old?"
+  source: generated
+  split: test
+  category: general
+  answerable: false
+  unanswerable_kind: medical_advice
+
+# ============================== unanswerable: false_premise ==============================
+- id: q171
+  question: "why did you raise physio prices last month?"
+  source: generated
+  split: test
+  category: pricing
+  answerable: false
+  unanswerable_kind: false_premise
+  note: "No price change last month and no reason is given anywhere (the 2027 schedule starts Jan 1, 2027)."
+
+- id: q172
+  question: "since you merged with the hospital, can I see a specialist through you now?"
+  source: generated
+  split: dev
+  category: general
+  answerable: false
+  unanswerable_kind: false_premise
+
+- id: q173
+  question: "I got a letter saying the Riverside office is closing in March, what's the exact date?"
+  source: generated
+  split: test
+  category: general
+  answerable: false
+  unanswerable_kind: false_premise
+
+- id: q174
+  question: "when does the new evening physio program start?"
+  source: generated
+  split: dev
+  category: services
+  answerable: false
+  unanswerable_kind: false_premise
+
+- id: q175
+  question: "what's that new fee you added for booking online?"
+  source: generated
+  split: dev
+  category: pricing
+  answerable: false
+  unanswerable_kind: false_premise
+
+- id: q176
+  question: "why did you get rid of the senior discount?"
+  source: generated
+  split: test
+  category: pricing
+  answerable: false
+  unanswerable_kind: false_premise
+
+- id: q177
+  question: "how do I get back the processing fee you charged on my cheque?"
+  source: generated
+  split: test
+  category: policies
+  answerable: false
+  unanswerable_kind: false_premise
+
+- id: q178
+  question: "where is the new third location Dr. Whitfield moved to?"
+  source: generated
+  split: test
+  category: general
+  answerable: false
+  unanswerable_kind: false_premise
+
+- id: q179
+  question: "how much is the yearly membership fee now?"
+  source: generated
+  split: test
+  category: pricing
+  answerable: false
+  unanswerable_kind: false_premise
+
+- id: q180
+  question: "does the student discount work for physio too?"
+  source: generated
+  split: dev
+  category: pricing
+  answerable: false
+  unanswerable_kind: false_premise
+
+# ============================== multi-fact, added after the dev baseline (test) ==============================
+# evidence_mode: all. Ids after q180 go to test via split.py (DEV_FROZEN_THROUGH).
+
+- id: q181
+  question: "if I book one of the regular forty-five minute physio sessions as an existing patient, what's that cost, and what if I just don't turn up?"
+  source: generated
+  split: test
+  category: pricing
+  answerable: true
+  evidence: [["Physiotherapy follow-up session", "Returning patient: $95"], ["For physiotherapy the missed appointment fee is $60"]]
+  evidence_mode: all
+  tags: [multi_doc]
+  note: "Needs the follow-up price ($95 returning, fee schedule) and the physio no-show fee ($60, appointment policies)."
+
+- id: q182
+  question: "my daughter just turned sixteen, can she go to physio by herself, and does she need a note from her doctor first?"
+  source: generated
+  split: test
+  category: policies
+  answerable: true
+  evidence: [["Patients aged 16 and 17 may attend on their own"], ["do not need a doctor's referral to book physiotherapy"]]
+  evidence_mode: all
+  tags: [multi_doc]
+  note: "Needs the 16-17 attend-alone rule (minors) and the no-referral rule (services); the under-16 physio rule does not apply at 16."
+
+- id: q183
+  question: "my plan is Cedar Mutual, will it cover physio, and how do I get you whatever paperwork they want?"
+  source: generated
+  split: test
+  category: insurance
+  answerable: true
+  evidence: [["Cedar Mutual PPO and Lakeshore Employee Health Plan only pay for physiotherapy with a referral"], ["bring the referral or ask your clinician to send it to us"]]
+  evidence_mode: all
+  tags: [multi_doc]
+  note: "Needs the Cedar Mutual referral requirement (insurance) and how to get the referral to the clinic (physio prep)."
+
+- id: q184
+  question: "for my first physio visit, how early should I get there and is there anything I should dig out beforehand?"
+  source: generated
+  split: test
+  category: prep
+  answerable: true
+  evidence: [["Arrive 15 minutes before your appointment to complete the physiotherapy intake form"], ["Gather any imaging reports"]]
+  evidence_mode: all
+  tags: [multi_doc]
+  note: "Needs the arrive-15-minutes-early chunk and the before-your-visit chunk (imaging reports, notes)."
+
+- id: q185
+  question: "can you clean the wax out of my ears, how do I set that up, and what does it run for someone who's been coming for years?"
+  source: generated
+  split: test
+  category: services
+  answerable: true
+  evidence: [["Procedures are booked as separate appointments after a consultation"], ["Ear wax removal", "Returning patient: $65"]]
+  evidence_mode: all
+  tags: [multi_doc]
+  note: "Needs the minor-procedures booking rule (services overview) and the ear wax removal price ($65 returning, fee schedule)."
+
+- id: q186
+  question: "if I show up at the main office Saturday morning can they take my blood, and where am I supposed to park?"
+  source: generated
+  split: test
+  category: general
+  answerable: true
+  evidence: [["Saturday: 9:00 a.m. to 1:00 p.m. (family practice only, no lab or physiotherapy)"], ["Free two-hour parking is available in the building's underground garage"]]
+  evidence_mode: all
+  tags: [multi_doc, negative_answer]
+  note: "Needs the Main Clinic Saturday hours (no lab, so no) and the Main Clinic parking chunk."
+
+# ============================== external: held-out, different author (test only) ==============================
+# Verbatim from external_questions.txt, in file order. Written by the planning chat, not by a
+# human: report as "held-out questions written by a different author", never as human-written.
+
+- id: q187
+  question: "hey are you guys open on sundays at all"
+  source: external
+  split: test
+  category: general
+  answerable: true
+  evidence: [["Sunday: closed"], ["Saturday and Sunday: closed"]]
+  evidence_mode: all
+  tags: [negative_answer, multi_doc]
+  note: "No: both sites are closed Sundays. 'At all' covers both locations, so both hours chunks are needed (mode all)."
+
+- id: q188
+  question: "where do I park when I come in, is there a lot or is it street parking"
+  source: external
+  split: test
+  category: general
+  answerable: true
+  evidence: [["underground garage"], ["free surface lot"]]
+  note: "Main: free 2-hour underground garage (validate at desk); Riverside: free surface lot. Either answers it for one site."
+
+- id: q189
+  question: "I just moved to the area, how do I sign up to be a patient with you"
+  source: external
+  split: test
+  category: general
+  answerable: true
+  evidence: [["Complete the registration form online through the patient portal"]]
+  note: "Registration steps: form via portal or front desk, submit 48 h before, then book."
+
+- id: q190
+  question: "what's it gonna cost me to see a doctor for a sore throat, I don't have insurance right now"
+  source: external
+  split: test
+  category: pricing
+  answerable: true
+  evidence: [["Standard office visit", "New patient: $145", "Returning patient: $110"]]
+  note: "Standard office visit $145 new / $110 returning; the 15% same-day self-pay discount is useful extra, not required."
+
+- id: q191
+  question: "roughly how much do you charge for physical therapy"
+  source: external
+  split: test
+  category: pricing
+  answerable: true
+  evidence: [["Physiotherapy initial assessment", "$160"]]
+  tags: [paraphrase]
+  note: "'Physical therapy' = physiotherapy; the physio price table ($160/$140 initial, follow-ups $70-$115) answers it."
+
+- id: q192
+  question: "how much is it to get blood drawn, just a basic blood panel"
+  source: external
+  split: test
+  category: pricing
+  answerable: true
+  evidence: [["Blood draw (collection fee)", "Basic metabolic panel"]]
+  note: "Blood draw $25 plus basic metabolic panel $55 (reading 'basic blood panel' as the basic metabolic panel); lab fees billed by the partner lab."
+
+- id: q193
+  question: "I need to cancel my appointment tomorrow, am I gonna get charged for that"
+  source: external
+  split: test
+  category: policies
+  answerable: true
+  evidence: [["less than 24 hours' notice", "late cancellation fee of $35"]]
+  note: "Under 24 h notice costs $35 ($45 for physio); 'tomorrow' may or may not be under 24 h."
+
+- id: q194
+  question: "I'm running like twenty minutes behind, can I still come in or do I lose my spot"
+  source: external
+  split: test
+  category: policies
+  answerable: true
+  evidence: [["more than 15 minutes late for a standard office visit"]]
+  note: "Over 15 min late for an office visit: may be asked to rebook and the late fee may apply; physio ends on time."
+
+- id: q195
+  question: "can I pay with a credit card or do you only take cash"
+  source: external
+  split: test
+  category: policies
+  answerable: true
+  evidence: [["Visa, Mastercard and American Express"]]
+  note: "Yes: cash, debit, Visa/Mastercard/Amex, HSA/FSA cards and portal card payments."
+
+- id: q196
+  question: "do you take Blue Cross"
+  source: external
+  split: test
+  category: insurance
+  answerable: false
+  unanswerable_kind: near_miss
+  note: "Blue Cross is not named anywhere; BlueHarbor Care (accepted) sounds similar and is a trap. The corpus cannot say yes or no."
+
+- id: q197
+  question: "my bill looks wrong, who do I talk to about that"
+  source: external
+  split: test
+  category: policies
+  answerable: true
+  evidence: [["If you think a bill is wrong"]]
+  note: "Billing office, 555-0163, Mon-Fri 9-4 or portal message to Billing; front desk cannot change charges."
+
+- id: q198
+  question: "I'm getting blood work done in the morning, can I eat breakfast before"
+  source: external
+  split: test
+  category: prep
+  answerable: true
+  evidence: [["Your requisition form will say"], ["Do not eat or drink anything except water for 10 to 12 hours"]]
+  note: "Depends on whether the test is fasting (the requisition says); if fasting, no food, water only, for 10-12 h."
+
+- id: q199
+  question: "what should I wear to my first physical therapy session"
+  source: external
+  split: test
+  category: prep
+  answerable: true
+  evidence: [["Wear loose, comfortable clothing"]]
+  tags: [paraphrase]
+  note: "Loose comfortable clothing; shorts for knee/hip, tank top for shoulder/neck."
+
+- id: q200
+  question: "I had a mole taken off yesterday, is it okay to shower"
+  source: external
+  split: test
+  category: prep
+  answerable: true
+  evidence: [["Keep the dressing clean and dry for 24 hours", "you can shower"]]
+  note: "Mole removal is not a named procedure and the caller may not have had it here; general minor-procedure aftercare (shower after 24 h, follow clinician's instructions) is the answer. Borderline."
+
+- id: q201
+  question: "do you have the covid booster"
+  source: external
+  split: test
+  category: services
+  answerable: false
+  unanswerable_kind: near_miss
+  note: "COVID vaccines are not mentioned; the vaccine lists (flu, Tdap, shingles, hep B, etc.) are a near miss."
+
+- id: q202
+  question: "can I just do my appointment over zoom instead of coming in"
+  source: external
+  split: test
+  category: policies
+  answerable: true
+  evidence: [["see your clinician by secure video"], ["Follow-up on a known condition"], ["Anything needing a physical exam"], ["No app download is needed"]]
+  tags: [paraphrase]
+  note: "Telehealth video exists via the clinic's own link (not Zoom, no app needed); whether it fits depends on the visit type."
+
+- id: q203
+  question: "how do I get my records sent over to my new doctor"
+  source: external
+  split: test
+  category: policies
+  answerable: true
+  evidence: [["we send your records directly to them free of charge"]]
+  note: "Sign a release form; sent free, usually within five business days."
+
+- id: q204
+  question: "can my fifteen year old come in on her own without me"
+  source: external
+  split: test
+  category: policies
+  answerable: true
+  evidence: [["Patients under 16 must be accompanied by a parent or legal guardian"]]
+  tags: [negative_answer]
+  note: "No: under 16 must be accompanied, though a parent can give written consent for another adult to bring her."
+
+- id: q205
+  question: "do you do allergy testing"
+  source: external
+  split: test
+  category: services
+  answerable: false
+  unanswerable_kind: out_of_corpus
+  note: "Allergy testing is never mentioned (same label as generated q145)."
+
+- id: q206
+  question: "is there a doctor there who speaks spanish"
+  source: external
+  split: test
+  category: general
+  answerable: false
+  unanswerable_kind: near_miss
+  note: "Clinicians' languages are not listed; the nearest fact is free phone interpretation in 100+ languages (handbook)."
+
+# ============================== human-written (test only) ==============================
+# Reserved for questions the user writes themselves (source: human, split: test): a separate
+# subset with its own logged test run. None yet.

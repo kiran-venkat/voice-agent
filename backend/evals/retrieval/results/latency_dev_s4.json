@@ -1,0 +1,46 @@
+{
+ "meta": {
+  "started": "2026-12-20T02:57:18.715483+00:00",
+  "git_commit": "c5c50b8",
+  "git_dirty": false,
+  "split": "dev",
+  "questions": 73,
+  "passes": 3,
+  "strategy": "section_min",
+  "k": 10,
+  "warmup_seconds": 0.126,
+  "machine": "arm64 Darwin 27.0.0",
+  "budget_p95_ms": 250.0,
+  "note": "warm, sequential, end-to-end per call: embed + SQL (+ fuse); connection checkout included; no reranker"
+ },
+ "latency_ms": {
+  "vector": {
+   "p50": 6.576334009878337,
+   "p95": 8.764449425507337,
+   "max": 10.76620805542916,
+   "n": 219,
+   "within_budget_p95": true
+  },
+  "lexical_or": {
+   "p50": 1.1263329070061445,
+   "p95": 2.1586205228231847,
+   "max": 2.804707968607545,
+   "n": 219,
+   "within_budget_p95": true
+  },
+  "hybrid_or": {
+   "p50": 9.29883390199393,
+   "p95": 13.801071105990559,
+   "max": 15.784582938067615,
+   "n": 219,
+   "within_budget_p95": true
+  },
+  "hybrid_or_predicted": {
+   "p50": 8.332915953360498,
+   "p95": 11.365337553434074,
+   "max": 12.931166915223002,
+   "n": 219,
+   "within_budget_p95": true
+  }
+ }
+}

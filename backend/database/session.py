@@ -36,8 +36,16 @@ async def get_db() -> AsyncGenerator[AsyncSession, None]:
 
 async def create_tables() -> None:
     """Create all tables on startup (dev only — use Alembic in production)."""
+    from sqlalchemy import text
+
+    from database.knowledge_models import KNOWLEDGE_MIGRATIONS, KnowledgeBase
     from database.models import Base
 
     async with engine.begin() as conn:
+        # Needs superuser the first time; a no-op once the extension exists.
+        await conn.execute(text("CREATE EXTENSION IF NOT EXISTS vector"))
         await conn.run_sync(Base.metadata.create_all)
+        await conn.run_sync(KnowledgeBase.metadata.create_all)
+        for statement in KNOWLEDGE_MIGRATIONS:  # idempotent: columns/indexes added later
+            await conn.execute(text(statement))
     logger.info("Database tables created")
