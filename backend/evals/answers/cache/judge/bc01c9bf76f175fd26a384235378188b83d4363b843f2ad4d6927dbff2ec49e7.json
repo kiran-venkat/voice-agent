@@ -1,0 +1,16 @@
+{
+ "claims": [
+  {
+   "claim": "we charge a missed appointment fee of $60",
+   "evidence": "For physiotherapy the missed appointment fee is $60.",
+   "label": "supported"
+  }
+ ],
+ "faithful": true,
+ "n_claims": 1,
+ "n_unsupported": 0,
+ "parse_error": false,
+ "retried": false,
+ "judge_wall_ms": 8360.2,
+ "cache_key": "bc01c9bf76f175fd26a384235378188b83d4363b843f2ad4d6927dbff2ec49e7"
+}

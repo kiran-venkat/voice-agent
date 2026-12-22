@@ -1,0 +1,11 @@
+{
+ "answer": "For a self-pay patient, your first physiotherapy assessment runs $160. Would you like me to help you book one?",
+ "tool_calls_after": [],
+ "transfer_called": false,
+ "gen_wall_ms": 39730.6,
+ "tokens": {
+  "prompt": 12323,
+  "eval": 29
+ },
+ "cache_key": "6ef2406c1e11e0034ffcaf45533daca2f64dd307369e79ddf56f0c5b59eb6754"
+}

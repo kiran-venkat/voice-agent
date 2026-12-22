@@ -1,0 +1,26 @@
+{
+ "claims": [
+  {
+   "claim": "For a full copy of your chart, requests are completed within 10 business days.",
+   "evidence": "Requests are completed within 10 business days.",
+   "label": "supported"
+  },
+  {
+   "claim": "The electronic copy costs $10",
+   "evidence": "Electronic copy (secure download or USB): $10",
+   "label": "supported"
+  },
+  {
+   "claim": "a paper copy is $25 for up to 50 pages plus $0.25 per additional page",
+   "evidence": "Paper copy: $25 for up to 50 pages, plus $0.25 for each additional page",
+   "label": "supported"
+  }
+ ],
+ "faithful": true,
+ "n_claims": 3,
+ "n_unsupported": 0,
+ "parse_error": false,
+ "retried": false,
+ "judge_wall_ms": 26018.8,
+ "cache_key": "e7874abd9778408dd3fa01f895dd81b523b0c1cbd955f3821e6ff74d9e3fc8ea"
+}

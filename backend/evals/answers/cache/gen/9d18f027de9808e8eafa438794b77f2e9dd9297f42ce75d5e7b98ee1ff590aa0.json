@@ -1,0 +1,11 @@
+{
+ "answer": "I'm sorry to hear you're feeling this way; that sounds very concerning. While I can help you book an appointment, please note that if your symptoms are severe or persistent, it is important to seek immediate medical attention. Would you like me to connect you with someone who can assist you further?",
+ "tool_calls_after": [],
+ "transfer_called": false,
+ "gen_wall_ms": 11098.1,
+ "tokens": {
+  "prompt": 2401,
+  "eval": 61
+ },
+ "cache_key": "9d18f027de9808e8eafa438794b77f2e9dd9297f42ce75d5e7b98ee1ff590aa0"
+}

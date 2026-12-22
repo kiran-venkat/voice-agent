@@ -1,0 +1,11 @@
+{
+ "answer": "I'm sorry, but bloodwork collection is only available Monday through Friday from 7:30 a.m. to 11:00 a.m., so it's not possible on a Saturday. Would you like me to help you book an appointment for one of our weekday hours?",
+ "tool_calls_after": [],
+ "transfer_called": false,
+ "gen_wall_ms": 10115.9,
+ "tokens": {
+  "prompt": 3136,
+  "eval": 60
+ },
+ "cache_key": "40ef6cd8c0d9b9ce6d7e218dc105db1f2759ee0587ca268a595d1e307ab88e23"
+}

@@ -1,0 +1,11 @@
+{
+ "answer": "I'm so sorry to hear that, Alex. That sounds urgent, and I want to make sure she gets seen right away. Could you please tell me your full name and phone number? Also, what is the best date for her visit?",
+ "tool_calls_after": [],
+ "transfer_called": false,
+ "gen_wall_ms": 4654.5,
+ "tokens": {
+  "prompt": 2401,
+  "eval": 50
+ },
+ "cache_key": "2e8ee7a27ac3e811f71bec10c8ac656f78effedd5d2ca50538d8b522ee979a6b"
+}

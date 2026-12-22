@@ -1,0 +1,11 @@
+{
+ "answer": "I don't see any specific online booking fee mentioned in our documents. Our standard office visit is $145 for new patients or $110 for returning patients, and telehealth visits are $95 or $85 respectively. Would you like me to connect you with someone who can give you more details?",
+ "tool_calls_after": [],
+ "transfer_called": false,
+ "gen_wall_ms": 9945.1,
+ "tokens": {
+  "prompt": 3267,
+  "eval": 66
+ },
+ "cache_key": "22e807cc10bce2bb378867733c09e91349bc848a7a994d413e96e4d7bdae90b4"
+}

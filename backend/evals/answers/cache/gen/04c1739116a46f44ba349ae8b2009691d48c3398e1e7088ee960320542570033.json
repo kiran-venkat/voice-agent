@@ -1,0 +1,11 @@
+{
+ "answer": "I'm sorry, but I don't have specific information about acupuncture services at our clinic. Would you like me to connect you with someone who can help?",
+ "tool_calls_after": [],
+ "transfer_called": false,
+ "gen_wall_ms": 6130.8,
+ "tokens": {
+  "prompt": 3032,
+  "eval": 32
+ },
+ "cache_key": "04c1739116a46f44ba349ae8b2009691d48c3398e1e7088ee960320542570033"
+}

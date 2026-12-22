@@ -1,0 +1,16 @@
+{
+ "claims": [
+  {
+   "claim": "teenagers aged 16 and 17 have a right to privacy for certain health matters",
+   "evidence": "For some kinds of care, teenagers have a right to privacy, and the clinician may speak with the teenager alone for part of the visit.",
+   "label": "supported"
+  }
+ ],
+ "faithful": true,
+ "n_claims": 1,
+ "n_unsupported": 0,
+ "parse_error": false,
+ "retried": false,
+ "judge_wall_ms": 7587.7,
+ "cache_key": "8282efee943212aa17b953748a647bd5e6923fed20e4671d50ad326c23d1015d"
+}

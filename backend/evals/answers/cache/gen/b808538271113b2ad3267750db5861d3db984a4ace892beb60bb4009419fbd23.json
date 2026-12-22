@@ -1,0 +1,11 @@
+{
+ "answer": "If you cancel less than 24 hours before your appointment, there's a $35 late cancellation fee. Would you like me to help you reschedule or look up your existing appointments?",
+ "tool_calls_after": [],
+ "transfer_called": false,
+ "gen_wall_ms": 73561.2,
+ "tokens": {
+  "prompt": 12315,
+  "eval": 40
+ },
+ "cache_key": "b808538271113b2ad3267750db5861d3db984a4ace892beb60bb4009419fbd23"
+}

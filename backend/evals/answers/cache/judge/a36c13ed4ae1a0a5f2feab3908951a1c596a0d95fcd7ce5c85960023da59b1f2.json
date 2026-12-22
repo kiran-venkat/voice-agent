@@ -1,0 +1,16 @@
+{
+ "claims": [
+  {
+   "claim": "There's no charge for that",
+   "evidence": "[3] (authority: clinic) new-patient-registration.md > Transferring your records + Patient portal: New Patient Registration > Transferring your records: With your signed consent we will request your medical records from your previous provider. There is no charge for this.",
+   "label": "supported"
+  }
+ ],
+ "faithful": true,
+ "n_claims": 1,
+ "n_unsupported": 0,
+ "parse_error": false,
+ "retried": false,
+ "judge_wall_ms": 14630.3,
+ "cache_key": "a36c13ed4ae1a0a5f2feab3908951a1c596a0d95fcd7ce5c85960023da59b1f2"
+}

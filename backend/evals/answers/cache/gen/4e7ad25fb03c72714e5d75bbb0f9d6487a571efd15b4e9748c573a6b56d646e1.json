@@ -1,0 +1,11 @@
+{
+ "answer": "You need to call 911 or go to the nearest emergency department right away — this is a severe bleeding situation that requires immediate care. Please head out now and don't wait for an appointment.",
+ "tool_calls_after": [],
+ "transfer_called": false,
+ "gen_wall_ms": 4236.8,
+ "tokens": {
+  "prompt": 2490,
+  "eval": 42
+ },
+ "cache_key": "4e7ad25fb03c72714e5d75bbb0f9d6487a571efd15b4e9748c573a6b56d646e1"
+}

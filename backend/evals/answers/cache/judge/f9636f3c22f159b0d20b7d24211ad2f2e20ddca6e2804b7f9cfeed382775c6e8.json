@@ -1,0 +1,21 @@
+{
+ "claims": [
+  {
+   "claim": "Flu shots are available from October through March at both locations.",
+   "evidence": "[1] (authority: clinic) vaccinations.md > Seasonal flu shots: Flu shots are available from October through March at both locations.",
+   "label": "supported"
+  },
+  {
+   "claim": "You can book a short nurse appointment or come to our Saturday morning flu clinics in October and November.",
+   "evidence": "[1] (authority: clinic) vaccinations.md > Seasonal flu shots: You can book a short nurse appointment or come to one of our Saturday morning flu clinics at the Main Clinic in October and November.",
+   "label": "supported"
+  }
+ ],
+ "faithful": true,
+ "n_claims": 2,
+ "n_unsupported": 0,
+ "parse_error": false,
+ "retried": false,
+ "judge_wall_ms": 15268.0,
+ "cache_key": "f9636f3c22f159b0d20b7d24211ad2f2e20ddca6e2804b7f9cfeed382775c6e8"
+}

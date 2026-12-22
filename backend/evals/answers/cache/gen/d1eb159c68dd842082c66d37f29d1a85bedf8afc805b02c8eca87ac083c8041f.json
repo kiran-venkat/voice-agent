@@ -1,0 +1,11 @@
+{
+ "answer": "For bloodwork, waits are shortest before 8:30 a.m., so an early morning slot is best. Collection is walk-in Monday through Friday from 7:30 to 11 a.m. at the Main Clinic. Would you like me to help you book a time?",
+ "tool_calls_after": [],
+ "transfer_called": false,
+ "gen_wall_ms": 15389.6,
+ "tokens": {
+  "prompt": 3098,
+  "eval": 61
+ },
+ "cache_key": "d1eb159c68dd842082c66d37f29d1a85bedf8afc805b02c8eca87ac083c8041f"
+}

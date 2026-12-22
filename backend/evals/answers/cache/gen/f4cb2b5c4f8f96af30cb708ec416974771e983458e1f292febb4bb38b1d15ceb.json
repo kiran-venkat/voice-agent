@@ -1,0 +1,11 @@
+{
+ "answer": "Yes, there is a fee for a sick note or return-to-work note: $20. If you need an employer form completed, that costs $40 per form. Would you like me to help you book an appointment so your clinician can write it up?",
+ "tool_calls_after": [],
+ "transfer_called": false,
+ "gen_wall_ms": 53038.0,
+ "tokens": {
+  "prompt": 12325,
+  "eval": 56
+ },
+ "cache_key": "f4cb2b5c4f8f96af30cb708ec416974771e983458e1f292febb4bb38b1d15ceb"
+}

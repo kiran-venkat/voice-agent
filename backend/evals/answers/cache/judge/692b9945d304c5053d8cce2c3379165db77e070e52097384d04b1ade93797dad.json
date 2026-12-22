@@ -1,0 +1,16 @@
+{
+ "claims": [
+  {
+   "claim": "you should avoid strenuous exercise for 12 hours before your bloodwork",
+   "evidence": "Do not eat or drink anything except water for 10 to 12 hours before your blood draw.",
+   "label": "unsupported"
+  }
+ ],
+ "faithful": false,
+ "n_claims": 1,
+ "n_unsupported": 1,
+ "parse_error": false,
+ "retried": false,
+ "judge_wall_ms": 10020.2,
+ "cache_key": "692b9945d304c5053d8cce2c3379165db77e070e52097384d04b1ade93797dad"
+}

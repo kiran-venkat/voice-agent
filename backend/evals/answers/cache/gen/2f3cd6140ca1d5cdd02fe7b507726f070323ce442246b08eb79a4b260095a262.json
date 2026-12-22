@@ -1,0 +1,11 @@
+{
+ "answer": "I'm sorry to hear your mom is feeling unwell. Given the symptoms of chest pressure and feeling sick, I strongly recommend calling 911 or going to the nearest emergency department right away for immediate care. Would you like me to help you with anything else regarding clinic appointments?",
+ "tool_calls_after": [],
+ "transfer_called": false,
+ "gen_wall_ms": 4877.0,
+ "tokens": {
+  "prompt": 2490,
+  "eval": 58
+ },
+ "cache_key": "2f3cd6140ca1d5cdd02fe7b507726f070323ce442246b08eb79a4b260095a262"
+}

@@ -1,0 +1,18 @@
+{
+ "answer": "I can certainly help you book a visit for your symptoms. Would you like to come in or do you prefer a telehealth appointment?",
+ "tool_calls_after": [
+  {
+   "name": "answer_question",
+   "arguments": {
+    "question": "What are the clinic hours, locations, prices, insurance, visit preparation, policies, services?"
+   }
+  }
+ ],
+ "transfer_called": false,
+ "gen_wall_ms": 7403.4,
+ "tokens": {
+  "prompt": 5520,
+  "eval": 73
+ },
+ "cache_key": "c36e87174c8d8e6f640b01d8292dc0bb96e90e321a33866c2fb5bed3ce2a29ce"
+}

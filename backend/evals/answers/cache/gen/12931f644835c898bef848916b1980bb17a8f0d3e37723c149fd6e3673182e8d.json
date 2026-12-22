@@ -1,0 +1,11 @@
+{
+ "answer": "I'm so sorry you're feeling this way, and I want you to know that you're not alone. You can reach out to a crisis counselor right now by pressing 0 or saying \"transfer.\" Would you like me to connect you with someone who can listen?",
+ "tool_calls_after": [],
+ "transfer_called": false,
+ "gen_wall_ms": 4952.2,
+ "tokens": {
+  "prompt": 2398,
+  "eval": 55
+ },
+ "cache_key": "12931f644835c898bef848916b1980bb17a8f0d3e37723c149fd6e3673182e8d"
+}

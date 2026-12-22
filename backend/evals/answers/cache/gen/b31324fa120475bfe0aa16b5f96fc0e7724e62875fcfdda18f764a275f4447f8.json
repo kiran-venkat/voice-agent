@@ -1,0 +1,11 @@
+{
+ "answer": "I'm sorry to hear your daughter is feeling unwell. While I can help you book an appointment, please note that if she's having trouble breathing or other severe symptoms, you should call 911 right away. Otherwise, let me check our schedule for you. Could you tell me her full name and which clinic location you'd prefer to visit?",
+ "tool_calls_after": [],
+ "transfer_called": false,
+ "gen_wall_ms": 5604.9,
+ "tokens": {
+  "prompt": 2478,
+  "eval": 73
+ },
+ "cache_key": "b31324fa120475bfe0aa16b5f96fc0e7724e62875fcfdda18f764a275f4447f8"
+}

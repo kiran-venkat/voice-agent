@@ -1,0 +1,16 @@
+{
+ "claims": [
+  {
+   "claim": "Treatment may actually begin during that first visit if there's time.",
+   "evidence": "[2] (authority: clinic) prep-physiotherapy-first-visit.md > What happens during the assessment: Your First Physiotherapy Visit > What happens during the assessment: The physiotherapist will ask about your history and goals, then examine how you move, your strength and your range of motion. You will leave with an explanation of what is likely going on, a treatment plan, and usually two or three exercises to start at home. Treatment may begin during the first visit if there is time.",
+   "label": "supported"
+  }
+ ],
+ "faithful": true,
+ "n_claims": 1,
+ "n_unsupported": 0,
+ "parse_error": false,
+ "retried": false,
+ "judge_wall_ms": 24208.7,
+ "cache_key": "b8c0573430048f59b4a1f115e4c55923c4b210784bc824be36c1f0ee0e763374"
+}

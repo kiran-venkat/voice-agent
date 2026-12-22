@@ -1,0 +1,16 @@
+{
+ "claims": [
+  {
+   "claim": "please give at least 24 hours' notice if you need to cancel or reschedule",
+   "evidence": "Please give at least 24 hours' notice if you need to cancel or reschedule.",
+   "label": "supported"
+  }
+ ],
+ "faithful": true,
+ "n_claims": 1,
+ "n_unsupported": 0,
+ "parse_error": false,
+ "retried": false,
+ "judge_wall_ms": 7419.1,
+ "cache_key": "8188bb676964b15d1d740c3c7e76229af6ff8fa8c11cd7b03ec80ad1a50d9596"
+}

@@ -1,0 +1,11 @@
+{
+ "answer": "That sounds great! To get you booked in, could I have your full name and phone number? Also, what date next month would work best for you?",
+ "tool_calls_after": [],
+ "transfer_called": false,
+ "gen_wall_ms": 3952.0,
+ "tokens": {
+  "prompt": 2384,
+  "eval": 33
+ },
+ "cache_key": "41f87f88bdf64440e168279338cc94add584159d9cdb61e91ba3b71c483f1f68"
+}

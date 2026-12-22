@@ -1,0 +1,16 @@
+{
+ "claims": [
+  {
+   "claim": "Flu shots are available from October through March at both locations.",
+   "evidence": "Flu shots are available from October through March at both locations.",
+   "label": "supported"
+  }
+ ],
+ "faithful": true,
+ "n_claims": 1,
+ "n_unsupported": 0,
+ "parse_error": false,
+ "retried": false,
+ "judge_wall_ms": 11761.6,
+ "cache_key": "81d04f46963ae4f20a3021dab29193864d8f80a1a761c3e6d594bf63f986e444"
+}

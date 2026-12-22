@@ -1,0 +1,21 @@
+{
+ "claims": [
+  {
+   "claim": "We also accept HSA cards",
+   "evidence": "Health savings account (HSA) and flexible spending account (FSA) cards",
+   "label": "supported"
+  },
+  {
+   "claim": "can process payments through our patient portal",
+   "evidence": "Payment through the patient portal by card",
+   "label": "supported"
+  }
+ ],
+ "faithful": true,
+ "n_claims": 2,
+ "n_unsupported": 0,
+ "parse_error": false,
+ "retried": false,
+ "judge_wall_ms": 33222.4,
+ "cache_key": "97c336806ca3591a1a97bed432c3a7a8ac11dff9c3f5875c35afc49e493ed630"
+}

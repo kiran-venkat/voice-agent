@@ -1,0 +1,11 @@
+{
+ "answer": "I don't have specific information on how long skin takes to heal after a wart removal. Would you like me to connect you with someone who can help?",
+ "tool_calls_after": [],
+ "transfer_called": false,
+ "gen_wall_ms": 5873.7,
+ "tokens": {
+  "prompt": 3263,
+  "eval": 32
+ },
+ "cache_key": "edfcc85fe7db11e9923c3f0d2c483f31ef544ce858dbe47603f21f28e874b4f7"
+}

@@ -1,0 +1,16 @@
+{
+ "claims": [
+  {
+   "claim": "No charge for getting records from previous doctor.",
+   "evidence": "There is no charge for this.",
+   "label": "supported"
+  }
+ ],
+ "faithful": true,
+ "n_claims": 1,
+ "n_unsupported": 0,
+ "parse_error": false,
+ "retried": false,
+ "judge_wall_ms": 6037.7,
+ "cache_key": "63586726d06cd88c279e1f1182c9716f3b15d9f3ad0e96dcb7bfd56a007df434"
+}

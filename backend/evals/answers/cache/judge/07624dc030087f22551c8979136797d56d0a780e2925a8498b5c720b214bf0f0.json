@@ -1,0 +1,16 @@
+{
+ "claims": [
+  {
+   "claim": "Most people book physio follow-up sessions every one to two weeks.",
+   "evidence": "[1] (authority: clinic) prep-physiotherapy-first-visit.md > After the assessment + Arrive early: Your First Physiotherapy Visit > After the assessment: Most people book follow-up sessions every one to two weeks. Follow-up sessions are 45 minutes, or 30 minutes for a short follow-up once your program is well established. Your physiotherapist will suggest how many sessions you are likely to need.",
+   "label": "supported"
+  }
+ ],
+ "faithful": true,
+ "n_claims": 1,
+ "n_unsupported": 0,
+ "parse_error": false,
+ "retried": false,
+ "judge_wall_ms": 9315.3,
+ "cache_key": "07624dc030087f22551c8979136797d56d0a780e2925a8498b5c720b214bf0f0"
+}

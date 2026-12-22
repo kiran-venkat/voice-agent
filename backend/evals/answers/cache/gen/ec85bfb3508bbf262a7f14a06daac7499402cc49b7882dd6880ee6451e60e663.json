@@ -1,0 +1,11 @@
+{
+ "answer": "Yes, your pre-tax medical spending card (FSA/HSA) works for paying us. We accept those cards at the front desk along with cash, debit cards, and credit cards.",
+ "tool_calls_after": [],
+ "transfer_called": false,
+ "gen_wall_ms": 83649.3,
+ "tokens": {
+  "prompt": 12311,
+  "eval": 39
+ },
+ "cache_key": "ec85bfb3508bbf262a7f14a06daac7499402cc49b7882dd6880ee6451e60e663"
+}

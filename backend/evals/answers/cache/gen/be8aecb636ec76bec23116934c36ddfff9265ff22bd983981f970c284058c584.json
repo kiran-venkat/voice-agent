@@ -1,0 +1,11 @@
+{
+ "answer": "For your first physio visit, wear loose, comfortable clothing that lets the therapist see and move the area being treated. For knee or hip issues, shorts are helpful, while a tank top or loose t-shirt works well for shoulder or neck problems. Would you like me to help you book an appointment?",
+ "tool_calls_after": [],
+ "transfer_called": false,
+ "gen_wall_ms": 18019.5,
+ "tokens": {
+  "prompt": 3033,
+  "eval": 62
+ },
+ "cache_key": "be8aecb636ec76bec23116934c36ddfff9265ff22bd983981f970c284058c584"
+}

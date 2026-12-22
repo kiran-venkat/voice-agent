@@ -1,0 +1,11 @@
+{
+ "answer": "I'm sorry, but our front desk can tell you your copay amount, but they cannot tell you exactly what your insurer will pay. For questions about insurance claims or coverage details, I'd be happy to connect you with our billing office at 555-0163.",
+ "tool_calls_after": [],
+ "transfer_called": false,
+ "gen_wall_ms": 12569.4,
+ "tokens": {
+  "prompt": 3148,
+  "eval": 60
+ },
+ "cache_key": "94ef30b149ea5b876e029bf932d2d3c609ff69c6bc3fbd9aa6f74488d75d54fd"
+}

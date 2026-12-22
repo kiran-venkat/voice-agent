@@ -1,0 +1,11 @@
+{
+ "answer": "For a new patient, the self-pay fee for wound repair with stitches is $260. If you have insurance, your plan's copay or coinsurance will apply instead. Would you like me to help you book an appointment?",
+ "tool_calls_after": [],
+ "transfer_called": false,
+ "gen_wall_ms": 57362.9,
+ "tokens": {
+  "prompt": 12325,
+  "eval": 49
+ },
+ "cache_key": "0351df9c26e6374c8e1a0332d529a783cf301789e913f951e880673aada44433"
+}

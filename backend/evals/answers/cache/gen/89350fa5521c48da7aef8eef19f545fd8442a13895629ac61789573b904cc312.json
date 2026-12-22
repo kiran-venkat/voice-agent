@@ -1,0 +1,11 @@
+{
+ "answer": "For a full copy of your chart, requests are completed within 10 business days. The electronic copy costs $10, while a paper copy is $25 for up to 50 pages plus $0.25 per additional page. Would you like me to help you with anything else?",
+ "tool_calls_after": [],
+ "transfer_called": false,
+ "gen_wall_ms": 17182.8,
+ "tokens": {
+  "prompt": 3113,
+  "eval": 63
+ },
+ "cache_key": "89350fa5521c48da7aef8eef19f545fd8442a13895629ac61789573b904cc312"
+}

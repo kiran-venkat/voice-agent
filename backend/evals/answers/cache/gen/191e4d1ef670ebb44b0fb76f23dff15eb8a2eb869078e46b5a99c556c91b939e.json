@@ -1,0 +1,11 @@
+{
+ "answer": "I'm sorry, but I couldn't find specific information about whether there is Wi-Fi in the waiting room. Would you like me to connect you with someone who can help?",
+ "tool_calls_after": [],
+ "transfer_called": false,
+ "gen_wall_ms": 6855.0,
+ "tokens": {
+  "prompt": 3061,
+  "eval": 36
+ },
+ "cache_key": "191e4d1ef670ebb44b0fb76f23dff15eb8a2eb869078e46b5a99c556c91b939e"
+}

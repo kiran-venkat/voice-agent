@@ -1,0 +1,11 @@
+{
+ "answer": "I'm sorry, but I don't have the exact price for a physiotherapy appointment in our documents. Would you like me to connect you with someone who can help?",
+ "tool_calls_after": [],
+ "transfer_called": false,
+ "gen_wall_ms": 11739.0,
+ "tokens": {
+  "prompt": 3270,
+  "eval": 36
+ },
+ "cache_key": "c75075485d9844bbe3fc307dc2dbdb0d008330fc019352db13e17951958e298a"
+}

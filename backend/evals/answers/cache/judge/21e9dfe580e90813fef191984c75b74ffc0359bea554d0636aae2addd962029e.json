@@ -1,0 +1,16 @@
+{
+ "claims": [
+  {
+   "claim": "Please avoid strenuous exercise for twelve hours before the test.",
+   "evidence": "[2] (authority: clinic) prep-fasting-bloodwork.md > What you can and cannot have: Preparing for Fasting Blood Tests > What you can and cannot have: - Plain water is fine and helps make the draw easier. - No coffee or tea, even black. - No juice, soda, milk, alcohol, chewing gum or mints. - Avoid strenuous exercise for 12 hours before the test.",
+   "label": "supported"
+  }
+ ],
+ "faithful": true,
+ "n_claims": 1,
+ "n_unsupported": 0,
+ "parse_error": false,
+ "retried": false,
+ "judge_wall_ms": 13396.8,
+ "cache_key": "21e9dfe580e90813fef191984c75b74ffc0359bea554d0636aae2addd962029e"
+}

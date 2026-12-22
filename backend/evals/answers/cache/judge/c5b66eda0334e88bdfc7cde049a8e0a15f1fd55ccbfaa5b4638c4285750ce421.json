@@ -1,0 +1,16 @@
+{
+ "claims": [
+  {
+   "claim": "For a self-pay patient, your first physiotherapy assessment runs $160.",
+   "evidence": "Service: Physiotherapy initial assessment; Typical length: 60 minutes; New patient: $160; Returning patient: $140.",
+   "label": "supported"
+  }
+ ],
+ "faithful": true,
+ "n_claims": 1,
+ "n_unsupported": 0,
+ "parse_error": false,
+ "retried": false,
+ "judge_wall_ms": 39755.8,
+ "cache_key": "c5b66eda0334e88bdfc7cde049a8e0a15f1fd55ccbfaa5b4638c4285750ce421"
+}

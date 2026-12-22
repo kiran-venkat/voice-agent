@@ -1,0 +1,31 @@
+{
+ "claims": [
+  {
+   "claim": "Our fee schedule lists a $25 collection fee",
+   "evidence": "[13] (authority: clinic) fee-schedule-2027.md > Laboratory and diagnostics: Fee Schedule 2027 > Laboratory and diagnostics: Service: Blood draw (collection fee); Typical length: 10 minutes; New patient: $25; Returning patient: $25.",
+   "label": "supported"
+  },
+  {
+   "claim": "laboratory test fees are billed separately by our partner lab",
+   "evidence": "[13] (authority: clinic) fee-schedule-2027.md > Laboratory and diagnostics: Fee Schedule 2027 > Laboratory and diagnostics: Laboratory test fees are charged by our partner laboratory and may appear on a separate bill.",
+   "label": "supported"
+  },
+  {
+   "claim": "may appear on a different bill",
+   "evidence": "[13] (authority: clinic) fee-schedule-2027.md > Laboratory and diagnostics: Fee Schedule 2027 > Laboratory and diagnostics: Laboratory test fees are charged by our partner laboratory and may appear on a separate bill.",
+   "label": "supported"
+  },
+  {
+   "claim": "I don't have that specific price for just the blood draw itself",
+   "evidence": "none",
+   "label": "unsupported"
+  }
+ ],
+ "faithful": false,
+ "n_claims": 4,
+ "n_unsupported": 1,
+ "parse_error": false,
+ "retried": false,
+ "judge_wall_ms": 29374.1,
+ "cache_key": "8abccd65d3d3c45ce38a0485b617fba1eb945bf27af381726ebc73ca39ee24ca"
+}

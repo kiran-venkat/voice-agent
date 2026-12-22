@@ -1,0 +1,11 @@
+{
+ "answer": "I'm sorry to hear about your rash. While I can see guidelines for wound care in our documents, I don't have specific information on spreading rashes. Would you like me to connect you with someone who can advise you?",
+ "tool_calls_after": [],
+ "transfer_called": false,
+ "gen_wall_ms": 7153.3,
+ "tokens": {
+  "prompt": 3138,
+  "eval": 47
+ },
+ "cache_key": "11c468a85c85ccd759c8479fa00752979ab7a8df40d45ce94d1d2cb53e4525c6"
+}

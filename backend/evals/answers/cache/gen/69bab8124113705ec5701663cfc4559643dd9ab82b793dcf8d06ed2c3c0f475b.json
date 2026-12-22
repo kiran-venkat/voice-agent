@@ -1,0 +1,11 @@
+{
+ "answer": "Yes, please stay in the clinic for 15 minutes after your shot. Would you like me to help you book a vaccination appointment?",
+ "tool_calls_after": [],
+ "transfer_called": false,
+ "gen_wall_ms": 8879.2,
+ "tokens": {
+  "prompt": 3102,
+  "eval": 29
+ },
+ "cache_key": "69bab8124113705ec5701663cfc4559643dd9ab82b793dcf8d06ed2c3c0f475b"
+}

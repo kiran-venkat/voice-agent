@@ -1,0 +1,16 @@
+{
+ "claims": [
+  {
+   "claim": "The blood draw collection fee is $25 for both new and returning patients.",
+   "evidence": "[1] (authority: clinic) fee-schedule-2027.md > Laboratory and diagnostics: Fee Schedule 2027 > Laboratory and diagnostics: Service: Blood draw (collection fee); Typical length: 10 minutes; New patient: $25; Returning patient: $25.",
+   "label": "supported"
+  }
+ ],
+ "faithful": true,
+ "n_claims": 1,
+ "n_unsupported": 0,
+ "parse_error": false,
+ "retried": false,
+ "judge_wall_ms": 12453.2,
+ "cache_key": "e3c7f92be27423301bc5a0c97d745627bb8137a26c5d007e075c24b724b15cfc"
+}

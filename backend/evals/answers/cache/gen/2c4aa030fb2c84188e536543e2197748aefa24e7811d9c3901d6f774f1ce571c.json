@@ -1,0 +1,11 @@
+{
+ "answer": "I don't have that specific price for just the blood draw itself. Our fee schedule lists a $25 collection fee, but laboratory test fees are billed separately by our partner lab and may appear on a different bill. Would you like me to connect you with someone who can clarify this further?",
+ "tool_calls_after": [],
+ "transfer_called": false,
+ "gen_wall_ms": 55310.1,
+ "tokens": {
+  "prompt": 12307,
+  "eval": 60
+ },
+ "cache_key": "2c4aa030fb2c84188e536543e2197748aefa24e7811d9c3901d6f774f1ce571c"
+}

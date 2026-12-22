@@ -1,0 +1,16 @@
+{
+ "claims": [
+  {
+   "claim": "I don't have specific pricing for a tetanus booster in our fee schedule.",
+   "evidence": "none",
+   "label": "unsupported"
+  }
+ ],
+ "faithful": false,
+ "n_claims": 1,
+ "n_unsupported": 1,
+ "parse_error": false,
+ "retried": false,
+ "judge_wall_ms": 6097.1,
+ "cache_key": "89297414d4f2a533bce81f708062f92d1983da77b96b791d9320b387e414fe3e"
+}

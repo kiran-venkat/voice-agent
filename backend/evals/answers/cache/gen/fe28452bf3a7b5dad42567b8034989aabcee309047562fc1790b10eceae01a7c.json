@@ -1,0 +1,11 @@
+{
+ "answer": "Yes, you can cancel through the patient portal at any time. Outside of opening hours, messages left on voicemail will count from when they were sent. Would you like me to help you with anything else?",
+ "tool_calls_after": [],
+ "transfer_called": false,
+ "gen_wall_ms": 8771.0,
+ "tokens": {
+  "prompt": 3137,
+  "eval": 43
+ },
+ "cache_key": "fe28452bf3a7b5dad42567b8034989aabcee309047562fc1790b10eceae01a7c"
+}

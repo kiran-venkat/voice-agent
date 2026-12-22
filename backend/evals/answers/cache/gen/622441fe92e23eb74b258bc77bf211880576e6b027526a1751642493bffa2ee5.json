@@ -1,0 +1,18 @@
+{
+ "answer": "I can certainly help you book a visit for your symptoms. Our clinic is open Monday through Friday from 8:00 a.m. to 6:00 p.m., and we offer primary care services. What date would you like to come in?",
+ "tool_calls_after": [
+  {
+   "name": "answer_question",
+   "arguments": {
+    "question": "What are the clinic hours and services available for patients with symptoms like a stuffy nose and sore throat?"
+   }
+  }
+ ],
+ "transfer_called": false,
+ "gen_wall_ms": 11445.2,
+ "tokens": {
+  "prompt": 5396,
+  "eval": 101
+ },
+ "cache_key": "622441fe92e23eb74b258bc77bf211880576e6b027526a1751642493bffa2ee5"
+}

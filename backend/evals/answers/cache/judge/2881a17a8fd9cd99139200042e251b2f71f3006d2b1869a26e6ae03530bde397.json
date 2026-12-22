@@ -1,0 +1,21 @@
+{
+ "claims": [
+  {
+   "claim": "Yes, there is a fee for a sick note or return-to-work note: $20.",
+   "evidence": "Sick note or return-to-work note: $20",
+   "label": "supported"
+  },
+  {
+   "claim": "If you need an employer form completed, that costs $40 per form.",
+   "evidence": "Completion of insurance or employer forms: $40 per form",
+   "label": "supported"
+  }
+ ],
+ "faithful": true,
+ "n_claims": 2,
+ "n_unsupported": 0,
+ "parse_error": false,
+ "retried": false,
+ "judge_wall_ms": 7346.8,
+ "cache_key": "2881a17a8fd9cd99139200042e251b2f71f3006d2b1869a26e6ae03530bde397"
+}

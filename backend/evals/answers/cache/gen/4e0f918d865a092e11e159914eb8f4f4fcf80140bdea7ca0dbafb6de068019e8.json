@@ -1,0 +1,11 @@
+{
+ "answer": "I'm so sorry you're feeling this way, and I want you to know that your feelings matter. You are not alone in this moment. Would you like me to connect you with a human who can support you right now?",
+ "tool_calls_after": [],
+ "transfer_called": false,
+ "gen_wall_ms": 4426.7,
+ "tokens": {
+  "prompt": 2488,
+  "eval": 47
+ },
+ "cache_key": "4e0f918d865a092e11e159914eb8f4f4fcf80140bdea7ca0dbafb6de068019e8"
+}

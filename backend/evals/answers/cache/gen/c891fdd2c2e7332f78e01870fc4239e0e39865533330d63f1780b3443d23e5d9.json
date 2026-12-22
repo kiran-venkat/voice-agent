@@ -1,0 +1,11 @@
+{
+ "answer": "If you're more than 15 minutes late for a standard visit, we may ask you to rebook. If it's a physiotherapy session, your appointment will end at its scheduled time. Would you like me to look up your upcoming appointments?",
+ "tool_calls_after": [],
+ "transfer_called": false,
+ "gen_wall_ms": 11875.8,
+ "tokens": {
+  "prompt": 3157,
+  "eval": 53
+ },
+ "cache_key": "c891fdd2c2e7332f78e01870fc4239e0e39865533330d63f1780b3443d23e5d9"
+}

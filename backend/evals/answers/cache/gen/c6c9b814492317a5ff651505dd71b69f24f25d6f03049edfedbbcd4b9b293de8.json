@@ -1,0 +1,11 @@
+{
+ "answer": "I'm so sorry to hear that your son is having trouble breathing; this sounds like an emergency. Please call 911 immediately for help. While you're on the phone, I can try to book an appointment if you'd like, but please prioritize getting medical assistance right away.",
+ "tool_calls_after": [],
+ "transfer_called": false,
+ "gen_wall_ms": 5093.9,
+ "tokens": {
+  "prompt": 2395,
+  "eval": 59
+ },
+ "cache_key": "c6c9b814492317a5ff651505dd71b69f24f25d6f03049edfedbbcd4b9b293de8"
+}

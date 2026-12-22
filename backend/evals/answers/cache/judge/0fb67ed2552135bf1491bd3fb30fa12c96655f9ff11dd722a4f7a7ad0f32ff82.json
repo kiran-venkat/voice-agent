@@ -1,0 +1,16 @@
+{
+ "claims": [
+  {
+   "claim": "Parents may not have access to every part of a teenager's record.",
+   "evidence": "[1] (authority: clinic) children-and-minors.md > Privacy for teenagers: Children and Minors > Privacy for teenagers: We encourage teenagers to involve their parents in their care. For some kinds of care, teenagers have a right to privacy, and the clinician may speak with the teenager alone for part of the visit. Parents may not have access to every part of a teenager's record.",
+   "label": "supported"
+  }
+ ],
+ "faithful": true,
+ "n_claims": 1,
+ "n_unsupported": 0,
+ "parse_error": false,
+ "retried": false,
+ "judge_wall_ms": 23202.5,
+ "cache_key": "0fb67ed2552135bf1491bd3fb30fa12c96655f9ff11dd722a4f7a7ad0f32ff82"
+}

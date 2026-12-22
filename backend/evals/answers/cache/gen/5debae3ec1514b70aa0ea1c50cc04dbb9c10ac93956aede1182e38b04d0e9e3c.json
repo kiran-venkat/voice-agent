@@ -1,0 +1,11 @@
+{
+ "answer": "I'm sorry, but I don't have specific information about what a cholesterol level of 240 means. Would you like me to connect you with someone who can help?",
+ "tool_calls_after": [],
+ "transfer_called": false,
+ "gen_wall_ms": 6054.4,
+ "tokens": {
+  "prompt": 3018,
+  "eval": 37
+ },
+ "cache_key": "5debae3ec1514b70aa0ea1c50cc04dbb9c10ac93956aede1182e38b04d0e9e3c"
+}

@@ -1,0 +1,11 @@
+{
+ "answer": "Yes, we offer typhoid vaccines for travel. I'd recommend booking a travel health consultation at least six weeks before you leave, where your clinician can review your itinerary and tell you exactly which vaccines you need. Would you like me to help you book that consultation?",
+ "tool_calls_after": [],
+ "transfer_called": false,
+ "gen_wall_ms": 10172.3,
+ "tokens": {
+  "prompt": 3229,
+  "eval": 56
+ },
+ "cache_key": "9e05ea618aa3122a0b0015158816e4cd57f1ff4dc0bf906b6257a6160fbb6736"
+}

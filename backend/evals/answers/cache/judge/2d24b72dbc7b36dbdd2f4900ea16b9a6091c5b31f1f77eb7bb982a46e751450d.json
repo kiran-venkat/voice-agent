@@ -1,0 +1,21 @@
+{
+ "claims": [
+  {
+   "claim": "We have five family physicians",
+   "evidence": "Our team of three family physicians...",
+   "label": "unsupported"
+  },
+  {
+   "claim": "along with two nurse practitioners and two physiotherists",
+   "evidence": "Our team of three family physicians, two nurse practitioners and two registered physiotherapists cares for patients across every stage of life.",
+   "label": "supported"
+  }
+ ],
+ "faithful": false,
+ "n_claims": 2,
+ "n_unsupported": 1,
+ "parse_error": false,
+ "retried": false,
+ "judge_wall_ms": 17884.9,
+ "cache_key": "2d24b72dbc7b36dbdd2f4900ea16b9a6091c5b31f1f77eb7bb982a46e751450d"
+}

@@ -1,0 +1,11 @@
+{
+ "answer": "If you cancel less than 24 hours in advance, there's a $35 late cancellation fee. For physiotherapy appointments specifically, that fee is $45. Would you like me to help you with anything else?",
+ "tool_calls_after": [],
+ "transfer_called": false,
+ "gen_wall_ms": 9751.2,
+ "tokens": {
+  "prompt": 3268,
+  "eval": 48
+ },
+ "cache_key": "93a5e887027632c81078c946ff4e8144bc05bbb9bca4e6fc83a254a0fc6f2bb7"
+}

@@ -1,0 +1,16 @@
+{
+ "claims": [
+  {
+   "claim": "Our clinic doesn't offer flu shots for children under 18.",
+   "evidence": "We do not vaccinate children or teenagers under 18",
+   "label": "supported"
+  }
+ ],
+ "faithful": true,
+ "n_claims": 1,
+ "n_unsupported": 0,
+ "parse_error": false,
+ "retried": false,
+ "judge_wall_ms": 4140.1,
+ "cache_key": "fa7fcac308518f00337ae6c529483a8303c88aaa8b89ead3629b34789ca9f828"
+}

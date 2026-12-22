@@ -1,0 +1,11 @@
+{
+ "answer": "No, there is no charge for us to get your records from your previous doctor. Would you like me to help you set up that transfer?",
+ "tool_calls_after": [],
+ "transfer_called": false,
+ "gen_wall_ms": 6359.8,
+ "tokens": {
+  "prompt": 3155,
+  "eval": 30
+ },
+ "cache_key": "1df268549dd6fb7a90f6c2f44564a1389764468669c16767807d9e325e95caba"
+}

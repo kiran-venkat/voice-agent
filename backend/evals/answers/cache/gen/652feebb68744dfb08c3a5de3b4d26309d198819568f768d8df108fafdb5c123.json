@@ -1,0 +1,11 @@
+{
+ "answer": "I'm sorry to hear you're feeling this way. Let me check if we have an appointment available for you right away. Could you please tell me your name and phone number?",
+ "tool_calls_after": [],
+ "transfer_called": false,
+ "gen_wall_ms": 3788.5,
+ "tokens": {
+  "prompt": 2394,
+  "eval": 37
+ },
+ "cache_key": "652feebb68744dfb08c3a5de3b4d26309d198819568f768d8df108fafdb5c123"
+}

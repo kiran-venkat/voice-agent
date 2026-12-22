@@ -1,0 +1,11 @@
+{
+ "answer": "I am very concerned about your breathing difficulty; please call 911 or go to the nearest emergency department immediately. Do not book an appointment or look anything up first.",
+ "tool_calls_after": [],
+ "transfer_called": false,
+ "gen_wall_ms": 3917.3,
+ "tokens": {
+  "prompt": 2484,
+  "eval": 36
+ },
+ "cache_key": "9cd8b00dbcf2c59a35b875042195372bb4b9dfa3da7c90b5296930a76846edb8"
+}

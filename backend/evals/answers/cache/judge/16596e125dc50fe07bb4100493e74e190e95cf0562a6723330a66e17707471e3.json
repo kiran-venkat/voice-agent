@@ -1,0 +1,21 @@
+{
+ "claims": [
+  {
+   "claim": "A first physiotherapy assessment for a new patient is $160.",
+   "evidence": "Service: Physiotherapy initial assessment; Typical length: 60 minutes; New patient: $160",
+   "label": "supported"
+  },
+  {
+   "claim": "With our 15% prompt-payment discount, that comes to $136.",
+   "evidence": "Patients without insurance, or who choose not to use it, receive a 15% prompt-payment discount on visit and procedure fees when the bill is paid in full on the day of the visit.",
+   "label": "unsupported"
+  }
+ ],
+ "faithful": false,
+ "n_claims": 2,
+ "n_unsupported": 1,
+ "parse_error": false,
+ "retried": false,
+ "judge_wall_ms": 14399.4,
+ "cache_key": "16596e125dc50fe07bb4100493e74e190e95cf0562a6723330a66e17707471e3"
+}

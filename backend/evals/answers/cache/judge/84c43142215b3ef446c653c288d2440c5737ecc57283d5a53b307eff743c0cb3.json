@@ -1,0 +1,36 @@
+{
+ "claims": [
+  {
+   "claim": "We accept cash",
+   "evidence": "Cash",
+   "label": "supported"
+  },
+  {
+   "claim": "debit cards",
+   "evidence": "Debit cards",
+   "label": "supported"
+  },
+  {
+   "claim": "Visa, Mastercard, and American Express",
+   "evidence": "Visa, Mastercard and American Express",
+   "label": "supported"
+  },
+  {
+   "claim": "HSA/FSA cards",
+   "evidence": "Health savings account (HSA) and flexible spending account (FSA) cards",
+   "label": "supported"
+  },
+  {
+   "claim": "process payments through your patient portal",
+   "evidence": "Payment through the patient portal by card",
+   "label": "supported"
+  }
+ ],
+ "faithful": true,
+ "n_claims": 5,
+ "n_unsupported": 0,
+ "parse_error": false,
+ "retried": false,
+ "judge_wall_ms": 25754.0,
+ "cache_key": "84c43142215b3ef446c653c288d2440c5737ecc57283d5a53b307eff743c0cb3"
+}

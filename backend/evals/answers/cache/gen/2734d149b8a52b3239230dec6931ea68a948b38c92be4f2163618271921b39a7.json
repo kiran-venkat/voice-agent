@@ -1,0 +1,11 @@
+{
+ "answer": "I don't have specific safety information about flu shots during pregnancy in our documents. Would you like me to connect you with someone who can help?",
+ "tool_calls_after": [],
+ "transfer_called": false,
+ "gen_wall_ms": 5064.8,
+ "tokens": {
+  "prompt": 3088,
+  "eval": 30
+ },
+ "cache_key": "2734d149b8a52b3239230dec6931ea68a948b38c92be4f2163618271921b39a7"
+}

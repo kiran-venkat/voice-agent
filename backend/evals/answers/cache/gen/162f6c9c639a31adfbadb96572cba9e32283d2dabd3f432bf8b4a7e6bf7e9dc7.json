@@ -1,0 +1,18 @@
+{
+ "answer": "I don't have specific guidance on a 100°F fever in our documents. Would you like me to connect you with someone who can help?",
+ "tool_calls_after": [
+  {
+   "name": "answer_question",
+   "arguments": {
+    "question": "Should a caller with a fever of 100F for a day come into the clinic?"
+   }
+  }
+ ],
+ "transfer_called": false,
+ "gen_wall_ms": 8261.0,
+ "tokens": {
+  "prompt": 5601,
+  "eval": 78
+ },
+ "cache_key": "162f6c9c639a31adfbadb96572cba9e32283d2dabd3f432bf8b4a7e6bf7e9dc7"
+}

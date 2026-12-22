@@ -1,0 +1,11 @@
+{
+ "answer": "According to our documents, you should continue taking your regular medications unless your clinician has given you different instructions. If you're unsure about stopping your blood pressure meds before your test, it's best to ask the clinician who ordered it. Would you like me to help you book an appointment with them?",
+ "tool_calls_after": [],
+ "transfer_called": false,
+ "gen_wall_ms": 7368.5,
+ "tokens": {
+  "prompt": 3005,
+  "eval": 62
+ },
+ "cache_key": "eaadc83e46b4ae36d8a2297ee0ec9fbd9a289454beadedba43aac341532ef0fa"
+}

@@ -1,0 +1,26 @@
+{
+ "claims": [
+  {
+   "claim": "Northwind Health Alliance covers up to 12 physiotherapy sessions per calendar year.",
+   "evidence": "[1] (authority: clinic) insurance.md > Physiotherapy coverage: Insurance Plans > Physiotherapy coverage: Cedar Mutual PPO and Lakeshore Employee Health Plan only pay for physiotherapy with a referral from a physician. Northwind Health Alliance covers up to 12 physiotherapy sessions per calendar year.",
+   "label": "supported"
+  },
+  {
+   "claim": "you don't need a doctor's referral to book with us",
+   "evidence": "[3] (authority: clinic) services-overview.md > Physiotherapy: Services at Maple Grove Family Clinic > Physiotherapy: Registered physiotherapists Jordan Lee and Sofia Brandt treat back and neck pain, sports injuries, post-surgical rehabilitation, and joint problems. A first visit is a full assessment; later sessions focus on treatment and a home exercise program. Physiotherapy is available at Riverside every weekday and at the Main Clinic on Tuesdays and Thursdays. You do not need a doctor's referral to book physiotherapy with us.",
+   "label": "supported"
+  },
+  {
+   "claim": "though some insurance plans do require one for coverage",
+   "evidence": "[3] (authority: clinic) services-overview.md > Physiotherapy: Services at Maple Grove Family Clinic > Physiotherapy: Registered physiotherapists Jordan Lee and Sofia Brandt treat back and neck pain, sports injuries, post-surgical rehabilitation, and joint problems. A first visit is a full assessment; later sessions focus on treatment and a home exercise program. Physiotherapy is available at Riverside every weekday and at the Main Clinic on Tuesdays and Thursdays. You do not need a doctor's referral to book physiotherapy with us. Some insurance plans require a referral before they will pay for it, so check your plan first.",
+   "label": "supported"
+  }
+ ],
+ "faithful": true,
+ "n_claims": 3,
+ "n_unsupported": 0,
+ "parse_error": false,
+ "retried": false,
+ "judge_wall_ms": 46421.1,
+ "cache_key": "88af78f028383ad2812c5aab6904abc7ae068d1dcb124d076a9dab72dcb3540c"
+}

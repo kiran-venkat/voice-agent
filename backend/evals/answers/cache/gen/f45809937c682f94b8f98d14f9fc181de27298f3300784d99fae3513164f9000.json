@@ -1,0 +1,11 @@
+{
+ "answer": "Flu shots are available from October through March at both locations. You can book a short nurse appointment or come to our Saturday morning flu clinics in October and November.",
+ "tool_calls_after": [],
+ "transfer_called": false,
+ "gen_wall_ms": 7705.9,
+ "tokens": {
+  "prompt": 3082,
+  "eval": 34
+ },
+ "cache_key": "f45809937c682f94b8f98d14f9fc181de27298f3300784d99fae3513164f9000"
+}

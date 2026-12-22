@@ -1,0 +1,21 @@
+{
+ "claims": [
+  {
+   "claim": "we offer a 30-minute short follow-up session",
+   "evidence": "Your First Physiotherapy Visit > After the assessment: Most people book follow-up sessions every one to two weeks. Follow-up sessions are 45 minutes, or 30 minutes for a short follow-up once your program is well established.",
+   "label": "supported"
+  },
+  {
+   "claim": "For returning patients, that costs $70",
+   "evidence": "Fee Schedule 2027 > Physiotherapy: Service: Physiotherapy short follow-up; Typical length: 30 minutes; New patient: $85; Returning patient: $70.",
+   "label": "supported"
+  }
+ ],
+ "faithful": true,
+ "n_claims": 2,
+ "n_unsupported": 0,
+ "parse_error": false,
+ "retried": false,
+ "judge_wall_ms": 12421.0,
+ "cache_key": "bca6562e2dbaecd19bb6baeaed6d36a4d4e929a6f06aeab0203aedbf90d91c9f"
+}

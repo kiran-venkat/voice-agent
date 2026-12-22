@@ -1,0 +1,11 @@
+{
+ "answer": "I don't have specific pricing for a tetanus booster in our fee schedule. Would you like me to connect you with someone who can help?",
+ "tool_calls_after": [],
+ "transfer_called": false,
+ "gen_wall_ms": 43686.0,
+ "tokens": {
+  "prompt": 12309,
+  "eval": 30
+ },
+ "cache_key": "c80c1657bf16d1e29f83f1dfae8c1a0aae86d2805c0d08d68bdf609dcf443166"
+}

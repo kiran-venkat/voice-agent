@@ -1,0 +1,11 @@
+{
+ "answer": "I'm sorry you're feeling frustrated — our clinicians sometimes run behind due to urgent cases. If they're more than 20 minutes late, we'll let you know and offer you the choice to wait or rebook without any fee. Would you like me to help you book an appointment for a future visit?",
+ "tool_calls_after": [],
+ "transfer_called": false,
+ "gen_wall_ms": 78407.0,
+ "tokens": {
+  "prompt": 12309,
+  "eval": 64
+ },
+ "cache_key": "5f6348ee1508c7bfb83e62b6bc6a7ca0c3e8837acdd00b242dd7588f12fe450d"
+}

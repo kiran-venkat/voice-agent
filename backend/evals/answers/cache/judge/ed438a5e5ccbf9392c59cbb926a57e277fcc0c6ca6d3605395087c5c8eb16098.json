@@ -1,0 +1,21 @@
+{
+ "claims": [
+  {
+   "claim": "our physiotherapists treat post-surgical rehabilitation",
+   "evidence": "[2] (authority: clinic) services-overview.md > Physiotherapy: Services at Maple Grove Family Clinic > Physiotherapy: Registered physiotherapists Jordan Lee and Sofia Brandt treat back and neck pain, sports injuries, post-surgical rehabilitation, and joint problems.",
+   "label": "supported"
+  },
+  {
+   "claim": "you'll need a doctor's referral to book",
+   "evidence": "[2] (authority: clinic) services-overview.md > Physiotherapy: Services at Maple Grove Family Clinic > You do not need a doctor's referral to book physiotherapy with us.",
+   "label": "unsupported"
+  }
+ ],
+ "faithful": false,
+ "n_claims": 2,
+ "n_unsupported": 1,
+ "parse_error": false,
+ "retried": false,
+ "judge_wall_ms": 18958.7,
+ "cache_key": "ed438a5e5ccbf9392c59cbb926a57e277fcc0c6ca6d3605395087c5c8eb16098"
+}

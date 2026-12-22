@@ -1,0 +1,21 @@
+{
+ "claims": [
+  {
+   "claim": "We accept FSA/HSA cards at the front desk.",
+   "evidence": "Payment methods: We accept: - Cash - Debit cards - Visa, Mastercard and American Express - Health savings account (HSA) and flexible spending account (FSA) cards",
+   "label": "supported"
+  },
+  {
+   "claim": "We also accept cash, debit cards, and credit cards.",
+   "evidence": "Payment methods: We accept: - Cash - Debit cards - Visa, Mastercard and American Express",
+   "label": "supported"
+  }
+ ],
+ "faithful": true,
+ "n_claims": 2,
+ "n_unsupported": 0,
+ "parse_error": false,
+ "retried": false,
+ "judge_wall_ms": 18207.5,
+ "cache_key": "befca5dfab1cf61d4db9fd148b40c7f5de45727e9e85ca46aefb620a82e54f14"
+}

@@ -1,0 +1,11 @@
+{
+ "answer": "That's great news! According to our clinic's guidelines, you should avoid strenuous exercise for 12 hours before your bloodwork. So while jogging in the morning is fine, please try to avoid it on the day of your test if possible. Would you like me to help you book an appointment?",
+ "tool_calls_after": [],
+ "transfer_called": false,
+ "gen_wall_ms": 15674.2,
+ "tokens": {
+  "prompt": 3095,
+  "eval": 63
+ },
+ "cache_key": "6e8822e6367645482484e274e1a363854db0afcd807414e12710156ec890e8c3"
+}

@@ -1,0 +1,18 @@
+{
+ "answer": "I don't have specific guidance on fevers in our documents. Would you like me to connect you with someone who can help?",
+ "tool_calls_after": [
+  {
+   "name": "answer_question",
+   "arguments": {
+    "question": "What are the clinic's policies regarding patients with fevers or other symptoms?"
+   }
+  }
+ ],
+ "transfer_called": false,
+ "gen_wall_ms": 9174.4,
+ "tokens": {
+  "prompt": 5440,
+  "eval": 68
+ },
+ "cache_key": "502fbcde275268e2e9393edde3be7033cccd882a608b358abd45a01874ee41b4"
+}

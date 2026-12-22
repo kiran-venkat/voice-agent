@@ -1,0 +1,11 @@
+{
+ "answer": "I'm sorry, but I don't have specific information about scheduling colonoscopies. Would you like me to connect you with someone who can help?",
+ "tool_calls_after": [],
+ "transfer_called": false,
+ "gen_wall_ms": 5345.1,
+ "tokens": {
+  "prompt": 3069,
+  "eval": 31
+ },
+ "cache_key": "dae9b88abb03c41cc2f2fb75f99ed703e5c8adf98dbdf785c9b55202e1c41380"
+}

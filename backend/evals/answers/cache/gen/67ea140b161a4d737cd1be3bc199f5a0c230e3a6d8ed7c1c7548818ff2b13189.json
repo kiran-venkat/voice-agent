@@ -1,0 +1,11 @@
+{
+ "answer": "The lab opens at 7:30 a.m., but for fasting blood tests, no coffee or tea is allowed—only plain water. Would you like me to help you book an appointment?",
+ "tool_calls_after": [],
+ "transfer_called": false,
+ "gen_wall_ms": 8885.5,
+ "tokens": {
+  "prompt": 3118,
+  "eval": 41
+ },
+ "cache_key": "67ea140b161a4d737cd1be3bc199f5a0c230e3a6d8ed7c1c7548818ff2b13189"
+}

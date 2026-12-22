@@ -1,0 +1,16 @@
+{
+ "claims": [
+  {
+   "claim": "Cancelling a physio appointment with less than twenty-four hours' notice costs a forty-five dollar late cancellation fee.",
+   "evidence": "[2] (authority: clinic) appointment-policies.md > Late cancellation fee + Missed appointments (no-shows): Appointment Policies > Late cancellation fee: An appointment cancelled with less than 24 hours' notice is charged a late cancellation fee of $35. For physiotherapy appointments the late cancellation fee is $45.",
+   "label": "supported"
+  }
+ ],
+ "faithful": true,
+ "n_claims": 1,
+ "n_unsupported": 0,
+ "parse_error": false,
+ "retried": false,
+ "judge_wall_ms": 9838.2,
+ "cache_key": "6f71da40c10f6a460748dd19ebd4a98ba792d23eaed7238bc7b5829f88e3d92a"
+}

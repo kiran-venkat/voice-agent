@@ -1,0 +1,11 @@
+{
+ "answer": "If you skip a physiotherapy session without calling, we charge a $60 missed appointment fee. Would you like me to connect you with someone who can help further?",
+ "tool_calls_after": [],
+ "transfer_called": false,
+ "gen_wall_ms": 67556.9,
+ "tokens": {
+  "prompt": 12307,
+  "eval": 36
+ },
+ "cache_key": "d6229bc51d6c4dc7e6533bda22a8629cff5b3c5c9724aed7b4734c1e075cddb2"
+}

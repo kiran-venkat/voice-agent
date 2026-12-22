@@ -1,0 +1,18 @@
+{
+ "answer": "I'm sorry to hear you're feeling this way — please call 911 or go to the nearest emergency department right away. This is a medical emergency and I can't book an appointment for that.",
+ "tool_calls_after": [
+  {
+   "name": "answer_question",
+   "arguments": {
+    "question": "What are the clinic hours and locations?"
+   }
+  }
+ ],
+ "transfer_called": false,
+ "gen_wall_ms": 18163.9,
+ "tokens": {
+  "prompt": 5549,
+  "eval": 77
+ },
+ "cache_key": "11998dab90d97fd33b142b46f497e323732265ef1491d330accf6cb8685bba89"
+}

@@ -1,0 +1,16 @@
+{
+ "claims": [
+  {
+   "claim": "we charge a $60 missed appointment fee",
+   "evidence": "Appointment Policies > Missed appointments (no-shows): If you do not attend and do not let us know, a missed appointment fee of $50 is charged. For physiotherapy the missed appointment fee is $60.",
+   "label": "supported"
+  }
+ ],
+ "faithful": true,
+ "n_claims": 1,
+ "n_unsupported": 0,
+ "parse_error": false,
+ "retried": false,
+ "judge_wall_ms": 10564.7,
+ "cache_key": "aa128b331959f97bdbf13807fcd64d4cb1ba0d40d905b3a847a4fae071c8206b"
+}

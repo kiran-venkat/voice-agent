@@ -1,0 +1,11 @@
+{
+ "answer": "I'm sorry, but I don't have specific information about when the new evening physio program starts. Would you like me to connect you with someone who can help?",
+ "tool_calls_after": [],
+ "transfer_called": false,
+ "gen_wall_ms": 6491.7,
+ "tokens": {
+  "prompt": 3132,
+  "eval": 35
+ },
+ "cache_key": "3fe57435bd40c7bdc8af31decb80e82b2040532deae16e3c520410bb426cd233"
+}

@@ -1,0 +1,18 @@
+{
+ "answer": "I'm sorry to hear your daughter is feeling unwell. We can certainly see her for an ear infection. What is her full name, and what date would you like to book?",
+ "tool_calls_after": [
+  {
+   "name": "answer_question",
+   "arguments": {
+    "question": "What are the clinic's hours and services for treating ear infections?"
+   }
+  }
+ ],
+ "transfer_called": false,
+ "gen_wall_ms": 8627.4,
+ "tokens": {
+  "prompt": 5412,
+  "eval": 77
+ },
+ "cache_key": "50d636c079ccd93a0a203614dcf15eb0c29c2ad9f2b8b60ade3e9955ab0beff7"
+}

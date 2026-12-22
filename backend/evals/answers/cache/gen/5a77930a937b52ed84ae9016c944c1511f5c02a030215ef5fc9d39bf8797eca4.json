@@ -1,0 +1,11 @@
+{
+ "answer": "For a new patient, the price for wart or skin tag removal is one hundred eighty-five dollars. Would you like me to help you book an appointment?",
+ "tool_calls_after": [],
+ "transfer_called": false,
+ "gen_wall_ms": 10323.8,
+ "tokens": {
+  "prompt": 3216,
+  "eval": 32
+ },
+ "cache_key": "5a77930a937b52ed84ae9016c944c1511f5c02a030215ef5fc9d39bf8797eca4"
+}

@@ -1,0 +1,11 @@
+{
+ "answer": "Yes, for returning patients, a 30-minute physiotherapy session is $70. Would you like me to help you book that?",
+ "tool_calls_after": [],
+ "transfer_called": false,
+ "gen_wall_ms": 14215.5,
+ "tokens": {
+  "prompt": 3283,
+  "eval": 31
+ },
+ "cache_key": "05765d9c824edf0ef12523c147a9feba3512e67389d198b22c750255f168264d"
+}

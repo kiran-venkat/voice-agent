@@ -1,0 +1,16 @@
+{
+ "claims": [
+  {
+   "claim": "For a new patient, the cost for wound repair with stitches is $260.",
+   "evidence": "Service: Wound repair with stitches; Typical length: 30 minutes; New patient: $260; Returning patient: $230.",
+   "label": "supported"
+  }
+ ],
+ "faithful": true,
+ "n_claims": 1,
+ "n_unsupported": 0,
+ "parse_error": false,
+ "retried": false,
+ "judge_wall_ms": 8890.4,
+ "cache_key": "0e3da1d8e4da463f7de9074a1179ed3c04cade0211125f154de66979318f90a6"
+}

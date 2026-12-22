@@ -1,0 +1,11 @@
+{
+ "answer": "The Riverside Clinic is located at 88 Wharf Road, Unit 3, Maple Grove, in the Riverside Plaza next to the pharmacy. Would you like me to help you book an appointment there?",
+ "tool_calls_after": [],
+ "transfer_called": false,
+ "gen_wall_ms": 8558.0,
+ "tokens": {
+  "prompt": 3085,
+  "eval": 42
+ },
+ "cache_key": "f800c7710a92d9b4f3ea7e783173b2042cb7a9a4ca31f9ceb130dc550a9b17fd"
+}

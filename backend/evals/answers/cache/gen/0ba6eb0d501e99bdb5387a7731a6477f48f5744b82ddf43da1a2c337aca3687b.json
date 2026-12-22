@@ -1,0 +1,11 @@
+{
+ "answer": "That sounds uncomfortable! Before we look at availability, could you tell me your full name and which phone number to use for the appointment? Also, what specific date this week would work best for you?",
+ "tool_calls_after": [],
+ "transfer_called": false,
+ "gen_wall_ms": 3706.5,
+ "tokens": {
+  "prompt": 2486,
+  "eval": 41
+ },
+ "cache_key": "0ba6eb0d501e99bdb5387a7731a6477f48f5744b82ddf43da1a2c337aca3687b"
+}

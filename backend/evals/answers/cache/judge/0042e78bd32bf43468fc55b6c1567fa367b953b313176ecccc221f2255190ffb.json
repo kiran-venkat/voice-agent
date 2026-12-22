@@ -1,0 +1,21 @@
+{
+ "claims": [
+  {
+   "claim": "Dr. Marsh's patient list is currently full",
+   "evidence": "Dr. Elena Marsh's patient list is currently full; new patients who ask for her are placed with another clinician at the Main Clinic.",
+   "label": "supported"
+  },
+  {
+   "claim": "new patients who ask for her are placed with another clinician at the Main Clinic",
+   "evidence": "Dr. Elena Marsh's patient list is currently full; new patients who ask for her are placed with another clinician at the Main Clinic.",
+   "label": "supported"
+  }
+ ],
+ "faithful": true,
+ "n_claims": 2,
+ "n_unsupported": 0,
+ "parse_error": false,
+ "retried": false,
+ "judge_wall_ms": 16263.6,
+ "cache_key": "0042e78bd32bf43468fc55b6c1567fa367b953b313176ecccc221f2255190ffb"
+}

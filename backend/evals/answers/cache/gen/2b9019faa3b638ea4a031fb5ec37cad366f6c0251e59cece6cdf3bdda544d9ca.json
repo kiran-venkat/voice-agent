@@ -1,0 +1,11 @@
+{
+ "answer": "I don't have the specific price for the measles, mumps, rubella (MMR) jab in our fee schedule. Would you like me to connect you with someone who can give you a current quote?",
+ "tool_calls_after": [],
+ "transfer_called": false,
+ "gen_wall_ms": 45985.6,
+ "tokens": {
+  "prompt": 12307,
+  "eval": 44
+ },
+ "cache_key": "2b9019faa3b638ea4a031fb5ec37cad366f6c0251e59cece6cdf3bdda544d9ca"
+}

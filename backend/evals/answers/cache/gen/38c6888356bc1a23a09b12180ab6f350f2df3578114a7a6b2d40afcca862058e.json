@@ -1,0 +1,11 @@
+{
+ "answer": "I don't have specific information about how far in advance you need to cancel. Would you like me to connect you with someone who can help?",
+ "tool_calls_after": [],
+ "transfer_called": false,
+ "gen_wall_ms": 8145.4,
+ "tokens": {
+  "prompt": 3174,
+  "eval": 30
+ },
+ "cache_key": "38c6888356bc1a23a09b12180ab6f350f2df3578114a7a6b2d40afcca862058e"
+}

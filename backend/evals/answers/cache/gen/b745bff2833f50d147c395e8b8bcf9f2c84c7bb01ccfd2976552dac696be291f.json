@@ -1,0 +1,11 @@
+{
+ "answer": "I'm sorry, but I don't have specific information about seeing a specialist through us after the hospital merger. Would you like me to connect you with someone who can help?",
+ "tool_calls_after": [],
+ "transfer_called": false,
+ "gen_wall_ms": 5897.5,
+ "tokens": {
+  "prompt": 3053,
+  "eval": 36
+ },
+ "cache_key": "b745bff2833f50d147c395e8b8bcf9f2c84c7bb01ccfd2976552dac696be291f"
+}

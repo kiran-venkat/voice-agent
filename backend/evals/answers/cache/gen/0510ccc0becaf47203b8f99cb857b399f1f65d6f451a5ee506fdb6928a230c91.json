@@ -1,0 +1,11 @@
+{
+ "answer": "If you're more than 10 minutes late for a telehealth visit, the clinician will try to call you once, and if we can't reach you, it's treated as a missed appointment with a $50 fee. If our side runs late by over 20 minutes, you can wait or rebook without any charge.",
+ "tool_calls_after": [],
+ "transfer_called": false,
+ "gen_wall_ms": 19064.5,
+ "tokens": {
+  "prompt": 3230,
+  "eval": 71
+ },
+ "cache_key": "0510ccc0becaf47203b8f99cb857b399f1f65d6f451a5ee506fdb6928a230c91"
+}

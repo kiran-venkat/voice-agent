@@ -1,0 +1,11 @@
+{
+ "answer": "I don't have specific details about what happens if you can't pay your bill for months. Would you like me to connect you with our billing office at 555-0163, who can review your situation?",
+ "tool_calls_after": [],
+ "transfer_called": false,
+ "gen_wall_ms": 75629.9,
+ "tokens": {
+  "prompt": 12309,
+  "eval": 48
+ },
+ "cache_key": "333732ec37867b02f45ba185109a619e71bb8fd475895942ff036406af23c4da"
+}

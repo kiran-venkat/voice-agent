@@ -1,0 +1,11 @@
+{
+ "answer": "Yes, as a parent or legal guardian, you can generally see your teenager's chart, but there are exceptions for teenagers aged 16 and 17 who have a right to privacy for certain health matters. Would you like me to connect you with someone who can provide more specific details?",
+ "tool_calls_after": [],
+ "transfer_called": false,
+ "gen_wall_ms": 116107.8,
+ "tokens": {
+  "prompt": 12309,
+  "eval": 60
+ },
+ "cache_key": "90a19b57949526ef6ba7b0e1790c56b2a3dbb4c78ada43e1f5ede83959060568"
+}

@@ -1,0 +1,11 @@
+{
+ "answer": "Yes, BlueHarbor Care counts — we accept all their plans except BlueHarbor Basic. Would you like me to help you book an appointment?",
+ "tool_calls_after": [],
+ "transfer_called": false,
+ "gen_wall_ms": 9080.6,
+ "tokens": {
+  "prompt": 3014,
+  "eval": 31
+ },
+ "cache_key": "a97d0d167a56ad54b4a5a390e159cd855bfd07fd83bcf49d3e9ba3140509d9e5"
+}

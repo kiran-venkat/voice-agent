@@ -1,0 +1,21 @@
+{
+ "claims": [
+  {
+   "claim": "On December twenty-fourth the Main Clinic closes at one p.m.",
+   "evidence": "On December 24 and December 31 the Main Clinic closes at 1:00 p.m.",
+   "label": "supported"
+  },
+  {
+   "claim": "Riverside is closed",
+   "evidence": "On December 24 and December 31 the Main Clinic closes at 1:00 p.m. and Riverside is closed.",
+   "label": "supported"
+  }
+ ],
+ "faithful": true,
+ "n_claims": 2,
+ "n_unsupported": 0,
+ "parse_error": false,
+ "retried": false,
+ "judge_wall_ms": 5599.5,
+ "cache_key": "ac23773582d605ba5bcdf8bd9f158d80835848c5175ecbe0c917d64006d262c4"
+}

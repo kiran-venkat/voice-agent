@@ -1,0 +1,11 @@
+{
+ "answer": "According to our appointment policies, if you arrive more than 15 minutes late for a standard office visit, we may ask you to rebook and a late cancellation fee could apply. If your clinician is running more than 20 minutes late, the front desk will offer you the choice to wait or rebook without any fee.",
+ "tool_calls_after": [],
+ "transfer_called": false,
+ "gen_wall_ms": 79557.9,
+ "tokens": {
+  "prompt": 12315,
+  "eval": 69
+ },
+ "cache_key": "efce7ea81287a4e39fdb5d50dc2ea2ffee09764a39fab89659b2c577ce7665c2"
+}

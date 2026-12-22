@@ -1,0 +1,11 @@
+{
+ "answer": "A first physiotherapy assessment for a new patient is $160. With our 15% prompt-payment discount, that comes to $136. Would you like me to help you book an appointment?",
+ "tool_calls_after": [],
+ "transfer_called": false,
+ "gen_wall_ms": 50255.7,
+ "tokens": {
+  "prompt": 12335,
+  "eval": 46
+ },
+ "cache_key": "c435040fcf455fb02b6ad4fd725e09dc436ab1612302cc35e4624814819a9ac0"
+}

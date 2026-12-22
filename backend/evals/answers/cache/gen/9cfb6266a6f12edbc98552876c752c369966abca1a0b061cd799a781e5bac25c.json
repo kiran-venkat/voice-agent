@@ -1,0 +1,11 @@
+{
+ "answer": "According to our appointment policies, please give at least 24 hours' notice if you need to cancel or reschedule. Would you like me to connect you with someone who can help further?",
+ "tool_calls_after": [],
+ "transfer_called": false,
+ "gen_wall_ms": 45225.7,
+ "tokens": {
+  "prompt": 12311,
+  "eval": 40
+ },
+ "cache_key": "9cfb6266a6f12edbc98552876c752c369966abca1a0b061cd799a781e5bac25c"
+}

@@ -1,0 +1,21 @@
+{
+ "claims": [
+  {
+   "claim": "ear wax removal is a service we offer",
+   "evidence": "Service: Ear wax removal; Typical length: 15 minutes; New patient: $75; Returning patient: $65.",
+   "label": "supported"
+  },
+  {
+   "claim": "the fee is $75 for new patients or $65 for returning patients",
+   "evidence": "Service: Ear wax removal; Typical length: 15 minutes; New patient: $75; Returning patient: $65.",
+   "label": "supported"
+  }
+ ],
+ "faithful": true,
+ "n_claims": 2,
+ "n_unsupported": 0,
+ "parse_error": false,
+ "retried": false,
+ "judge_wall_ms": 12311.0,
+ "cache_key": "f8cabdd119d37602ef267e0f1fd28baeaf9f8d111868b7092d9d615d191c7da8"
+}

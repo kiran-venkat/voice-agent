@@ -1,0 +1,11 @@
+{
+ "answer": "To help prevent your scar from darkening, protect the healed area from the sun for at least six months. Would you like me to book an appointment to discuss this further?",
+ "tool_calls_after": [],
+ "transfer_called": false,
+ "gen_wall_ms": 10114.5,
+ "tokens": {
+  "prompt": 3139,
+  "eval": 36
+ },
+ "cache_key": "95daef7aeb4f22e05dd75c2aa22f3b8a56d351992b967902a2d4205d2e687fff"
+}

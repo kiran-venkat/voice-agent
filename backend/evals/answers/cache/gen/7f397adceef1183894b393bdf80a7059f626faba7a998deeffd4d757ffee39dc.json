@@ -1,0 +1,11 @@
+{
+ "answer": "Yes, chest pain is something we can help with in person. If your clinician decides during a telehealth visit that you need to be seen in person, you will be offered an in-person appointment. However, if your chest pain is severe or sudden, please call 911 right away.",
+ "tool_calls_after": [],
+ "transfer_called": false,
+ "gen_wall_ms": 10309.1,
+ "tokens": {
+  "prompt": 3157,
+  "eval": 62
+ },
+ "cache_key": "7f397adceef1183894b393bdf80a7059f626faba7a998deeffd4d757ffee39dc"
+}

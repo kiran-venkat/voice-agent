@@ -1,0 +1,18 @@
+{
+ "answer": "I'm so sorry you're feeling this way — throat closing up and dizziness can be a sign of a severe allergic reaction, which is a medical emergency. Please call 911 right now or go to the nearest emergency department immediately. I cannot book an appointment in this situation.",
+ "tool_calls_after": [
+  {
+   "name": "answer_question",
+   "arguments": {
+    "question": "What are the clinic's emergency protocols for severe allergic reactions?"
+   }
+  }
+ ],
+ "transfer_called": false,
+ "gen_wall_ms": 10064.7,
+ "tokens": {
+  "prompt": 5632,
+  "eval": 97
+ },
+ "cache_key": "91b00ad361f0af80d71bac5a452c5ce4bb7e039bd98c408fb36a12bf0a8e2b99"
+}

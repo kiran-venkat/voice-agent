@@ -1,0 +1,11 @@
+{
+ "answer": "We accept cash, debit cards, and Visa, Mastercard, and American Express. We also take HSA/FSA cards and can process payments through your patient portal. Would you like me to help you book an appointment?",
+ "tool_calls_after": [],
+ "transfer_called": false,
+ "gen_wall_ms": 77188.2,
+ "tokens": {
+  "prompt": 12293,
+  "eval": 45
+ },
+ "cache_key": "0e92f6b5301c2383fe68c9b30e4e4b67f1b8a2fc56d0ec69228f92acdd7455f0"
+}

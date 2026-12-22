@@ -1,0 +1,11 @@
+{
+ "answer": "I can see from our fee schedule that a wart or skin tag removal costs $185 for a new patient. Since you're a first-time visitor, that would apply to you. Would you like me to help you book an appointment for this procedure?",
+ "tool_calls_after": [],
+ "transfer_called": false,
+ "gen_wall_ms": 51868.1,
+ "tokens": {
+  "prompt": 12331,
+  "eval": 53
+ },
+ "cache_key": "541bad369029b30214a20966156bf8edb985268cec1ceb8c29d76fa2d1a632ff"
+}

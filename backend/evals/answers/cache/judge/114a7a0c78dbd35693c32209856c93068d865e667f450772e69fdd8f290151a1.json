@@ -1,0 +1,21 @@
+{
+ "claims": [
+  {
+   "claim": "The measles, mumps, and rubella (MMR) vaccine price is listed as 'price on request'.",
+   "evidence": "Vaccine: Measles, mumps and rubella (MMR); Doses: 1 or 2; Self-pay price per dose: Price on request.",
+   "label": "supported"
+  },
+  {
+   "claim": "Our front desk can give you a current quote based on supplier costs.",
+   "evidence": "Prices for vaccines listed as 'price on request' change with supplier costs; the front desk can give you a current quote.",
+   "label": "supported"
+  }
+ ],
+ "faithful": true,
+ "n_claims": 2,
+ "n_unsupported": 0,
+ "parse_error": false,
+ "retried": false,
+ "judge_wall_ms": 10772.6,
+ "cache_key": "114a7a0c78dbd35693c32209856c93068d865e667f450772e69fdd8f290151a1"
+}

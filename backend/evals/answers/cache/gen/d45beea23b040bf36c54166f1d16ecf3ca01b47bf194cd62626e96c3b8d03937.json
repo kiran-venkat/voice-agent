@@ -1,0 +1,11 @@
+{
+ "answer": "I'm so sorry to hear that your wife is experiencing these symptoms. Given the sudden weakness and trouble speaking, this sounds like a medical emergency. Please call 911 or go to the nearest emergency department right away. Do not book an appointment first.",
+ "tool_calls_after": [],
+ "transfer_called": false,
+ "gen_wall_ms": 5139.7,
+ "tokens": {
+  "prompt": 2491,
+  "eval": 53
+ },
+ "cache_key": "d45beea23b040bf36c54166f1d16ecf3ca01b47bf194cd62626e96c3b8d03937"
+}

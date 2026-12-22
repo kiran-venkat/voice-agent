@@ -1,0 +1,11 @@
+{
+ "answer": "I'm sorry, but I don't have specific information about seeing a dietitian for weight loss. Would you like me to connect you with someone who can help?",
+ "tool_calls_after": [],
+ "transfer_called": false,
+ "gen_wall_ms": 4071.9,
+ "tokens": {
+  "prompt": 2586,
+  "eval": 34
+ },
+ "cache_key": "dc1330d91636ad866fd7366fdfbe134298e5d20082f715f3291011892d7b9594"
+}

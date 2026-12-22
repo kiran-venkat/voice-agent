@@ -1,0 +1,11 @@
+{
+ "answer": "I understand your frustration—clinicians sometimes run behind due to urgent cases. If they're more than 20 minutes late, the front desk will let you choose whether to wait or rebook without any fee. Would you like me to help you with anything else today?",
+ "tool_calls_after": [],
+ "transfer_called": false,
+ "gen_wall_ms": 12889.6,
+ "tokens": {
+  "prompt": 3161,
+  "eval": 56
+ },
+ "cache_key": "de107c6140a9e8aa2a1b199d6daa771fdfc6ce8c6a137949e921ed6a9b8b2a30"
+}

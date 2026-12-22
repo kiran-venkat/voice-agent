@@ -1,0 +1,11 @@
+{
+ "answer": "Yes, your mom can go to our clinic with the Pinecrest Senior Advantage plan. Would you like me to help you book an appointment?",
+ "tool_calls_after": [],
+ "transfer_called": false,
+ "gen_wall_ms": 7827.1,
+ "tokens": {
+  "prompt": 3030,
+  "eval": 29
+ },
+ "cache_key": "4f32b483635d043a51a92861d845d2107ba3c4218dbd2109c70a00f77ae1548e"
+}

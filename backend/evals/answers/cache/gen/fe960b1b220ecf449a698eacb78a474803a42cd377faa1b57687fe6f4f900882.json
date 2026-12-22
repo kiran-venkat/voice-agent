@@ -1,0 +1,11 @@
+{
+ "answer": "For questions about an insurance denial, our billing office at 555-0163 can help you. Would you like me to connect you with them?",
+ "tool_calls_after": [],
+ "transfer_called": false,
+ "gen_wall_ms": 9387.0,
+ "tokens": {
+  "prompt": 3149,
+  "eval": 35
+ },
+ "cache_key": "fe960b1b220ecf449a698eacb78a474803a42cd377faa1b57687fe6f4f900882"
+}

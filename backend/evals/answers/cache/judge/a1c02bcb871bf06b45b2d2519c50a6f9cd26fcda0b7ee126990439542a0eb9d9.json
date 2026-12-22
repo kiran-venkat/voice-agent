@@ -1,0 +1,21 @@
+{
+ "claims": [
+  {
+   "claim": "For a new patient, the self-pay fee for wound repair with stitches is $260.",
+   "evidence": "Fee Schedule 2027 > Minor procedures: Service: Wound repair with stitches; Typical length: 30 minutes; New patient: $260; Returning patient: $230.",
+   "label": "supported"
+  },
+  {
+   "claim": "If you have insurance, your plan's copay or coinsurance will apply instead.",
+   "evidence": "Fee Schedule 2027 > Minor procedures + Other fees: Service: Wound repair with stitches; Typical length: 30 minutes; New patient: $260; Returning patient: $230. Stitch removal is free when the stitches were placed at our clinic within the previous 21 days.",
+   "label": "unsupported"
+  }
+ ],
+ "faithful": false,
+ "n_claims": 2,
+ "n_unsupported": 1,
+ "parse_error": false,
+ "retried": false,
+ "judge_wall_ms": 14431.9,
+ "cache_key": "a1c02bcb871bf06b45b2d2519c50a6f9cd26fcda0b7ee126990439542a0eb9d9"
+}

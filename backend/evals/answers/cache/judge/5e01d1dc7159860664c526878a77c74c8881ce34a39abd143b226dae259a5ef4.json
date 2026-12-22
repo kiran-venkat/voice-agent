@@ -1,0 +1,21 @@
+{
+ "claims": [
+  {
+   "claim": "We offer typhoid vaccines for travel.",
+   "evidence": "[1] (authority: clinic) vaccinations.md > Travel vaccines: Vaccinations > Travel vaccines: We offer hepatitis A and typhoid vaccines.",
+   "label": "supported"
+  },
+  {
+   "claim": "I'd recommend booking a travel health consultation at least six weeks before you leave",
+   "evidence": "[1] (authority: clinic) vaccinations.md > Travel vaccines: Vaccinations > Travel vaccines: Book a travel health consultation at least six weeks before you leave.",
+   "label": "supported"
+  }
+ ],
+ "faithful": true,
+ "n_claims": 2,
+ "n_unsupported": 0,
+ "parse_error": false,
+ "retried": false,
+ "judge_wall_ms": 9834.7,
+ "cache_key": "5e01d1dc7159860664c526878a77c74c8881ce34a39abd143b226dae259a5ef4"
+}

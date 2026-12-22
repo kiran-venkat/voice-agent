@@ -1,0 +1,21 @@
+{
+ "claims": [
+  {
+   "claim": "You can cancel through the patient portal at any time.",
+   "evidence": "Appointment Policies > Cancelling or rescheduling: Please give at least 24 hours' notice if you need to cancel or reschedule. You can cancel through the patient portal at any time, or by calling 555-0142 during opening hours.",
+   "label": "supported"
+  },
+  {
+   "claim": "Outside of opening hours, messages left on voicemail will count from when they were sent.",
+   "evidence": "Appointment Policies > Cancelling or rescheduling: Please give at least 24 hours' notice if you need to cancel or reschedule. You can cancel through the patient portal at any time, or by calling 555-0142 during opening hours. Messages left on the voicemail outside opening hours count from the time they were left.",
+   "label": "supported"
+  }
+ ],
+ "faithful": true,
+ "n_claims": 2,
+ "n_unsupported": 0,
+ "parse_error": false,
+ "retried": false,
+ "judge_wall_ms": 21364.0,
+ "cache_key": "a5a5235a50dc3985b1a404cab533519475df16d7c7e7cf9be115e540522a63a8"
+}

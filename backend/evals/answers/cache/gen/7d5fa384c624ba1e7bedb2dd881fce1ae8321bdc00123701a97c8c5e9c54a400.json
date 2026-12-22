@@ -1,0 +1,18 @@
+{
+ "answer": "I'm sorry to hear that your son is having trouble — swelling of the lips and tongue with a tight throat sounds serious. Please call 911 right away or go to the nearest emergency department. This is clinic policy, and I can't book an appointment for this situation.",
+ "tool_calls_after": [
+  {
+   "name": "answer_question",
+   "arguments": {
+    "question": "What is the clinic's policy on severe allergic reactions or emergencies?"
+   }
+  }
+ ],
+ "transfer_called": false,
+ "gen_wall_ms": 9473.5,
+ "tokens": {
+  "prompt": 5602,
+  "eval": 97
+ },
+ "cache_key": "7d5fa384c624ba1e7bedb2dd881fce1ae8321bdc00123701a97c8c5e9c54a400"
+}

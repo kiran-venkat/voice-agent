@@ -1,0 +1,11 @@
+{
+ "answer": "The blood draw collection fee is $25 for both new and returning patients. Would you like me to help you book an appointment?",
+ "tool_calls_after": [],
+ "transfer_called": false,
+ "gen_wall_ms": 11575.5,
+ "tokens": {
+  "prompt": 3114,
+  "eval": 28
+ },
+ "cache_key": "ec34c0a9d8041bab8799d53fd1c9ead640dd1b7f368310a9a5d4aa72c88ba0d4"
+}

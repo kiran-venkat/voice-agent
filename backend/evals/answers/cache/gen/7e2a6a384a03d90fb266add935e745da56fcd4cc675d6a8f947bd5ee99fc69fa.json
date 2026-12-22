@@ -1,0 +1,11 @@
+{
+ "answer": "Let me check that for you. The measles, mumps, and rubella (MMR) vaccine price is listed as \"price on request,\" but our front desk can give you a current quote based on supplier costs. Would you like to book an appointment so we can get the details?",
+ "tool_calls_after": [],
+ "transfer_called": false,
+ "gen_wall_ms": 12213.8,
+ "tokens": {
+  "prompt": 3354,
+  "eval": 60
+ },
+ "cache_key": "7e2a6a384a03d90fb266add935e745da56fcd4cc675d6a8f947bd5ee99fc69fa"
+}

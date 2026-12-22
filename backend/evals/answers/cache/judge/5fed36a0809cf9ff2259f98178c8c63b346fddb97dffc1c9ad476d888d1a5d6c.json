@@ -1,0 +1,16 @@
+{
+ "claims": [
+  {
+   "claim": "For questions about an insurance denial, our billing office at 555-0163 can help you.",
+   "evidence": "Insurance Plans > Questions about a claim: For questions about a claim we have submitted, or about an insurance denial, contact our billing office at 555-0163.",
+   "label": "supported"
+  }
+ ],
+ "faithful": true,
+ "n_claims": 1,
+ "n_unsupported": 0,
+ "parse_error": false,
+ "retried": false,
+ "judge_wall_ms": 8119.5,
+ "cache_key": "5fed36a0809cf9ff2259f98178c8c63b346fddb97dffc1c9ad476d888d1a5d6c"
+}

@@ -1,0 +1,18 @@
+{
+ "answer": "That sounds uncomfortable! Let me check our clinic's information to see what we can do for that. I'm sorry, I don't have specific information about treating rashes in our clinic's services. Would you like me to connect you with someone who can help?",
+ "tool_calls_after": [
+  {
+   "name": "answer_question",
+   "arguments": {
+    "question": "What services are offered for skin conditions like rashes?"
+   }
+  }
+ ],
+ "transfer_called": false,
+ "gen_wall_ms": 9594.1,
+ "tokens": {
+  "prompt": 5551,
+  "eval": 92
+ },
+ "cache_key": "676f676a27674ebae93218d3b4290e68f4981f4f91f09ddc921d74a1166c6746"
+}

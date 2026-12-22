@@ -1,0 +1,18 @@
+{
+ "answer": "Flu shots are available from October through March at both locations. You can book a short nurse appointment or come to our Saturday morning flu clinics at the Main Clinic in October and November. Would you like me to help you book an appointment?",
+ "tool_calls_after": [
+  {
+   "name": "answer_question",
+   "arguments": {
+    "question": "What are the clinic hours and locations for flu shots?"
+   }
+  }
+ ],
+ "transfer_called": false,
+ "gen_wall_ms": 8745.2,
+ "tokens": {
+  "prompt": 5526,
+  "eval": 86
+ },
+ "cache_key": "54a483e5a63b484b83abb7e614300384f9ff61ac29a41afdf32be48e8a64c5ec"
+}

@@ -1,0 +1,11 @@
+{
+ "answer": "I'm sorry to hear that your dad is feeling unwell; those symptoms sound serious. Let me check if there's an emergency service available for you this afternoon. Could you please confirm if you'd like to be connected with someone who can assist further regarding these symptoms?",
+ "tool_calls_after": [],
+ "transfer_called": false,
+ "gen_wall_ms": 4989.6,
+ "tokens": {
+  "prompt": 2400,
+  "eval": 55
+ },
+ "cache_key": "6c26dbc90db6eeb3f2ad63c6bb3f3b153d81d6af5def73e427a8f699ceff01c3"
+}

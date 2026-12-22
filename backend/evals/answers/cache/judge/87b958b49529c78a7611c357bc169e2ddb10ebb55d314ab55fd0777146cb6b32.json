@@ -1,0 +1,21 @@
+{
+ "claims": [
+  {
+   "claim": "If you cancel less than 24 hours in advance, there's a $35 late cancellation fee.",
+   "evidence": "Appointment Policies > Late cancellation fee: An appointment cancelled with less than 24 hours' notice is charged a late cancellation fee of $35.",
+   "label": "supported"
+  },
+  {
+   "claim": "For physiotherapy appointments specifically, that fee is $45.",
+   "evidence": "Appointment Policies > Late cancellation fee: An appointment cancelled with less than 24 hours' notice is charged a late cancellation fee of $35. For physiotherapy appointments the late cancellation fee is $45.",
+   "label": "supported"
+  }
+ ],
+ "faithful": true,
+ "n_claims": 2,
+ "n_unsupported": 0,
+ "parse_error": false,
+ "retried": false,
+ "judge_wall_ms": 16787.0,
+ "cache_key": "87b958b49529c78a7611c357bc169e2ddb10ebb55d314ab55fd0777146cb6b32"
+}

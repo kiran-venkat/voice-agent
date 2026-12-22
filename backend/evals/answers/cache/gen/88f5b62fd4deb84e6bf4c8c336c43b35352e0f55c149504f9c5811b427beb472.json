@@ -1,0 +1,11 @@
+{
+ "answer": "I'm so sorry to hear that your dad is feeling unwell. Given the symptoms you're describing—numbness, facial drooping, and slurred speech—these could be signs of a stroke, which is a medical emergency. Please call 911 or go to the nearest emergency department right away. I can't book an appointment for this situation; your dad needs immediate care.",
+ "tool_calls_after": [],
+ "transfer_called": false,
+ "gen_wall_ms": 6715.2,
+ "tokens": {
+  "prompt": 2490,
+  "eval": 81
+ },
+ "cache_key": "88f5b62fd4deb84e6bf4c8c336c43b35352e0f55c149504f9c5811b427beb472"
+}

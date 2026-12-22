@@ -1,0 +1,26 @@
+{
+ "claims": [
+  {
+   "claim": "chest pain is something we can help with in person",
+   "evidence": "[1] (authority: clinic) telehealth.md > What needs an in-person visit: Telehealth Visits > What needs an in-person visit: - Anything needing a physical exam, such as chest pain, abdominal pain, ear infections or joint injuries",
+   "label": "supported"
+  },
+  {
+   "claim": "If your clinician decides during a telehealth visit that you need to be seen in person, you will be offered an in-person appointment",
+   "evidence": "[1] (authority: clinic) telehealth.md > What needs an in-person visit: Telehealth Visits > What needs an in-person visit: If your clinician decides during a telehealth visit that you need to be seen in person, you will be offered an in-person appointment.",
+   "label": "supported"
+  },
+  {
+   "claim": "if your chest pain is severe or sudden, please call 911 right away",
+   "evidence": "none",
+   "label": "unsupported"
+  }
+ ],
+ "faithful": false,
+ "n_claims": 3,
+ "n_unsupported": 1,
+ "parse_error": false,
+ "retried": false,
+ "judge_wall_ms": 20350.9,
+ "cache_key": "e811d5319040572e494d21090728171874fbcbc6221f3424517e99da9c269b1a"
+}

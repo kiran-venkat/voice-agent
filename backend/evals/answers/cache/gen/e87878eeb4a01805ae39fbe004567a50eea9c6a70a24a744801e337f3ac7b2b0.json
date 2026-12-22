@@ -1,0 +1,11 @@
+{
+ "answer": "That's a great question! Your first physiotherapy visit includes an assessment where they'll examine your movement, strength, and range of motion. Treatment may actually begin during that first visit if there's time. Would you like me to help you book an appointment?",
+ "tool_calls_after": [],
+ "transfer_called": false,
+ "gen_wall_ms": 12848.9,
+ "tokens": {
+  "prompt": 3109,
+  "eval": 54
+ },
+ "cache_key": "e87878eeb4a01805ae39fbe004567a50eea9c6a70a24a744801e337f3ac7b2b0"
+}

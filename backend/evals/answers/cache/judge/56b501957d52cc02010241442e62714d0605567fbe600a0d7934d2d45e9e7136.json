@@ -1,0 +1,21 @@
+{
+ "claims": [
+  {
+   "claim": "if you arrive more than 15 minutes late for a standard office visit, we may ask you to rebook and a late cancellation fee could apply",
+   "evidence": "If you arrive more than 15 minutes late for a standard office visit, we may ask you to rebook, and the late cancellation fee may apply.",
+   "label": "supported"
+  },
+  {
+   "claim": "If your clinician is running more than 20 minutes late, the front desk will offer you the choice to wait or rebook without any fee",
+   "evidence": "If your clinician is running more than 20 minutes late, the front desk will tell you when you check in and offer you the choice to wait or rebook without any fee.",
+   "label": "supported"
+  }
+ ],
+ "faithful": true,
+ "n_claims": 2,
+ "n_unsupported": 0,
+ "parse_error": false,
+ "retried": false,
+ "judge_wall_ms": 17259.6,
+ "cache_key": "56b501957d52cc02010241442e62714d0605567fbe600a0d7934d2d45e9e7136"
+}

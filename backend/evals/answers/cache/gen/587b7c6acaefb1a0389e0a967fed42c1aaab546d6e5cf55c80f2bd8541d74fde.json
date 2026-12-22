@@ -1,0 +1,11 @@
+{
+ "answer": "I'm sorry, but I couldn't find specific pricing for IV vitamin drips in our documents. Would you like me to connect you with someone who can help?",
+ "tool_calls_after": [],
+ "transfer_called": false,
+ "gen_wall_ms": 5918.7,
+ "tokens": {
+  "prompt": 3227,
+  "eval": 34
+ },
+ "cache_key": "587b7c6acaefb1a0389e0a967fed42c1aaab546d6e5cf55c80f2bd8541d74fde"
+}

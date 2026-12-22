@@ -1,0 +1,16 @@
+{
+ "claims": [
+  {
+   "claim": "Our team includes three family physicians, two nurse practitioners, and two registered physiotherapists.",
+   "evidence": "[1] (authority: clinic) services-overview.md > Family practice: Services at Maple Grove Family Clinic: Maple Grove Family Clinic is an independent family practice with two locations. Our team of three family physicians, two nurse practitioners and two registered physiotherapists cares for patients across every stage of life.",
+   "label": "supported"
+  }
+ ],
+ "faithful": true,
+ "n_claims": 1,
+ "n_unsupported": 0,
+ "parse_error": false,
+ "retried": false,
+ "judge_wall_ms": 7085.8,
+ "cache_key": "e18804fd62556bac018a0186d028899bed0f32bacb66e8a6301198945fa42c27"
+}

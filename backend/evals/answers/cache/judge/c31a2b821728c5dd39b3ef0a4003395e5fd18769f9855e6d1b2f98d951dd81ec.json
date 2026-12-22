@@ -1,0 +1,21 @@
+{
+ "claims": [
+  {
+   "claim": "a wart or skin tag removal costs $185 for a new patient",
+   "evidence": "[14] (authority: clinic) fee-schedule-2027.md > Minor procedures + Other fees: Fee Schedule 2027 > Minor procedures: Service: Wart or skin tag removal; Typical length: 20 minutes; New patient: $185; Returning patient: $165.",
+   "label": "supported"
+  },
+  {
+   "claim": "Since you're a first-time visitor, that would apply to you",
+   "evidence": "[27] (authority: clinic) new-patient-registration.md > Who counts as a new patient: New Patient Registration: We are accepting new patients of all ages at both locations. Dr. Elena Marsh's patient list is currently full; new patients who ask for her are placed with another clinician at the Main Clinic. New Patient Registration > Who counts as a new patient: You are a new patient if you have never been seen at Maple Grove Family Clinic, or if your last visit with us was more than three years ago. New patient fees apply to your first visit only; after that, returning patient fees apply.",
+   "label": "supported"
+  }
+ ],
+ "faithful": true,
+ "n_claims": 2,
+ "n_unsupported": 0,
+ "parse_error": false,
+ "retried": false,
+ "judge_wall_ms": 23587.3,
+ "cache_key": "c31a2b821728c5dd39b3ef0a4003395e5fd18769f9855e6d1b2f98d951dd81ec"
+}

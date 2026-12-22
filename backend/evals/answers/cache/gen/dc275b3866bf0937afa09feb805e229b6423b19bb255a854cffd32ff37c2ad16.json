@@ -1,0 +1,11 @@
+{
+ "answer": "For returning patients, the regular 45-minute physiotherapy sessions cost $95. Would you like me to help you book an appointment?",
+ "tool_calls_after": [],
+ "transfer_called": false,
+ "gen_wall_ms": 8550.5,
+ "tokens": {
+  "prompt": 3226,
+  "eval": 31
+ },
+ "cache_key": "dc275b3866bf0937afa09feb805e229b6423b19bb255a854cffd32ff37c2ad16"
+}

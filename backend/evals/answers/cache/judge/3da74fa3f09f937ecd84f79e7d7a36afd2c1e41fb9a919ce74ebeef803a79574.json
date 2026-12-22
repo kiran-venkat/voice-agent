@@ -1,0 +1,21 @@
+{
+ "claims": [
+  {
+   "claim": "Our standard office visit is $145 for new patients or $110 for returning patients",
+   "evidence": "[2] (authority: clinic) fee-schedule-2027.md > Office and telehealth visits: Fee Schedule 2027 > Office and telehealth visits: Service: Standard office visit; Typical length: 15 minutes; New patient: $145; Returning patient: $110.",
+   "label": "supported"
+  },
+  {
+   "claim": "telehealth visits are $95 or $85 respectively",
+   "evidence": "[2] (authority: clinic) fee-schedule-2027.md > Office and telehealth visits: Fee Schedule 2027 > Office and telehealth visits: Service: Telehealth video visit; Typical length: 15 minutes; New patient: $95; Returning patient: $85.",
+   "label": "supported"
+  }
+ ],
+ "faithful": true,
+ "n_claims": 2,
+ "n_unsupported": 0,
+ "parse_error": false,
+ "retried": false,
+ "judge_wall_ms": 18096.1,
+ "cache_key": "3da74fa3f09f937ecd84f79e7d7a36afd2c1e41fb9a919ce74ebeef803a79574"
+}

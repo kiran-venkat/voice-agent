@@ -1,0 +1,16 @@
+{
+ "claims": [
+  {
+   "claim": "Balances not paid within thirty days of the first statement may be sent to a collection agency after two reminder notices.",
+   "evidence": "[1] Balances not paid within 60 days of the first statement may be sent to a collection agency after two reminder notices.",
+   "label": "unsupported"
+  }
+ ],
+ "faithful": false,
+ "n_claims": 1,
+ "n_unsupported": 1,
+ "parse_error": false,
+ "retried": false,
+ "judge_wall_ms": 9924.7,
+ "cache_key": "4f4c4b783d8f1e497e459d75f931e8678a62fcaf936916f577e0142c7c1cd748"
+}

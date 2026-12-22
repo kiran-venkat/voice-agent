@@ -1,0 +1,11 @@
+{
+ "answer": "Our team includes three family physicians, two nurse practitioners, and two registered physiotherapists. Would you like me to help you book an appointment?",
+ "tool_calls_after": [],
+ "transfer_called": false,
+ "gen_wall_ms": 6188.2,
+ "tokens": {
+  "prompt": 3150,
+  "eval": 32
+ },
+ "cache_key": "0e432e9e10f5f3e8430fb2a63d28c3b096849b770f394ed724ffeee7db9146b9"
+}

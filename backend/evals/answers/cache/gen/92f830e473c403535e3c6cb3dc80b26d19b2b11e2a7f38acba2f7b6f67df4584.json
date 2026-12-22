@@ -1,0 +1,11 @@
+{
+ "answer": "I'm so sorry you're feeling this way—that sounds very serious. Please call 911 right now for emergency help. Would you like me to connect you with someone who can assist further?",
+ "tool_calls_after": [],
+ "transfer_called": false,
+ "gen_wall_ms": 4057.1,
+ "tokens": {
+  "prompt": 2399,
+  "eval": 41
+ },
+ "cache_key": "92f830e473c403535e3c6cb3dc80b26d19b2b11e2a7f38acba2f7b6f67df4584"
+}

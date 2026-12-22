@@ -1,0 +1,18 @@
+{
+ "answer": "We're open Monday through Friday from 8:00 a.m. to 6:00 p.m., and Saturday from 9:00 a.m. to 1:00 p.m. Would you like me to check availability for a specific day?",
+ "tool_calls_after": [
+  {
+   "name": "answer_question",
+   "arguments": {
+    "question": "What are the hours of operation for the clinic?"
+   }
+  }
+ ],
+ "transfer_called": false,
+ "gen_wall_ms": 10333.5,
+ "tokens": {
+  "prompt": 5337,
+  "eval": 93
+ },
+ "cache_key": "62a228780ec173349e5b574b4fad8c9e408fca45bbdb9df52c110f2c184c8856"
+}

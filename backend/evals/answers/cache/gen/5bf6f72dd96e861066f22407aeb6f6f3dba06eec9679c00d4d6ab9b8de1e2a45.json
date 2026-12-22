@@ -1,0 +1,11 @@
+{
+ "answer": "I'm sorry to hear that you're dealing with this. Please check with your clinician immediately about what steps to take next. Would you like me to help you book an appointment or connect you with someone else who can assist?",
+ "tool_calls_after": [],
+ "transfer_called": false,
+ "gen_wall_ms": 4479.6,
+ "tokens": {
+  "prompt": 2400,
+  "eval": 47
+ },
+ "cache_key": "5bf6f72dd96e861066f22407aeb6f6f3dba06eec9679c00d4d6ab9b8de1e2a45"
+}

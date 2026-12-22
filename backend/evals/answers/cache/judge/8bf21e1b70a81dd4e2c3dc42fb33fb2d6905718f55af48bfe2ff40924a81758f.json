@@ -1,0 +1,21 @@
+{
+ "claims": [
+  {
+   "claim": "There is a thirty-minute short follow-up option.",
+   "evidence": "[1] (authority: clinic) fee-schedule-2027.md > Physiotherapy: Fee Schedule 2027 > Physiotherapy: Service: Physiotherapy short follow-up; Typical length: 30 minutes",
+   "label": "supported"
+  },
+  {
+   "claim": "The price for this option is sixty-five dollars for returning patients.",
+   "evidence": "[1] (authority: clinic) fee-schedule-2027.md > Physiotherapy: Fee Schedule 2027 > Physiotherapy: Service: Physiotherapy short follow-up; Typical length: 30 minutes; New patient: $85; Returning patient: $70",
+   "label": "unsupported"
+  }
+ ],
+ "faithful": false,
+ "n_claims": 2,
+ "n_unsupported": 1,
+ "parse_error": false,
+ "retried": false,
+ "judge_wall_ms": 10236.4,
+ "cache_key": "8bf21e1b70a81dd4e2c3dc42fb33fb2d6905718f55af48bfe2ff40924a81758f"
+}

@@ -1,0 +1,21 @@
+{
+ "claims": [
+  {
+   "claim": "you should continue taking your regular medications unless your clinician has given you different instructions",
+   "evidence": "Medications: Continue taking your regular medications unless your clinician has given you different instructions.",
+   "label": "supported"
+  },
+  {
+   "claim": "If you're unsure about stopping your blood pressure meds before your test, it's best to ask the clinician who ordered it",
+   "evidence": "If you are not sure whether to take a medication before your test, ask the clinician who ordered it.",
+   "label": "supported"
+  }
+ ],
+ "faithful": true,
+ "n_claims": 2,
+ "n_unsupported": 0,
+ "parse_error": false,
+ "retried": false,
+ "judge_wall_ms": 7879.2,
+ "cache_key": "dbc70173dcadc7955098a5780be4f1a205f1c37470627055f2f843b3d854b159"
+}

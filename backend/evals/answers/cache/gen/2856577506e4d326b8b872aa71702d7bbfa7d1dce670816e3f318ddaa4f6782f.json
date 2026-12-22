@@ -1,0 +1,11 @@
+{
+ "answer": "I don't have specific fee information for a doctor's note of illness in our documents. Would you like me to connect you with someone who can help?",
+ "tool_calls_after": [],
+ "transfer_called": false,
+ "gen_wall_ms": 7416.9,
+ "tokens": {
+  "prompt": 3146,
+  "eval": 32
+ },
+ "cache_key": "2856577506e4d326b8b872aa71702d7bbfa7d1dce670816e3f318ddaa4f6782f"
+}
