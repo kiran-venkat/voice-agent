@@ -1,5 +1,5 @@
-# LiveKit Cloud hosted agent (the voice worker in backend/agent.py). Build context: repo root;
-# .dockerignore keeps only backend/. The API runs on Vercel and the frontend on Vercel, so
+# LiveKit Cloud hosted agent (the voice worker in backend/agent.py). Build context: backend/
+# (`lk agent create backend` / `lk agent deploy backend`); backend/.dockerignore trims it. The API runs on Vercel and the frontend on Vercel, so
 # neither is in this image. See docs/deploy.md.
 #
 # Secrets (DEEPGRAM_API_KEY, GOOGLE_API_KEY, ANTHROPIC_API_KEY, DATABASE_URL, DEMO_*) are set as
@@ -21,10 +21,10 @@ RUN apt-get update \
 
 WORKDIR /app
 
-COPY backend/requirements.txt backend/requirements.txt
+COPY requirements.txt backend/requirements.txt
 RUN pip install -r backend/requirements.txt
 
-COPY backend/ backend/
+COPY . backend/
 
 # Bake model weights into the image so a cold start doesn't download them: the turn-detector
 # and Silero files (download-files) and the fastembed embedding model. config.Settings needs

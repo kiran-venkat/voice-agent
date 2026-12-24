@@ -4,7 +4,7 @@ The live demo runs on four free plans. Nothing here needs a card.
 
 | Piece | Host | Built from |
 |---|---|---|
-| Voice agent worker (`backend/agent.py`) | LiveKit Cloud hosted agent (Build plan) | `Dockerfile`, `.dockerignore` |
+| Voice agent worker (`backend/agent.py`) | LiveKit Cloud hosted agent (Build plan) | `backend/Dockerfile`, `backend/.dockerignore` |
 | API (`backend/main.py`: token, calls, bookings) | Vercel Python function (framework `fastapi`) | `index.py`, `pyproject.toml`, `.python-version`, `vercel.json`, `.vercelignore` (uploads only the API) |
 | Database (calls, bookings, knowledge base with pgvector) | Neon Postgres (free) | `backend/scripts/migrate.py` |
 | Frontend (Next.js) | Vercel (Hobby) | `frontend/` |
@@ -122,11 +122,12 @@ Python from `.python-version`. Check `https://<api>/health`.
 **Agent.** With the LiveKit CLI logged in (`lk cloud auth`), from the repository root:
 
 ```bash
-lk agent create --region <region> --secrets-file <path-to-secrets.env>   # first time; writes livekit.toml
-lk agent deploy                                                           # later updates
+lk agent create backend --region us-east --secrets-file <path-to-secrets.env>   # first time; writes backend/livekit.toml
+lk agent deploy backend                                                         # later updates
 ```
 
-Keep the secrets file outside the repository (or make sure it is git-ignored). The build uploads the repository root minus `.dockerignore` (only `backend/` goes in),
+Keep the secrets file outside the repository (or make sure it is git-ignored). The build context is `backend/` (the root `pyproject.toml` is the slim Vercel API list, so `lk`
+must point at `backend/`, whose `requirements.txt` names `livekit-agents`); it
 installs `backend/requirements.txt` and bakes the turn-detector and embedding weights into the
 image so a cold start doesn't download them. Commit the generated `livekit.toml`. On the Build
 plan an idle agent scales to zero, so the first call after a quiet spell waits 10–20 seconds;

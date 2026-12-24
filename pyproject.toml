@@ -24,9 +24,3 @@ package = false
 
 [tool.vercel]
 entrypoint = "index:app"
-
-# The LiveKit agent worker's dependencies live in backend/requirements.txt (the Dockerfile
-# installs them). This group is never installed by Vercel; it only tells `lk agent create/deploy`
-# that this repo contains a LiveKit agent.
-[dependency-groups]
-agent = ["livekit-agents==1.6.4"]
