@@ -147,12 +147,13 @@ async def book_appointment_impl(
         }
 
 
-async def get_appointments_impl(limit: int = 50) -> list[dict]:
-    """Fetch recent appointments for the dashboard."""
+async def get_appointments_impl(limit: int = 50, room_name: str | None = None) -> list[dict]:
+    """Fetch recent appointments for the dashboard (only one call's when room_name is given)."""
+    query = select(Appointment).order_by(Appointment.created_at.desc()).limit(limit)
+    if room_name is not None:
+        query = query.where(Appointment.room_name == room_name)
     async with AsyncSessionLocal() as session:
-        result = await session.execute(
-            select(Appointment).order_by(Appointment.created_at.desc()).limit(limit)
-        )
+        result = await session.execute(query)
         appointments = result.scalars().all()
         return [
             {
@@ -180,19 +181,21 @@ def _normalize_confirmation(confirmation_number: str) -> str:
 
 
 async def _find_by_confirmation(
-    session: AsyncSession, confirmation_number: str
+    session: AsyncSession, confirmation_number: str, rooms: list[str] | None = None
 ) -> Appointment | None:
     """Resolve an appointment from its confirmation number.
 
     confirmation_number is APT-<first 8 of the UUID>, derived (not stored), so we
-    match the cast-to-text UUID by that prefix.
+    match the cast-to-text UUID by that prefix. `rooms` (public demo) limits the
+    match to bookings made in those rooms.
     """
     prefix = _normalize_confirmation(confirmation_number)
     if not prefix:
         return None
-    result = await session.execute(
-        select(Appointment).where(cast(Appointment.id, String).ilike(f"{prefix}%"))
-    )
+    query = select(Appointment).where(cast(Appointment.id, String).ilike(f"{prefix}%"))
+    if rooms is not None:
+        query = query.where(Appointment.room_name.in_(rooms))
+    result = await session.execute(query)
     return result.scalars().first()
 
 
@@ -200,6 +203,7 @@ async def reschedule_appointment_impl(
     confirmation_number: str,
     new_date: str,
     new_time: str,
+    rooms: list[str] | None = None,
 ) -> dict:
     """
     Move an existing appointment to a new date/time.
@@ -213,7 +217,7 @@ async def reschedule_appointment_impl(
         return {"success": False, "error": f"Invalid date format: {new_date}. Use YYYY-MM-DD."}
 
     async with AsyncSessionLocal() as session:
-        appt = await _find_by_confirmation(session, confirmation_number)
+        appt = await _find_by_confirmation(session, confirmation_number, rooms)
         if appt is None:
             return {"success": False, "error": f"No appointment found for {confirmation_number}."}
         if appt.status == "cancelled":
@@ -259,14 +263,16 @@ async def reschedule_appointment_impl(
         }
 
 
-async def cancel_appointment_impl(confirmation_number: str) -> dict:
+async def cancel_appointment_impl(
+    confirmation_number: str, rooms: list[str] | None = None
+) -> dict:
     """
     Mark an appointment as cancelled.
 
     Idempotent: cancelling an already-cancelled appointment succeeds with a note.
     """
     async with AsyncSessionLocal() as session:
-        appt = await _find_by_confirmation(session, confirmation_number)
+        appt = await _find_by_confirmation(session, confirmation_number, rooms)
         if appt is None:
             return {"success": False, "error": f"No appointment found for {confirmation_number}."}
 
@@ -293,25 +299,29 @@ async def cancel_appointment_impl(confirmation_number: str) -> dict:
         }
 
 
-async def lookup_appointment_impl(phone: str) -> list[dict]:
+async def lookup_appointment_impl(phone: str, rooms: list[str] | None = None) -> list[dict]:
     """
     Return a caller's upcoming (today onward), non-cancelled appointments by phone.
 
-    Ordered soonest-first so the agent can read them back naturally.
+    Ordered soonest-first so the agent can read them back naturally. `rooms` (public
+    demo) limits the search to bookings made in those rooms.
     """
     today = date.today()
-    async with AsyncSessionLocal() as session:
-        result = await session.execute(
-            select(Appointment)
-            .where(
-                and_(
-                    Appointment.phone == phone,
-                    Appointment.status == "confirmed",
-                    Appointment.date >= today,
-                )
+    query = (
+        select(Appointment)
+        .where(
+            and_(
+                Appointment.phone == phone,
+                Appointment.status == "confirmed",
+                Appointment.date >= today,
             )
-            .order_by(Appointment.date, Appointment.time_slot)
         )
+        .order_by(Appointment.date, Appointment.time_slot)
+    )
+    if rooms is not None:
+        query = query.where(Appointment.room_name.in_(rooms))
+    async with AsyncSessionLocal() as session:
+        result = await session.execute(query)
         appointments = result.scalars().all()
         return [
             {
