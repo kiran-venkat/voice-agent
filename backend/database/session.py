@@ -3,17 +3,27 @@ import logging
 from collections.abc import AsyncGenerator
 
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
+from sqlalchemy.pool import NullPool
 
 from config import settings
+from database.url import normalise_database_url
 
 logger = logging.getLogger(__name__)
 
+_url, _connect_args = normalise_database_url(settings.database_url)
+# Serverless (DB_NULL_POOL=true): one connection per session, closed afterwards, so no pooled
+# connection outlives a frozen function instance. Long-running processes keep the pool.
+_pool_args: dict = (
+    {"poolclass": NullPool}
+    if settings.db_null_pool
+    else {"pool_pre_ping": True, "pool_size": 5, "max_overflow": 10}
+)
+
 engine = create_async_engine(
-    settings.database_url,
+    _url,
     echo=settings.is_development,
-    pool_pre_ping=True,
-    pool_size=5,
-    max_overflow=10,
+    connect_args=_connect_args,
+    **_pool_args,
 )
 
 AsyncSessionLocal = async_sessionmaker(

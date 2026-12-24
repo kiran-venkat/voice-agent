@@ -2,7 +2,7 @@
 import uuid
 from datetime import date, datetime
 
-from sqlalchemy import Date, DateTime, String, Text, func
+from sqlalchemy import Date, DateTime, Index, String, Text, func
 from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
@@ -57,4 +57,23 @@ class CallSession(Base):
     )
     ended_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True), nullable=True
+    )
+
+
+class DemoCallGrant(Base):
+    """One public-demo call handed out by /api/token (DEMO_MODE): the source of the daily caps.
+
+    The visitor's IP is stored only as a salted SHA-256 (services.demo.hash_ip), never raw.
+    """
+
+    __tablename__ = "demo_call_grants"
+    __table_args__ = (Index("demo_call_grants_ip_created", "ip_hash", "created_at"),)
+
+    id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), primary_key=True, default=uuid.uuid4
+    )
+    ip_hash: Mapped[str] = mapped_column(String(64), nullable=False)
+    room_name: Mapped[str] = mapped_column(String(255), unique=True, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), index=True
     )

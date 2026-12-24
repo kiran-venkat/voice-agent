@@ -32,6 +32,14 @@ class Settings(BaseSettings):
     openai_api_key: str = ""
     llm_model: str = "llama-3.3-70b-versatile"
     llm_base_url: str = "https://api.groq.com/openai/v1"
+    # Gemini (Google AI Studio key). When GOOGLE_API_KEY is set the agent uses Gemini first and
+    # falls back to Claude (then Groq/OpenAI) through livekit.agents.llm.FallbackAdapter; see
+    # services/llm_chain.py. Unset = the chain above, unchanged.
+    google_api_key: str = ""
+    gemini_model: str = "gemini-2.5-flash"
+    # Thinking tokens add latency to every voice turn. 0 turns thinking off on Gemini 2.5 Flash;
+    # set -1 to send no thinking config at all (for models that reject a budget).
+    gemini_thinking_budget: int = 0
 
     @property
     def use_anthropic(self) -> bool:
@@ -39,7 +47,9 @@ class Settings(BaseSettings):
         return bool(self.anthropic_api_key)
 
     # Deepgram — this project's key only has aura-1 access (aura-2 → 403)
-    deepgram_api_key: str
+    # Only the agent uses Deepgram (the plugin also reads DEEPGRAM_API_KEY itself); the API
+    # host does not need it.
+    deepgram_api_key: str = ""
     deepgram_stt_model: str = "nova-2"
     deepgram_tts_voice: str = "aura-asteria-en"
     # Set to https://api.eu.deepgram.com/v1/speak when the US endpoint is slow.
@@ -87,6 +97,26 @@ class Settings(BaseSettings):
     # Refuse when the refusal score < tau. Units follow retrieval_mode: cosine (vector, hybrid) or
     # the reranker's raw logit (rerank; a tau belongs to one model). Tuned on dev.
     refusal_tau: float = 0.6543
+
+    # Public demo (docs/deploy.md). DEMO_MODE=false keeps every endpoint and agent behaviour
+    # exactly as before; true turns on the guards and limits below.
+    demo_mode: bool = False
+    demo_calls_enabled: bool = True          # kill switch: false -> /api/token answers 503
+    demo_calls_per_ip_per_day: int = 3       # rolling 24 hours
+    demo_calls_per_day: int = 30             # all visitors, rolling 24 hours
+    demo_ip_salt: str = ""                   # IPs are stored only as salted SHA-256
+    demo_session_secret: str = ""            # HMAC key for the visitor's demo session token
+    demo_session_ttl_seconds: int = 3600
+    demo_max_call_seconds: int = 180         # the agent says goodbye and ends the call
+    demo_retention_hours: int = 24           # demo calls, bookings, lookups deleted after this
+    turnstile_secret_key: str = ""           # Cloudflare Turnstile server-side key
+    admin_secret: str = ""                   # Authorization: Bearer <ADMIN_SECRET> sees every call
+    cron_secret: str = ""                    # Vercel Cron sends Authorization: Bearer <CRON_SECRET>
+    # Serverless hosts (Vercel) must not keep pooled connections between invocations.
+    db_null_pool: bool = False
+    # Idle job processes the agent worker keeps warm (each loads the embedding model). Unset =
+    # the livekit-agents default; 1 keeps memory low on small hosts.
+    agent_idle_processes: int | None = None
 
     # App
     public_base_url: str = "http://localhost:8000"
