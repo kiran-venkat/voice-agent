@@ -8,7 +8,7 @@
  * answered is in the transcript, so nothing here claims it did.
  */
 import { useEffect, useState } from "react";
-import { BACKEND_URL, type MonitorEvent } from "./livekit";
+import { BACKEND_URL, authHeaders, type MonitorEvent } from "./livekit";
 import { Dot } from "./ui";
 
 export interface KnowledgeChunk {
@@ -48,7 +48,7 @@ export function useCallLookups(room: string) {
   const [error, setError] = useState(false);
   useEffect(() => {
     let live = true;
-    fetch(`${BACKEND_URL}/api/calls/${encodeURIComponent(room)}/lookups`)
+    fetch(`${BACKEND_URL}/api/calls/${encodeURIComponent(room)}/lookups`, { headers: authHeaders() })
       .then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); })
       .then((rows: KnowledgeLookup[]) => { if (live) setData(rows); })
       .catch(() => { if (live) setError(true); });

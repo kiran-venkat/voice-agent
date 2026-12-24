@@ -1,12 +1,12 @@
 "use client";
 import { Fragment, useState } from "react";
-import { Dot, Summary, Tile, firstLine, length, usePoll, type CallSession } from "../../lib/ui";
+import { DemoLocked, Dot, Summary, Tile, firstLine, length, usePoll, type CallSession } from "../../lib/ui";
 import { CallLookups } from "../../lib/knowledge";
 
 const secs = (c: CallSession) => (c.ended_at ? (new Date(c.ended_at).getTime() - new Date(c.started_at).getTime()) / 1000 : 0);
 
 export default function CallsPage() {
-  const { data, error } = usePoll<CallSession>("/api/calls", 30000);
+  const { data, error, locked } = usePoll<CallSession>("/api/calls", 30000);
   const [q, setQ] = useState("");
   const [open, setOpen] = useState<string | null>(null);
   const calls = data ?? [];
@@ -21,6 +21,7 @@ export default function CallsPage() {
     <main className="wrap">
       <div className="head"><div><h1>Call history</h1><p className="m">Every call and its summary. Updates every 30 seconds.</p></div>
         <input type="search" placeholder="Search calls" aria-label="Search calls" value={q} onChange={(e) => setQ(e.target.value)} /></div>
+      {locked && <DemoLocked what="calls" />}
       {error && <p className="err">Could not load calls. Is the backend running on port 8000?</p>}
       {data && <>
         <div className="kpi">
