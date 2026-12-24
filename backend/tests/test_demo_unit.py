@@ -133,16 +133,16 @@ def test_chain_without_google_key_is_unchanged() -> None:
 def test_chain_with_google_key_puts_gemini_first() -> None:
     """Google key: Gemini, then Claude; Groq only when there's no Claude key."""
     s = make_settings(google_api_key="gk", anthropic_api_key="a", groq_api_key="g")
-    assert llm_chain(s) == [ChainLink("gemini", "gemini-2.5-flash"), ChainLink("anthropic", "claude-haiku-4-5")]
+    assert llm_chain(s) == [ChainLink("gemini", "gemini-3.5-flash-lite"), ChainLink("anthropic", "claude-haiku-4-5")]
     s = make_settings(google_api_key="gk", groq_api_key="g", gemini_model="gemini-x")
     assert llm_chain(s) == [ChainLink("gemini", "gemini-x"), ChainLink("openai_compat", "llama-3.3-70b-versatile")]
-    assert llm_chain(make_settings(google_api_key="gk")) == [ChainLink("gemini", "gemini-2.5-flash")]
+    assert llm_chain(make_settings(google_api_key="gk")) == [ChainLink("gemini", "gemini-3.5-flash-lite")]
 
 
 def test_describe_chain() -> None:
     """The startup log line names each provider and model in order."""
-    chain = [ChainLink("gemini", "gemini-2.5-flash"), ChainLink("anthropic", "claude-haiku-4-5")]
-    assert describe_chain(chain) == "gemini(gemini-2.5-flash) -> anthropic(claude-haiku-4-5)"
+    chain = [ChainLink("gemini", "gemini-3.5-flash-lite"), ChainLink("anthropic", "claude-haiku-4-5")]
+    assert describe_chain(chain) == "gemini(gemini-3.5-flash-lite) -> anthropic(claude-haiku-4-5)"
 
 
 def test_build_llm_wraps_chain_in_fallback_adapter() -> None:

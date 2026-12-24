@@ -40,7 +40,7 @@ def llm_chain(s: Settings) -> list[ChainLink]:
 
 
 def describe_chain(chain: list[ChainLink]) -> str:
-    """Human-readable chain for the startup log, e.g. 'gemini(gemini-2.5-flash) -> anthropic(...)'."""
+    """Human-readable chain for the startup log, e.g. 'gemini(gemini-3.5-flash-lite) -> anthropic(...)'."""
     return " -> ".join(f"{link.provider}({link.model})" for link in chain)
 
 

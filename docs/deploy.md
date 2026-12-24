@@ -78,8 +78,8 @@ LiveKit Cloud injects `LIVEKIT_URL`, `LIVEKIT_API_KEY` and `LIVEKIT_API_SECRET`;
 |---|---|
 | `DEEPGRAM_API_KEY` | Deepgram key |
 | `GOOGLE_API_KEY` | Google AI Studio key (Gemini free tier) |
-| `GEMINI_MODEL` | optional, default `gemini-2.5-flash` |
-| `GEMINI_THINKING_BUDGET` | optional, default `0` (thinking off for voice latency); `-1` sends no thinking config, for models that reject a budget |
+| `GEMINI_MODEL` | optional, default `gemini-3.5-flash-lite` |
+| `GEMINI_THINKING_BUDGET` | optional, default `-1` (no thinking config; Gemini 3.5 rejects a budget of 0); `>= 0` sends `thinking_budget` for older models |
 | `ANTHROPIC_API_KEY` | Claude key, used only when Gemini fails (set a monthly spend limit in the Anthropic console) |
 | `ANTHROPIC_MODEL` | optional, default `claude-haiku-4-5` |
 | `DATABASE_URL` | same Neon connection string |
@@ -91,7 +91,7 @@ LiveKit Cloud injects `LIVEKIT_URL`, `LIVEKIT_API_KEY` and `LIVEKIT_API_SECRET`;
 Leave `GROQ_API_KEY`, `OPENAI_API_KEY` and every `TWILIO_*` / `LIVEKIT_SIP_TRUNK_ID` unset. With no
 Groq key the post-call summary uses the same Gemini → Haiku chain.
 
-At startup the worker logs the active chain, e.g. `LLM chain: gemini(gemini-2.5-flash) -> anthropic(claude-haiku-4-5)`.
+At startup the worker logs the active chain, e.g. `LLM chain: gemini(gemini-3.5-flash-lite) -> anthropic(claude-haiku-4-5)`.
 
 ## One-off steps after the Neon database exists
 

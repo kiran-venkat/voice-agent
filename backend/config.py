@@ -36,10 +36,12 @@ class Settings(BaseSettings):
     # falls back to Claude (then Groq/OpenAI) through livekit.agents.llm.FallbackAdapter; see
     # services/llm_chain.py. Unset = the chain above, unchanged.
     google_api_key: str = ""
-    gemini_model: str = "gemini-2.5-flash"
-    # Thinking tokens add latency to every voice turn. 0 turns thinking off on Gemini 2.5 Flash;
-    # set -1 to send no thinking config at all (for models that reject a budget).
-    gemini_thinking_budget: int = 0
+    # gemini-2.5-flash is closed to new API users (checked 2026-12-24); 3.5 Flash-Lite answers on
+    # the free tier and is the fastest current option for voice turns.
+    gemini_model: str = "gemini-3.5-flash-lite"
+    # -1 (default) sends no thinking config: Gemini 3.5 models reject thinking_budget=0. A value
+    # >= 0 sends thinking_budget, for older models that accept it.
+    gemini_thinking_budget: int = -1
 
     @property
     def use_anthropic(self) -> bool:
