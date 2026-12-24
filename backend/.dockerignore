@@ -1,0 +1,12 @@
+# Build context for the LiveKit Cloud agent image (backend/Dockerfile).
+**/.env
+**/.env.*
+.venv
+venv
+**/__pycache__
+**/*.pyc
+.pytest_cache
+evals
+tests
+knowledge/pdf_sources
+livekit.toml

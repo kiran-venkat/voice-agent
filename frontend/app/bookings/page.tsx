@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { Dot, Tile, niceDate, usePoll } from "../../lib/ui";
+import { DemoLocked, Dot, Tile, niceDate, usePoll } from "../../lib/ui";
 
 interface Appointment { id: string; confirmation_number: string; name: string; reason: string; date: string; time_slot: string; phone: string; status: string }
 
@@ -15,7 +15,7 @@ const COLOR: Record<string, string> = { confirmed: "ok", cancelled: "red", compl
 const day = (d: Date) => d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
 
 export default function BookingsPage() {
-  const { data, error } = usePoll<Appointment>("/api/appointments", 30000);
+  const { data, error, locked } = usePoll<Appointment>("/api/appointments", 30000);
   const [q, setQ] = useState("");
   const all = data ?? [];
   const now = new Date();
@@ -29,6 +29,7 @@ export default function BookingsPage() {
     <main className="wrap">
       <div className="head"><div><h1>Bookings</h1><p className="m">Appointments booked by Alex. Updates every 30 seconds.</p></div>
         <input type="search" placeholder="Search bookings" aria-label="Search bookings" value={q} onChange={(e) => setQ(e.target.value)} /></div>
+      {locked && <DemoLocked what="bookings" />}
       {error && <p className="err">Could not load bookings. Is the backend running on port 8000?</p>}
       {data && <>
         <div className="kpi">

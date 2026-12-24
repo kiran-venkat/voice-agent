@@ -75,6 +75,15 @@ it falls back to the Groq/OpenAI-compatible path (`llm_model` / `llm_base_url` /
 `GROQ_API_KEY`→`OPENAI_API_KEY`). Haiku 4.5 has no thinking/effort params — none are
 passed (and none are needed for voice).
 
+### Public demo (`DEMO_MODE=true`) and Gemini → Haiku chain
+`GOOGLE_API_KEY` set → `services/llm_chain.py` puts Gemini (`GEMINI_MODEL`) first with Claude
+(then Groq/OpenAI) behind it in a `FallbackAdapter`; no Google key = the chain above, unchanged.
+`DEMO_MODE=true` turns on the public-demo guards (Turnstile, Postgres-backed daily caps,
+server-chosen rooms, HMAC demo session tokens scoping every read/watch endpoint to the visitor's
+own call, admin via `ADMIN_SECRET`, 3-minute call limit, transfer off, 24 h retention). All of it
+lives in `services/demo.py`, `services/call_limit.py`, `main.py` and `agent.py`; hosting and
+every env var are in `docs/deploy.md`. With it off, every endpoint behaves as before.
+
 ### Takeover via data channel signals
 Watcher sends `{"type":"TAKEOVER_REQUEST"}` to room. Agent receives it via
 `@room.on("data_received")`, sets `_paused = True`, and stops generating replies.

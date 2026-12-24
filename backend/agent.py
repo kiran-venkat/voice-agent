@@ -32,7 +32,7 @@ from livekit.agents import (
 )
 from livekit.agents import metrics as lk_metrics
 from livekit.agents.llm import function_tool
-from livekit.plugins import anthropic, deepgram, openai as lk_openai, silero
+from livekit.plugins import deepgram, openai as lk_openai, silero
 from livekit.plugins.turn_detector.english import EnglishModel
 
 from sqlalchemy import select
@@ -50,7 +50,10 @@ from services.monitoring import (
     publish_event,
     publish_transcript,
 )
+from services.call_limit import call_limit_seconds, end_call_after, goodbye_text
+from services.demo import demo_rooms_for
 from services.knowledge_log import record_lookup
+from services.llm_chain import build_llm
 from services.transfer import HUMAN_AGENT_IDENTITY, initiate_transfer
 from tools.appointment import (
     book_appointment_impl,
@@ -259,6 +262,16 @@ class VoiceAgent(Agent):
         caller_name: Annotated[str, "Caller's name if already collected, otherwise 'the caller'"],
     ) -> str:
         """Initiate a warm transfer to a human agent via Twilio."""
+        if settings.demo_mode:
+            # The public demo never dials a phone (it costs money and rings a real person).
+            return json.dumps({
+                "status": "transfer_unavailable",
+                "message": (
+                    "Transferring to a person isn't available in this public demo, "
+                    "but I'm happy to keep helping you here."
+                ),
+                "instruction": "Say the message, then offer to help with anything else.",
+            })
         self._collected["transfer_reason"] = reason
         if caller_name and caller_name != "the caller":
             self._collected["name"] = caller_name
@@ -314,7 +327,7 @@ class VoiceAgent(Agent):
         phone: Annotated[str, "Caller's contact phone number to look up appointments for"],
     ) -> str:
         """Look up a caller's upcoming appointments by their phone number."""
-        appointments = await lookup_appointment_impl(phone)
+        appointments = await lookup_appointment_impl(phone, rooms=await self._demo_rooms())
         return json.dumps({"appointments": appointments, "count": len(appointments)})
 
     @function_tool
@@ -325,7 +338,9 @@ class VoiceAgent(Agent):
         new_time: Annotated[str, "New time slot, e.g. '10:00 AM'"],
     ) -> str:
         """Reschedule an existing appointment to a new date and time."""
-        result = await reschedule_appointment_impl(confirmation_number, new_date, new_time)
+        result = await reschedule_appointment_impl(
+            confirmation_number, new_date, new_time, rooms=await self._demo_rooms()
+        )
         return json.dumps(result)
 
     @function_tool
@@ -334,7 +349,7 @@ class VoiceAgent(Agent):
         confirmation_number: Annotated[str, "Existing appointment confirmation number, e.g. 'APT-AC39CA4E'"],
     ) -> str:
         """Cancel an existing appointment by its confirmation number."""
-        result = await cancel_appointment_impl(confirmation_number)
+        result = await cancel_appointment_impl(confirmation_number, rooms=await self._demo_rooms())
         return json.dumps(result)
 
     async def on_enter(self) -> None:
@@ -360,6 +375,14 @@ class VoiceAgent(Agent):
         """
         if self._paused:
             raise agents.StopResponse()
+
+    async def _demo_rooms(self) -> list[str] | None:
+        """Public demo: the rooms whose bookings this caller may touch (their own calls). Else None."""
+        if not settings.demo_mode:
+            return None
+        if not self._room:
+            return []
+        return await demo_rooms_for(self._room.name)
 
     def set_room(self, room: rtc.Room) -> None:
         """Store the room reference so monitoring events can be published."""
@@ -637,20 +660,11 @@ async def entrypoint(ctx: JobContext) -> None:
     agent = VoiceAgent()
     agent.set_room(ctx.room)
 
-    # LLM: prefer Claude (Anthropic) when configured — reliable tool-calling and
-    # low latency on Haiku, which the booking/reschedule/cancel/lookup tools need.
-    # Falls back to the Groq/OpenAI-compatible path when no Anthropic key is set.
-    if settings.use_anthropic:
-        llm = anthropic.LLM(
-            model=settings.anthropic_model,
-            api_key=settings.anthropic_api_key,
-        )
-    else:
-        llm = lk_openai.LLM(
-            model=settings.llm_model,
-            base_url=settings.llm_base_url,
-            api_key=settings.llm_api_key,
-        )
+    # LLM: Claude (Anthropic) when configured — reliable tool-calling and low latency on
+    # Haiku, which the booking/reschedule/cancel/lookup tools need — else Groq/OpenAI. With
+    # GOOGLE_API_KEY set (public demo) Gemini goes first and those become its fallbacks
+    # (services/llm_chain.py; the chain is logged at startup).
+    llm = build_llm(settings)
 
     # Build the speech pipeline
     session = AgentSession(
@@ -705,6 +719,32 @@ async def entrypoint(ctx: JobContext) -> None:
             else RoomInputOptions()
         ),
     )
+
+    # Public demo: end the call after DEMO_MAX_CALL_SECONDS with a short goodbye.
+    limit = call_limit_seconds(settings)
+    if limit is not None:
+        async def _end_demo_call() -> None:
+            """Say goodbye, write the summary, then delete the room (disconnects everyone)."""
+            agent._paused = True  # no more LLM replies (on_user_turn_completed)
+            try:
+                await session.interrupt()
+                handle = session.say(goodbye_text(limit), allow_interruptions=False)
+                await asyncio.wait_for(handle.wait_for_playout(), timeout=20)
+            except Exception as exc:  # the caller may already be gone
+                logger.warning("Demo goodbye not played: %s", exc)
+            try:
+                await asyncio.wait_for(asyncio.shield(_start_summary()), timeout=30)
+            except Exception as exc:
+                logger.warning("Demo summary not finished before ending the call: %s", exc)
+            await ctx.delete_room()
+
+        limit_task = asyncio.create_task(end_call_after(limit, _end_demo_call))
+        limit_task.add_done_callback(lambda t: _log_task_error(t, "demo call limit"))
+
+        async def _cancel_limit() -> None:
+            limit_task.cancel()
+
+        ctx.add_shutdown_callback(_cancel_limit)
     # Note: the agent greets the caller via VoiceAgent.on_enter() — do not add
     # another greeting here or the caller hears two hellos.
 
@@ -727,11 +767,18 @@ async def _generate_summary(session: AgentSession, room: rtc.Room) -> None:
 
         transcript_text = "\n".join(lines[-40:])  # last 40 turns
 
-        summary_llm = lk_openai.LLM(
-            model=settings.llm_model,
-            base_url=settings.llm_base_url,
-            api_key=settings.llm_api_key,
+        # Groq/OpenAI when a key is set (as before); otherwise the call's own LLM chain.
+        summary_llm = (
+            lk_openai.LLM(
+                model=settings.llm_model,
+                base_url=settings.llm_base_url,
+                api_key=settings.llm_api_key,
+            )
+            if settings.llm_api_key
+            else session.llm
         )
+        if summary_llm is None:
+            raise RuntimeError("no LLM configured for the summary")
 
         # Use the LLM to generate a summary
         summary_ctx = agents.llm.ChatContext.empty()
@@ -830,5 +877,11 @@ if __name__ == "__main__":
             # Keep reconnecting after an internet outage (the default gives up
             # after 16 tries and leaves a worker that never takes calls again).
             max_retry=100_000,
+            # AGENT_IDLE_PROCESSES=1 on small hosts (each idle process loads the embedding model).
+            **(
+                {"num_idle_processes": settings.agent_idle_processes}
+                if settings.agent_idle_processes is not None
+                else {}
+            ),
         )
     )

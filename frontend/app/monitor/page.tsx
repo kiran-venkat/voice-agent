@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useReducer, useRef, useState } from "react";
 import { LiveKitRoom, useDataChannel, useLocalParticipant } from "@livekit/components-react";
-import { fetchToken, BACKEND_URL, MONITOR_TOPIC, decodeMonitorEvent, encodeControlMessage, TAKEOVER_REQUEST, TAKEOVER_END, type MonitorEvent, type TranscriptEntry } from "../../lib/livekit";
+import { fetchToken, authHeaders, hasDemoAccess, isDemoAdmin, DEMO_MODE, BACKEND_URL, MONITOR_TOPIC, decodeMonitorEvent, encodeControlMessage, TAKEOVER_REQUEST, TAKEOVER_END, type MonitorEvent, type TranscriptEntry } from "../../lib/livekit";
 import { Dot, Summary, niceDate, usePoll, type CallSession } from "../../lib/ui";
 import { KnowledgePanel, knowledgeReducer } from "../../lib/knowledge";
 
@@ -29,6 +29,9 @@ function Dashboard({ call, onReset }: { call: CallSession; onReset: () => void }
   const logRef = useRef<HTMLDivElement>(null);
   const seen = useRef<Record<string, string>>({});
   const { localParticipant } = useLocalParticipant();
+  // Public demo: visitors watch their own call; only an admin may take over.
+  const [canTakeOver, setCanTakeOver] = useState(!DEMO_MODE);
+  useEffect(() => { if (DEMO_MODE) setCanTakeOver(isDemoAdmin()); }, []);
   const { data: calls } = usePoll<CallSession>("/api/calls", 3000);
   const ended = status === "ended";
   const paused = status === "takeover_active";
@@ -122,7 +125,7 @@ function Dashboard({ call, onReset }: { call: CallSession; onReset: () => void }
 
       <div className="card flow">
         {FLOW.map(([k, t, sub, c]) => <div key={k} className={!ended && !paused && !person && agentState === k ? "on" : ""} style={{ "--c": `var(--${c})` } as React.CSSProperties}><b>{t}</b><span className="s">{sub}</span></div>)}
-        <button onClick={toggle} disabled={ended || person}>{paused ? "Release control" : "Take over"}</button>
+        <button onClick={toggle} disabled={ended || person || !canTakeOver} title={canTakeOver ? undefined : "Admin only in the public demo"}>{paused ? "Release control" : "Take over"}</button>
       </div>
 
       {summary && <div className="card sum" style={{ marginBottom: 16 }}><div className="bar"><h2>Call summary</h2><span className="s m">Written by AI after the call</span></div><div className="pad"><Summary text={summary} /></div></div>}
@@ -185,15 +188,17 @@ export default function MonitorPage() {
     setLoading(true);
     setError("");
     try {
+      if (!hasDemoAccess()) { setError("In the public demo you can only watch your own call. Start a call first, then open the monitor."); return; }
       // Each call has its own room, so find the most recent active one.
-      const res = await fetch(`${BACKEND_URL}/api/calls`);
+      const res = await fetch(`${BACKEND_URL}/api/calls`, { headers: authHeaders() });
+      if (res.status === 401) { setError("Your demo session has expired. Start a new call first."); return; }
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const call = ((await res.json()) as CallSession[]).find((c) => c.status === "active");
       if (!call) { setError("No active call right now. Start a call first, then monitor it."); return; }
       const t = await fetchToken("Watcher", "watcher", call.room_name);
       setConn({ token: t.token, url: t.livekitUrl, call });
     } catch {
-      setError("Could not connect. Is the backend running on port 8000?");
+      setError(DEMO_MODE ? "Could not reach the demo server. Please try again in a moment." : "Could not connect. Is the backend running on port 8000?");
     } finally {
       setLoading(false);
     }
@@ -205,7 +210,7 @@ export default function MonitorPage() {
   );
   return (
     <main className="wrap"><div className="join">
-      <div><h1>Watch a call as it happens</h1><ul className="m"><li>Read the conversation live</li><li>See how fast Alex replies</li><li>Pause the AI and take control</li></ul></div>
+      <div><h1>Watch a call as it happens</h1><ul className="m"><li>Read the conversation live</li><li>See how fast Alex replies</li><li>{DEMO_MODE ? "Follow the booking and clinic lookups" : "Pause the AI and take control"}</li></ul></div>
       <form className="card" onSubmit={(e) => { e.preventDefault(); void connect(); }}><h2>Live monitor</h2><p className="m">Start a call first, then open the monitor.</p>{error && <p className="err" style={{ margin: 0 }}>{error}</p>}<button disabled={loading}>{loading ? "Connecting" : "Start monitoring"}</button></form>
     </div></main>
   );

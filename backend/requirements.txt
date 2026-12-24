@@ -31,6 +31,7 @@ python-dateutil>=2.9.0
 pytz>=2024.1
 livekit-plugins-turn-detector==1.6.4
 livekit-plugins-anthropic==1.6.4
+livekit-plugins-google==1.6.4         # Gemini (public demo primary LLM; optional at runtime)
 anthropic==0.112.0                   # newer versions crash the agent
 
 # ── Knowledge base / RAG (local models only, no API calls) ───────────────────
