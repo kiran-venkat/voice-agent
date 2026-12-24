@@ -5,7 +5,7 @@ The live demo runs on four free plans. Nothing here needs a card.
 | Piece | Host | Built from |
 |---|---|---|
 | Voice agent worker (`backend/agent.py`) | LiveKit Cloud hosted agent (Build plan) | `Dockerfile`, `.dockerignore` |
-| API (`backend/main.py`: token, calls, bookings) | Vercel Python function | `index.py`, `pyproject.toml`, `.python-version`, `vercel.json` |
+| API (`backend/main.py`: token, calls, bookings) | Vercel Python function (framework `fastapi`) | `index.py`, `pyproject.toml`, `.python-version`, `vercel.json`, `.vercelignore` (uploads only the API) |
 | Database (calls, bookings, knowledge base with pgvector) | Neon Postgres (free) | `backend/scripts/migrate.py` |
 | Frontend (Next.js) | Vercel (Hobby) | `frontend/` |
 

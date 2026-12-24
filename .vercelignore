@@ -1,0 +1,12 @@
+# Upload only what the FastAPI function needs (see docs/deploy.md).
+frontend/
+docs/
+.github/
+backend/evals/
+backend/tests/
+backend/knowledge/corpus/
+backend/knowledge/pdf_sources/
+backend/.venv/
+**/__pycache__/
+Dockerfile
+.dockerignore
