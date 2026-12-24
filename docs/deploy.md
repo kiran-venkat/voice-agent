@@ -122,12 +122,11 @@ Python from `.python-version`. Check `https://<api>/health`.
 **Agent.** With the LiveKit CLI logged in (`lk cloud auth`), from the repository root:
 
 ```bash
-lk agent create --secrets-file <path-to-secrets.env>   # first time; writes livekit.toml
-lk agent deploy                                        # later updates
+lk agent create --region <region> --secrets-file <path-to-secrets.env>   # first time; writes livekit.toml
+lk agent deploy                                                           # later updates
 ```
 
-Check the exact flags with `lk agent create --help` (the CLI was not available where this was
-written). The build uploads the repository root minus `.dockerignore` (only `backend/` goes in),
+Keep the secrets file outside the repository (or make sure it is git-ignored). The build uploads the repository root minus `.dockerignore` (only `backend/` goes in),
 installs `backend/requirements.txt` and bakes the turn-detector and embedding weights into the
 image so a cold start doesn't download them. Commit the generated `livekit.toml`. On the Build
 plan an idle agent scales to zero, so the first call after a quiet spell waits 10–20 seconds;
