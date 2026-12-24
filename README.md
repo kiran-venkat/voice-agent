@@ -23,6 +23,18 @@ summary**. Built on **LiveKit + Claude + Deepgram + Twilio**, backend in **Pytho
 Booking conversation → live monitoring → human take-over → warm transfer (summary + accept &
 decline) → post-call summary.
 
+## 🌐 Live demo
+
+**▶︎ Try it: TBD**
+
+The live demo runs Gemini (free tier) with Claude Haiku 4.5 as fallback. The eval and RAG numbers
+in this README were measured with Claude Haiku 4.5.
+
+It's a public demo on free hosting: a bot check before each call, calls limited to 3 minutes,
+3 calls per visitor a day, warm transfer switched off, and every call deleted after 24 hours.
+The first call after a quiet spell can take up to 20 seconds while the agent wakes. How it's
+hosted and every setting: [docs/deploy.md](docs/deploy.md).
+
 ---
 
 ## ✨ What makes this stand out
@@ -228,6 +240,8 @@ shows it on the dashboard, and **persists** it — visible on the **Call History
 | `ANTHROPIC_API_KEY` | **Claude key — preferred LLM** | console.anthropic.com |
 | `ANTHROPIC_MODEL` | Claude model (default `claude-haiku-4-5`) | — |
 | `GROQ_API_KEY` / `OPENAI_API_KEY` / `LLM_MODEL` / `LLM_BASE_URL` | LLM fallback (used only if no Anthropic key) | console.groq.com |
+| `GOOGLE_API_KEY` / `GEMINI_MODEL` | optional: Gemini first, Claude as fallback (the live demo) | aistudio.google.com |
+| `DEMO_MODE` and `DEMO_*` / `TURNSTILE_SECRET_KEY` / `ADMIN_SECRET` / `CRON_SECRET` | public-demo guards, off by default | [docs/deploy.md](docs/deploy.md) |
 | `DEEPGRAM_API_KEY` | STT + TTS | console.deepgram.com |
 | `DEEPGRAM_STT_MODEL` / `DEEPGRAM_TTS_VOICE` | defaults `nova-2` / `aura-asteria-en` | — |
 | `DATABASE_URL` | Async Postgres DSN (`postgresql+asyncpg://…`) | matches the `docker run` above |
