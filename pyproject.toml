@@ -18,5 +18,9 @@ dependencies = [
     "python-multipart>=0.0.9",
 ]
 
+# Not a Python package: install the dependencies only, never build/install the repo itself.
+[tool.uv]
+package = false
+
 [tool.vercel]
 entrypoint = "index:app"
