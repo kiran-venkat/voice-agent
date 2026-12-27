@@ -16,6 +16,11 @@ from config import Settings
 
 logger = logging.getLogger(__name__)
 
+# Gemini rejects any request deadline under 10 s ("Manually set deadline 5s is too short").
+# Without an explicit timeout the plugin uses the caller's conn_options, and FallbackAdapter's
+# default attempt_timeout is 5 s, so every Gemini call failed with 400. Pin it explicitly.
+GEMINI_TIMEOUT_MS = 10_000
+
 Provider = Literal["gemini", "anthropic", "openai_compat"]
 
 
@@ -49,7 +54,13 @@ def _build_link(link: ChainLink, s: Settings) -> object:
     if link.provider == "gemini":
         from livekit.plugins import google
 
-        kwargs: dict = {"model": link.model, "api_key": s.google_api_key}
+        from google.genai import types
+
+        kwargs: dict = {
+            "model": link.model,
+            "api_key": s.google_api_key,
+            "http_options": types.HttpOptions(timeout=GEMINI_TIMEOUT_MS),
+        }
         if s.gemini_thinking_budget >= 0:
             kwargs["thinking_config"] = {"thinking_budget": s.gemini_thinking_budget}
         return google.LLM(**kwargs)
