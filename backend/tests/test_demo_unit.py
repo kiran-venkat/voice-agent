@@ -160,6 +160,20 @@ def test_build_llm_wraps_chain_in_fallback_adapter() -> None:
     assert isinstance(single, anthropic.LLM)
 
 
+def test_gemini_timeout_meets_googles_minimum() -> None:
+    """Gemini answers 400 to any deadline under 10 s; FallbackAdapter's default is 5 s.
+
+    The plugin only falls back to conn_options.timeout when http_options.timeout is unset,
+    so it must be set explicitly, and to at least 10 s.
+    """
+    from livekit.plugins import google
+
+    adapter = build_llm(make_settings(google_api_key="fake-g", anthropic_api_key="fake-a"))
+    gemini = adapter._llm_instances[0]
+    assert isinstance(gemini, google.LLM)
+    assert gemini._opts.http_options.timeout >= 10_000
+
+
 # ── Call length limit ─────────────────────────────────────────────────────────
 
 def test_call_limit_only_in_demo_mode() -> None:
